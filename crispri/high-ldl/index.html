@@ -1,0 +1,1101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Patient with high LDL</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f6f7fb;
+    --panel: #ffffff;
+    --ink: #12141a;
+    --muted: #667085;
+    --line: #e4e7ec;
+    --accent: #4f46e5;
+    --accent-2: #7c3aed;
+    --accent-soft: #eef2ff;
+    --accent-ink: #4338ca;
+    --good: #067647;
+    --bad: #b42318;
+    --shadow: 0 1px 2px rgba(16,24,40,.04), 0 4px 12px rgba(16,24,40,.05);
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap { max-width: 720px; margin: 0 auto; padding: 0 1.25rem 5rem; }
+  header.hero {
+    position: relative;
+    padding: 4.5rem 1.5rem 3.5rem;
+    text-align: center;
+    background: radial-gradient(900px 420px at 50% -15%, #e0e7ff 0%, transparent 65%), var(--bg);
+    overflow: hidden;
+  }
+  .kicker {
+    display: inline-block;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: .09em;
+    text-transform: uppercase;
+    color: var(--accent-ink);
+    background: var(--accent-soft);
+    padding: 0.35rem 0.9rem;
+    border-radius: 999px;
+    margin-bottom: 1.1rem;
+  }
+  header.hero h1 {
+    margin: 0;
+    font-size: clamp(1.8rem, 4.2vw, 2.5rem);
+    font-weight: 800;
+    letter-spacing: -0.02em;
+  }
+  h2 {
+    font-size: 1.1rem;
+    font-weight: 700;
+    margin: 0 0 0.75rem;
+    letter-spacing: -0.01em;
+  }
+  section.card {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    box-shadow: var(--shadow);
+    padding: 1.75rem 1.9rem;
+    margin-bottom: 1.25rem;
+  }
+  p { margin: 0 0 0.85rem; }
+  p:last-child { margin-bottom: 0; }
+  .pedigree-note {
+    font-size: 0.9rem;
+    color: var(--accent-ink);
+    background: var(--accent-soft);
+    border-radius: 10px;
+    padding: 0.6rem 0.9rem;
+    margin: 0.9rem 0;
+  }
+  .download-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    color: #fff;
+    text-decoration: none;
+    padding: 0.7rem 1.4rem;
+    border-radius: 999px;
+    font-weight: 600;
+    font-size: 0.95rem;
+    margin-top: 0.4rem;
+    box-shadow: 0 2px 8px rgba(79,70,229,.35);
+    transition: transform .12s ease, box-shadow .12s ease;
+  }
+  .download-btn:hover { transform: translateY(-1px); box-shadow: 0 4px 14px rgba(79,70,229,.4); }
+  .filehint { font-size: 0.85rem; color: var(--muted); margin-top: 0.6rem; }
+  .step .num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.6rem;
+    height: 1.6rem;
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    color: #fff;
+    border-radius: 50%;
+    font-size: 0.82rem;
+    font-weight: 700;
+    margin-right: 0.5rem;
+  }
+  label {
+    display: block;
+    font-weight: 600;
+    margin: 0.9rem 0 0.35rem;
+    font-size: 0.88rem;
+    color: var(--muted);
+  }
+  label:first-of-type { margin-top: 0.5rem; }
+  input[type="text"], input[type="number"], select, textarea {
+    width: 100%;
+    font-family: inherit;
+    font-size: 0.95rem;
+    padding: 0.6rem 0.75rem;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--bg);
+    color: var(--ink);
+    resize: vertical;
+    transition: border-color .12s ease, box-shadow .12s ease;
+  }
+  input[type="text"]:focus, input[type="number"]:focus, select:focus, textarea:focus {
+    outline: none;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px var(--accent-soft);
+  }
+  textarea { min-height: 4.5rem; }
+  textarea.seq {
+    font-family: "JetBrains Mono", "SFMono-Regular", Consolas, monospace;
+    font-size: 0.78rem;
+    line-height: 1.5;
+    min-height: 7rem;
+  }
+  .field-row { display: flex; gap: 1rem; flex-wrap: wrap; }
+  .field-row > div { flex: 1; min-width: 10rem; }
+  .honeypot { position: absolute; left: -9999px; }
+  .submit-bar { text-align: center; padding: 0.5rem 0 0.25rem; }
+  .submit-bar button, button.tool-btn {
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    color: #fff;
+    border: none;
+    font-family: inherit;
+    font-size: 0.98rem;
+    font-weight: 700;
+    padding: 0.9rem 2rem;
+    border-radius: 999px;
+    cursor: pointer;
+    box-shadow: 0 2px 10px rgba(79,70,229,.35);
+    transition: transform .12s ease, box-shadow .12s ease;
+  }
+  button.tool-btn { font-size: 0.9rem; padding: 0.65rem 1.5rem; margin-top: 1rem; }
+  .submit-bar button:disabled { opacity: 0.55; cursor: default; transform: none; box-shadow: none; }
+  .submit-bar button:hover:not(:disabled), button.tool-btn:hover { transform: translateY(-1px); box-shadow: 0 4px 16px rgba(79,70,229,.4); }
+  #submit-status { margin-top: 0.9rem; font-size: 0.88rem; }
+  #submit-status.ok { color: var(--good); }
+  #submit-status.err { color: var(--bad); }
+  #tool-msg { font-size: 0.85rem; margin-top: 0.7rem; }
+  #tool-msg.err { color: var(--bad); }
+  code {
+    font-family: "JetBrains Mono", "SFMono-Regular", Consolas, monospace;
+    font-size: 0.83rem;
+    background: var(--accent-soft);
+    padding: 0.1rem 0.35rem;
+    border-radius: 5px;
+  }
+  .muted-note { font-size: 0.82rem; color: var(--muted); }
+  details.hint {
+    margin: 0 0 0.85rem;
+    background: var(--accent-soft);
+    border-radius: 10px;
+    padding: 0.7rem 0.9rem;
+  }
+  details.hint summary {
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 0.88rem;
+    color: var(--accent-ink);
+    list-style: none;
+  }
+  details.hint summary::-webkit-details-marker { display: none; }
+  details.hint p:last-child { margin-bottom: 0; }
+  .choice-group {
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+    margin: 0.4rem 0 0.2rem;
+  }
+  .choice {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-weight: 500;
+    font-size: 0.9rem;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    padding: 0.5rem 1rem;
+    background: var(--bg);
+    cursor: pointer;
+    transition: border-color .12s ease, background .12s ease, color .12s ease;
+  }
+  .choice input { accent-color: var(--accent); margin: 0; flex: none; }
+  .choice.selected {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+    color: var(--accent-ink);
+    font-weight: 700;
+  }
+  .choice-col { flex-direction: column; align-items: stretch; }
+  .choice-col .choice { justify-content: flex-start; border-radius: 10px; }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 0.6rem 0 0.2rem;
+    font-size: 0.9rem;
+  }
+  th, td {
+    text-align: left;
+    padding: 0.5rem 0.6rem;
+    border-bottom: 1px solid var(--line);
+  }
+  th {
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: .04em;
+    color: var(--muted);
+  }
+  td code { background: none; padding: 0; font-size: 0.78rem; }
+  .num-col { text-align: right; white-space: nowrap; }
+  .table-scroll { overflow-x: auto; }
+  .flag { color: var(--bad); font-weight: 600; font-size: 0.78rem; }
+  #viz-wrap { position: relative; overflow-x: auto; margin-top: 1rem; }
+  #viz { display: block; width: 100%; min-width: 520px; }
+  #viz .guide { cursor: pointer; }
+  #viz .guide rect.body { transition: stroke .1s ease; }
+  #viz .guide:hover rect.body { stroke: var(--ink); stroke-width: 1.4; }
+  #viz .guide.picked rect.body { stroke: var(--ink); stroke-width: 1.8; }
+  #viz .guide:focus { outline: none; }
+  #viz .guide:focus rect.body { stroke: var(--ink); stroke-width: 1.8; }
+  #viz text { font-family: "Inter", sans-serif; }
+  #tip {
+    position: absolute;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity .1s ease;
+    background: var(--ink);
+    color: #fff;
+    border-radius: 8px;
+    padding: 0.5rem 0.65rem;
+    font-size: 0.76rem;
+    line-height: 1.45;
+    white-space: nowrap;
+    z-index: 5;
+    box-shadow: 0 4px 14px rgba(16,24,40,.25);
+  }
+  #tip code { background: rgba(255,255,255,.14); color: #fff; font-size: 0.74rem; }
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem 1.1rem;
+    align-items: center;
+    font-size: 0.78rem;
+    color: var(--muted);
+    margin-top: 0.6rem;
+  }
+  .legend span.swatch {
+    display: inline-block;
+    width: 34px; height: 8px;
+    border-radius: 4px;
+    vertical-align: middle;
+    margin-right: 0.35rem;
+    background: linear-gradient(90deg, #c7d2fe, #5b21b6);
+  }
+  .legend span.line {
+    display: inline-block;
+    width: 18px; height: 8px;
+    border-radius: 3px;
+    vertical-align: middle;
+    margin-right: 0.35rem;
+    background: rgba(16,185,129,.35);
+    border-top: 2px solid #10b981;
+  }
+  .tss-diagram { display: block; width: 100%; max-width: 30rem; margin: 0.7rem 0 0; }
+  .field-hint { font-size: 0.8rem; color: var(--muted); margin-top: 0.4rem; line-height: 1.5; }
+  .field-hint em { font-style: normal; font-weight: 700; color: var(--accent-ink); }
+  #tss-readout {
+    display: none;
+    font-size: 0.83rem;
+    color: var(--accent-ink);
+    background: var(--accent-soft);
+    border-radius: 10px;
+    padding: 0.5rem 0.75rem;
+    margin-top: 0.8rem;
+  }
+  #tss-readout b { font-weight: 700; }
+  .scroll-hint { display: none; font-size: 0.78rem; color: var(--muted); margin-top: 0.4rem; }
+  @media (max-width: 620px) { .scroll-hint { display: block; } }
+  #results-4 table { margin-top: 0.4rem; }
+  #results-4 tr.mine { background: var(--accent-soft); }
+  #results-4 tr.mine td:first-child { font-weight: 700; }
+  #results-4 .ref { color: var(--muted); font-style: italic; }
+  .mbar-wrap {
+    display: inline-block;
+    width: 78px; height: 8px;
+    background: var(--line);
+    border-radius: 4px;
+    overflow: hidden;
+    vertical-align: middle;
+    margin-right: 0.45rem;
+  }
+  .mbar { display: block; height: 100%; border-radius: 4px; }
+  #picked-list { margin-top: 1rem; }
+  #picked-list .empty { font-size: 0.85rem; color: var(--muted); }
+  .picked-row {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    flex-wrap: wrap;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 0.5rem 0.75rem;
+    margin-bottom: 0.45rem;
+    background: var(--bg);
+    font-size: 0.83rem;
+  }
+  .picked-row code { background: none; padding: 0; font-size: 0.8rem; }
+  .picked-row .meta { color: var(--muted); }
+  .picked-row .score-chip {
+    margin-left: auto;
+    font-weight: 700;
+    color: var(--accent-ink);
+    background: var(--accent-soft);
+    border-radius: 999px;
+    padding: 0.1rem 0.55rem;
+  }
+  .picked-row button {
+    border: none;
+    background: none;
+    color: var(--muted);
+    cursor: pointer;
+    font-size: 1rem;
+    line-height: 1;
+    padding: 0 0.2rem;
+  }
+  .picked-row button:hover { color: var(--bad); }
+  footer {
+    text-align: center;
+    color: var(--muted);
+    font-size: 0.82rem;
+    margin-top: 2.5rem;
+  }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <span class="kicker">Gene regulation · design exercise</span>
+  <h1>🧬 Patient with high LDL</h1>
+</header>
+
+<div class="wrap">
+
+  <section class="card">
+    <h2>The case</h2>
+    <p>
+      A 48-year-old has LDL cholesterol that stays dangerously high on the maximum tolerated dose
+      of a statin. Hepatocytes clear LDL from the blood using LDL receptors on their surface. A
+      liver biopsy was sequenced by RNA-seq, and one transcript stands out as far more abundant
+      than in matched controls.
+    </p>
+    <p>
+      The team wants to test whether turning that transcript down helps this patient. Because it's
+      a first-in-patient study, they want an intervention they can <strong>stop</strong>. Nothing
+      permanent, and nothing that changes the genome.
+    </p>
+    <p class="pedigree-note">
+      <strong>Your job:</strong> nothing here is mutated. Work out which tool fits the brief, then
+      design where to aim it.
+    </p>
+    <a class="download-btn" href="rnaseq_contig.fasta" download>⬇ Download rnaseq_contig.fasta</a>
+    <div class="filehint">One assembled transcript from the biopsy, 3,637 nt.</div>
+  </section>
+
+  <section class="card">
+    <h2>Tools</h2>
+    <p>You'll use <strong>BLAST</strong> and <strong>Benchling</strong> for this exercise.</p>
+  </section>
+
+  <form id="worksheet" action="https://formspree.io/f/mljdnwby" method="POST">
+
+  <section class="card">
+    <h2>Before you start</h2>
+    <label for="student_name">Your name</label>
+    <input type="text" id="student_name" name="student_name" required>
+    <input type="text" name="_gotcha" class="honeypot" tabindex="-1" autocomplete="off">
+    <p class="muted-note" style="margin-top:0.7rem;">
+      Not graded, just for stats. Fill in each box as you go, then submit once at the end.
+    </p>
+  </section>
+
+  <section class="card step">
+    <h2><span class="num">1</span>Which gene is this?</h2>
+    <p>
+      BLAST the contig against the human RefSeq database and look at the top hit. Keep each answer
+      to a few words.
+    </p>
+    <label for="step1_gene_name">Gene name</label>
+    <input type="text" id="step1_gene_name" name="step1_gene_name" required>
+    <label for="step1_gene_function">What does it normally do?</label>
+    <input type="text" id="step1_gene_function" name="step1_gene_function" required>
+    <label for="step1_case_fit">Why does it fit this case?</label>
+    <input type="text" id="step1_case_fit" name="step1_case_fit" required>
+  </section>
+
+  <section class="card step">
+    <h2><span class="num">2</span>Which system?</h2>
+    <p>Which of these would you use here?</p>
+    <div class="choice-group" data-choice-group>
+      <label class="choice">
+        <input type="radio" name="step2_system" value="Cas9 nuclease" required> Cas9 nuclease
+      </label>
+      <label class="choice">
+        <input type="radio" name="step2_system" value="Base editor"> Base editor
+      </label>
+      <label class="choice">
+        <input type="radio" name="step2_system" value="dCas9-KRAB"> dCas9-KRAB
+      </label>
+      <label class="choice">
+        <input type="radio" name="step2_system" value="dCas9-VPR"> dCas9-VPR
+      </label>
+    </div>
+    <label for="step2_why">Why? What ruled out the others?</label>
+    <textarea id="step2_why" name="step2_system_why" required></textarea>
+  </section>
+
+  <section class="card step">
+    <h2><span class="num">3</span>Design your guides</h2>
+    <p>
+      Your contig is a transcript, so it has no promoter in it. Pull the gene's reference
+      <strong>genomic</strong> sequence into Benchling and align the contig to it. Where the
+      contig's first base lands is the <strong>transcription start site (TSS)</strong>, the first
+      base that gets transcribed. It is not the start codon, and it is not where the
+      <code>gene</code> annotation begins either. If that distinction is not obvious, open
+      "Where exactly is the TSS?" below before you go any further.
+    </p>
+    <details class="hint">
+      <summary>How do I get the genomic sequence into Benchling?</summary>
+      <p>
+        Click the <strong>+</strong> in the top left → DNA/RNA sequence → Import DNA/RNA sequence →
+        <strong>Import from database</strong>. Type your gene symbol under
+        <strong>Sequence</strong>, put <code>GRCh38</code> under <strong>Genome</strong>, and hit
+        Search. Pick the transcript you want, set <strong>Import as: Genomic sequence</strong>, and
+        set <strong>Upstream bases</strong> to <code>1000</code> so you get the promoter as well as
+        the gene.
+      </p>
+      <p style="margin-bottom:0;">
+        If the import fails or is too slow, here is the same sequence as a GenBank file. Download
+        it and drag it into Benchling.<br>
+        <a class="download-btn" style="margin-top:0.6rem;" href="target_gene_grch38.gb" download>⬇ Download target_gene_grch38.gb</a>
+      </p>
+    </details>
+    <details class="hint">
+      <summary>Where exactly is the TSS?</summary>
+      <p>
+        Your imported sequence has several starts near each other, and only one of them is the TSS.
+      </p>
+      <svg class="tss-diagram" viewBox="0 0 640 140" role="img"
+           aria-label="A gene annotation starting first, then Exon 1 of your transcript marking the TSS, then the ATG inside it.">
+        <rect x="70" y="26" width="550" height="13" rx="3" fill="#c7d2fe"/>
+        <text x="76" y="21" font-size="10.5" fill="#667085">gene annotation, spans every isoform</text>
+        <rect x="200" y="64" width="330" height="13" rx="3" fill="#5b21b6"/>
+        <text x="206" y="59" font-size="10.5" font-weight="600" fill="#4338ca">Exon 1 of your transcript</text>
+        <line x1="20" y1="104" x2="620" y2="104" stroke="#e4e7ec" stroke-width="1.5"/>
+        <line x1="70" y1="26" x2="70" y2="110" stroke="#98a2b3" stroke-width="1.2" stroke-dasharray="3 3"/>
+        <text x="70" y="124" font-size="10" fill="#667085" text-anchor="middle">gene starts</text>
+        <line x1="200" y1="64" x2="200" y2="110" stroke="#b42318" stroke-width="1.6" stroke-dasharray="3 3"/>
+        <text x="200" y="124" font-size="11" font-weight="700" fill="#b42318" text-anchor="middle">TSS</text>
+        <line x1="330" y1="70" x2="330" y2="110" stroke="#98a2b3" stroke-width="1.2" stroke-dasharray="3 3"/>
+        <text x="330" y="124" font-size="10" fill="#667085" text-anchor="middle">ATG</text>
+      </svg>
+      <p class="muted-note" style="margin-top:0.2rem;">Not to scale.</p>
+      <p>
+        The <code>gene</code> box spans every annotated isoform at once, so it starts wherever the
+        <em>earliest</em> one starts, which is usually upstream of the transcript you imported.
+        <strong>It is not a TSS.</strong> Genes don't have one TSS, transcripts do. The
+        <code>ATG</code> is not it either: transcription starts before translation does, so there is
+        untranslated sequence between them.
+      </p>
+      <p style="margin-bottom:0;">
+        Use the <strong>Exon 1</strong> annotation of the transcript you imported, and confirm it
+        against where your contig aligns. The contig is the transcript, so its first base is the TSS
+        by definition.
+      </p>
+    </details>
+    <p>
+      Each system acts over a different region, so the window you need depends on what you chose in
+      step 2. Look yours up, take that region around the TSS, and paste it below.
+    </p>
+    <div class="table-scroll">
+      <table>
+        <tr><th>System</th><th>Effective window</th></tr>
+        <tr><td>Cas9 nuclease</td><td>No window. Cuts wherever you target it.</td></tr>
+        <tr><td>Base editor</td><td>No window. Edits inside the protospacer, wherever that sits.</td></tr>
+        <tr><td>dCas9-KRAB</td><td><code>&minus;50</code> to <code>+300</code> from the TSS</td></tr>
+        <tr><td>dCas9-VPR</td><td><code>&minus;400</code> to <code>&minus;50</code> from the TSS</td></tr>
+      </table>
+    </div>
+    <label for="win">Paste your window (plus strand, 5' to 3')</label>
+    <textarea id="win" class="seq" name="step3_pasted_window" spellcheck="false" required></textarea>
+    <div class="field-row">
+      <div>
+        <label for="tsspos">Which base of that sequence is the TSS?</label>
+        <input type="number" id="tsspos" name="step3_tss_in_window" min="0" step="1" value="0" required>
+        <p class="field-hint">
+          Count the first base you pasted as base 1. If your window starts
+          <em>N</em> bases upstream of the TSS, then the TSS is base <em>N</em> + 1.
+        </p>
+      </div>
+    </div>
+    <div id="tss-readout"></div>
+    <button type="button" class="tool-btn" id="find-btn">Find guides</button>
+    <div id="tool-msg"></div>
+
+    <div id="results" hidden>
+      <p style="margin-top:1.2rem;">
+        Every SpCas9 protospacer (20 nt + <code>NGG</code>) in your window, on both strands, drawn
+        where it sits relative to the TSS. The green curve is the predicted effect profile.
+        <strong>Click a guide to pick it.</strong>
+      </p>
+      <div id="viz-wrap">
+        <svg id="viz" role="img" aria-label="Guides plotted across the window around the TSS"></svg>
+        <div id="tip"></div>
+      </div>
+      <div class="legend">
+        <span><span class="line"></span>predicted effect</span>
+        <span><span class="swatch"></span>guide score, low to high</span>
+        <span>+ / − are the two strands</span>
+      </div>
+      <div class="scroll-hint">Drag the plot sideways to see the whole window.</div>
+      <p class="muted-note" style="margin-top:0.8rem;">
+        The score is a simplified teaching model built for this exercise: position relative to the
+        TSS, GC content, and a penalty for a <code>TTTT</code> run (which terminates Pol III
+        transcription of the guide). It is not a published predictor, and it knows nothing
+        about chromatin.
+      </p>
+      <label style="margin-top:1.2rem;">Your picks (aim for 2 or 3)</label>
+      <div id="picked-list"><div class="empty">Nothing picked yet. Click a guide above.</div></div>
+      <input type="hidden" name="step3_selected_guides" id="selected-guides">
+      <input type="hidden" name="step3_pick_log" id="pick-log">
+      <label for="step3_justify">Why these, and why not the others?</label>
+      <textarea id="step3_justify" name="step3_justify"></textarea>
+    </div>
+  </section>
+
+  <section class="card step">
+    <h2><span class="num">4</span>Did it work?</h2>
+    <p>
+      Your picks went into hepatocytes, alongside three reference guides the lab runs with every
+      panel and a non-targeting control. Target mRNA measured by qRT-PCR, as a percentage of the
+      non-targeting control. Lower means more repression.
+    </p>
+    <div id="results-4">
+      <p class="muted-note">Pick your guides in step 3 and your results will appear here.</p>
+    </div>
+    <input type="hidden" name="step4_measured" id="step4-measured">
+    <label for="step4_read">What does this tell you, and does it match what the score predicted?</label>
+    <textarea id="step4_read" name="step4_read" required></textarea>
+    <label>What would you measure next? Tick everything you would do.</label>
+    <div class="choice-group choice-col" data-choice-group data-choice-multi>
+      <label class="choice">
+        <input type="checkbox" name="step4_next" value="Target gene DNA sequence">
+        The target gene's DNA sequence
+      </label>
+      <label class="choice">
+        <input type="checkbox" name="step4_next" value="Target protein in blood">
+        The target protein in blood
+      </label>
+      <label class="choice">
+        <input type="checkbox" name="step4_next" value="LDL receptor on hepatocytes">
+        LDL receptor levels on hepatocytes
+      </label>
+      <label class="choice">
+        <input type="checkbox" name="step4_next" value="Durability after machinery is gone">
+        Whether the repression fades once the machinery is gone
+      </label>
+    </div>
+    <label for="step4_next_why">Why those, and which would you do first?</label>
+    <textarea id="step4_next_why" name="step4_next_why" required></textarea>
+  </section>
+
+  <section class="card">
+    <div class="submit-bar">
+      <button type="submit" id="submit-btn">Submit worksheet</button>
+      <div id="submit-status"></div>
+    </div>
+  </section>
+
+  </form>
+
+</div>
+
+<script>
+  // ---- guide finder ----------------------------------------------------
+  function rc(s) {
+    var m = { A: 'T', C: 'G', G: 'C', T: 'A' };
+    var o = '';
+    for (var i = s.length - 1; i >= 0; i--) o += m[s[i]];
+    return o;
+  }
+
+  function scoreGuide(offset, gc, proto) {
+    var sigma = offset < 75 ? 150 : 200;
+    var pos = Math.exp(-Math.pow(offset - 75, 2) / (2 * sigma * sigma));
+    var gcf = 1;
+    if (gc < 35) gcf = Math.max(0.5, 1 - (35 - gc) / 15 * 0.5);
+    else if (gc > 75) gcf = Math.max(0.5, 1 - (gc - 75) / 15 * 0.5);
+    var polyT = /TTTT/.test(proto);
+    return { score: Math.round(100 * pos * gcf * (polyT ? 0.35 : 1)), polyT: polyT };
+  }
+
+  function findGuides(seq, tss) {
+    var out = [], i, pam, proto, off, gc, sc;
+    for (i = 0; i + 23 <= seq.length; i++) {
+      // plus strand: 20 nt protospacer then NGG, occupying 1-based i+1 .. i+23
+      pam = seq.substr(i + 20, 3);
+      if (pam[1] === 'G' && pam[2] === 'G') {
+        proto = seq.substr(i, 20);
+        off = (i + 11) - tss;                                   // protospacer midpoint
+        gc = Math.round(100 * proto.replace(/[^GC]/g, '').length / 20);
+        sc = scoreGuide(off, gc, proto);
+        out.push({
+          id: 'p' + i, proto: proto, pam: pam, strand: '+', off: off, gc: gc,
+          score: sc.score, polyT: sc.polyT,
+          start: (i + 1) - tss, end: (i + 24) - tss,
+          pamStart: (i + 21) - tss, pamEnd: (i + 24) - tss
+        });
+      }
+      // minus strand: CCN on the plus strand, so the PAM is at the left of the footprint
+      pam = rc(seq.substr(i, 3));
+      if (pam[1] === 'G' && pam[2] === 'G') {
+        proto = rc(seq.substr(i + 3, 20));
+        off = (i + 14) - tss;
+        gc = Math.round(100 * proto.replace(/[^GC]/g, '').length / 20);
+        sc = scoreGuide(off, gc, proto);
+        out.push({
+          id: 'm' + i, proto: proto, pam: pam, strand: '-', off: off, gc: gc,
+          score: sc.score, polyT: sc.polyT,
+          start: (i + 1) - tss, end: (i + 24) - tss,
+          pamStart: (i + 1) - tss, pamEnd: (i + 4) - tss
+        });
+      }
+    }
+    out.sort(function (a, b) { return a.start - b.start || a.strand.localeCompare(b.strand); });
+    return out;
+  }
+
+  // ---- interactive track -----------------------------------------------
+  var GUIDES = [], PICKED = {}, VIEW = null, PICKLOG = [];
+
+  function fmtOff(n) { return n === 0 ? '0' : (n < 0 ? '\u2212' + (-n) : '+' + n); }
+
+  function scoreColor(score) {
+    var t = Math.max(0, Math.min(1, (score - 40) / 60));
+    var a = [199, 210, 254], b = [91, 33, 182];
+    return 'rgb(' + a.map(function (v, i) { return Math.round(v + (b[i] - v) * t); }).join(',') + ')';
+  }
+
+  function packLanes(list, x) {
+    var lanes = [];
+    list.slice().sort(function (p, q) { return p.start - q.start; }).forEach(function (g) {
+      var x0 = x(g.start), x1 = x(g.end);
+      for (var i = 0; i < lanes.length; i++) {
+        if (lanes[i] + 3 <= x0) { lanes[i] = x1; g.lane = i; return; }
+      }
+      g.lane = lanes.length;
+      lanes.push(x1);
+    });
+    return lanes.length;
+  }
+
+  function niceTicks(lo, hi) {
+    var span = hi - lo, step = 50;
+    [10, 25, 50, 100, 250, 500, 1000].some(function (s) {
+      if (span / s <= 9) { step = s; return true; }
+      return false;
+    });
+    var out = [], t = Math.ceil(lo / step) * step;
+    for (; t <= hi; t += step) out.push(t);
+    if (out.indexOf(0) === -1 && lo <= 0 && hi >= 0) out.push(0);
+    return out;
+  }
+
+  function draw() {
+    var W = 720, M = { l: 26, r: 14, t: 6, b: 34 }, PH = 62, GAP = 14, LH = 10, LG = 3, SG = 16;
+    var lo = VIEW.lo, hi = VIEW.hi;
+    var iw = W - M.l - M.r;
+    var x = function (off) { return M.l + (off - lo) / (hi - lo) * iw; };
+
+    var plus = GUIDES.filter(function (g) { return g.strand === '+'; });
+    var minus = GUIDES.filter(function (g) { return g.strand === '-'; });
+    var nP = packLanes(plus, x), nM = packLanes(minus, x);
+    var plusTop = M.t + PH + GAP;
+    var plusH = Math.max(1, nP) * (LH + LG);
+    var minusTop = plusTop + plusH + SG;
+    var minusH = Math.max(1, nM) * (LH + LG);
+    var axisY = minusTop + minusH + 6;
+    var H = axisY + M.b;
+
+    var o = [];
+    o.push('<defs><clipPath id="clip"><rect x="' + M.l + '" y="' + M.t + '" width="' + iw + '" height="' + PH + '"/></clipPath></defs>');
+
+    // the pasted window, highlighted against the wider context
+    var bx = x(VIEW.winLo), bw = x(VIEW.winHi) - x(VIEW.winLo);
+    o.push('<rect x="' + bx.toFixed(1) + '" y="' + M.t + '" width="' + bw.toFixed(1) + '" height="' + (PH + GAP) + '" fill="rgba(217,119,6,.13)"/>');
+    o.push('<text x="' + (bx + bw / 2).toFixed(1) + '" y="' + (M.t + PH + 10) + '" font-size="9.5" font-weight="600" fill="#b45309" text-anchor="middle">your window</text>');
+
+    // repression profile
+    var pts = [], i;
+    for (i = 0; i <= 160; i++) {
+      var off = lo + (hi - lo) * i / 160;
+      var sigma = off < 75 ? 150 : 200;
+      var v = Math.exp(-Math.pow(off - 75, 2) / (2 * sigma * sigma));
+      pts.push([x(off), M.t + PH - v * (PH - 6)]);
+    }
+    var line = pts.map(function (p, j) { return (j ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1); }).join(' ');
+    o.push('<path d="' + line + ' L' + x(hi).toFixed(1) + ' ' + (M.t + PH) + ' L' + x(lo).toFixed(1) + ' ' + (M.t + PH) + ' Z" fill="rgba(16,185,129,.18)" clip-path="url(#clip)"/>');
+    o.push('<path d="' + line + '" fill="none" stroke="#10b981" stroke-width="1.6" clip-path="url(#clip)"/>');
+    o.push('<text x="' + M.l + '" y="' + (M.t + 11) + '" font-size="9.5" fill="#667085">predicted effect</text>');
+
+    // TSS marker
+    if (lo <= 0 && hi >= 0) {
+      o.push('<line x1="' + x(0).toFixed(1) + '" y1="' + M.t + '" x2="' + x(0).toFixed(1) + '" y2="' + axisY + '" stroke="#b42318" stroke-width="1.2" stroke-dasharray="3 3"/>');
+      o.push('<text x="' + (x(0) + 4).toFixed(1) + '" y="' + (M.t + PH + 10) + '" font-size="10" font-weight="700" fill="#b42318">TSS</text>');
+    }
+
+    // strand labels
+    o.push('<text x="2" y="' + (plusTop + 8) + '" font-size="11" font-weight="700" fill="#667085">+</text>');
+    o.push('<text x="2" y="' + (minusTop + 8) + '" font-size="11" font-weight="700" fill="#667085">&#8722;</text>');
+
+    // guides
+    GUIDES.forEach(function (g) {
+      var top = (g.strand === '+' ? plusTop : minusTop) + g.lane * (LH + LG);
+      var gx = x(g.start), gw = Math.max(2.5, x(g.end) - x(g.start));
+      var px = x(g.pamStart), pw = Math.max(1.5, x(g.pamEnd) - x(g.pamStart));
+      o.push('<g class="guide' + (PICKED[g.id] ? ' picked' : '') + '" data-id="' + g.id + '" tabindex="0" role="button" aria-label="guide at offset ' + fmtOff(g.off) + ', score ' + g.score + '">');
+      o.push('<rect class="body" x="' + gx.toFixed(1) + '" y="' + top + '" width="' + gw.toFixed(1) + '" height="' + LH + '" rx="2.5" fill="' + scoreColor(g.score) + '" stroke="rgba(0,0,0,0)"/>');
+      o.push('<rect x="' + px.toFixed(1) + '" y="' + (top + 2) + '" width="' + pw.toFixed(1) + '" height="' + (LH - 4) + '" rx="1.5" fill="#12141a" opacity="' + (PICKED[g.id] ? '.75' : '.35') + '"/>');
+      o.push('</g>');
+    });
+
+    // axis
+    o.push('<line x1="' + M.l + '" y1="' + axisY + '" x2="' + (W - M.r) + '" y2="' + axisY + '" stroke="#e4e7ec" stroke-width="1"/>');
+    niceTicks(lo, hi).forEach(function (t) {
+      var tx = x(t);
+      o.push('<line x1="' + tx.toFixed(1) + '" y1="' + axisY + '" x2="' + tx.toFixed(1) + '" y2="' + (axisY + 4) + '" stroke="#98a2b3" stroke-width="1"/>');
+      o.push('<text x="' + tx.toFixed(1) + '" y="' + (axisY + 15) + '" font-size="9.5" fill="#667085" text-anchor="middle">' + (t === 0 ? '0' : fmtOff(t)) + '</text>');
+    });
+    o.push('<text x="' + (M.l + iw / 2).toFixed(1) + '" y="' + (axisY + 27) + '" font-size="9.5" fill="#98a2b3" text-anchor="middle">position relative to TSS (bp)</text>');
+
+    var svg = document.getElementById('viz');
+    svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+    svg.innerHTML = o.join('');
+    svg.querySelectorAll('.guide').forEach(function (el) {
+      el.addEventListener('click', function () { toggle(el.dataset.id); });
+      el.addEventListener('keydown', function (ev) {
+        if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); toggle(el.dataset.id); }
+      });
+      el.addEventListener('mouseenter', function (ev) { showTip(el.dataset.id, ev); });
+      el.addEventListener('focus', function () { showTipAt(el); });
+      el.addEventListener('blur', hideTip);
+      el.addEventListener('mousemove', function (ev) { showTip(el.dataset.id, ev); });
+      el.addEventListener('mouseleave', hideTip);
+    });
+  }
+
+  function showTip(id, ev) {
+    var g = GUIDES.filter(function (q) { return q.id === id; })[0];
+    if (!g) return;
+    var tip = document.getElementById('tip'), wrap = document.getElementById('viz-wrap');
+    tip.innerHTML = '<code>' + g.proto + '</code> <code>' + g.pam + '</code><br>' +
+      'strand ' + (g.strand === '+' ? '+' : '&#8722;') + ' &middot; offset ' +
+      fmtOff(g.off) + ' &middot; GC ' + g.gc + '%' +
+      (g.polyT ? ' &middot; <b>TTTT</b>' : '') + '<br>score <b>' + g.score + '</b>';
+    var r = wrap.getBoundingClientRect();
+    tip.style.opacity = '1';
+    var lx = ev.clientX - r.left + wrap.scrollLeft;
+    var ly = ev.clientY - r.top;
+    var maxL = wrap.scrollLeft + wrap.clientWidth - tip.offsetWidth - 2;
+    tip.style.left = Math.max(wrap.scrollLeft + 2, Math.min(lx - tip.offsetWidth / 2, maxL)) + 'px';
+    tip.style.top = (ly - tip.offsetHeight - 12 < 0 ? ly + 16 : ly - tip.offsetHeight - 12) + 'px';
+  }
+  // keyboard focus has no cursor position, so anchor the tooltip to the guide itself
+  function showTipAt(el) {
+    var wrap = document.getElementById('viz-wrap');
+    var r = el.getBoundingClientRect(), w = wrap.getBoundingClientRect();
+    showTip(el.dataset.id, {
+      clientX: r.left + r.width / 2,
+      clientY: r.top
+    });
+    if (el.getBoundingClientRect().left < w.left || r.right > w.right) el.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  }
+
+  function hideTip() { document.getElementById('tip').style.opacity = '0'; }
+
+  // The measured knockdown. This is a different, hidden model from the one that
+  // produces the displayed score: its peak sits nearer the TSS, and it carries a
+  // stretch of poor accessibility around +150 that the score knows nothing about.
+  function hash01(str) {
+    var h = 2166136261;
+    for (var i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); }
+    return ((h >>> 0) % 10000) / 10000;
+  }
+
+  function measure(g) {
+    var sigma = g.off < 35 ? 95 : 160;
+    var pos = Math.exp(-Math.pow(g.off - 35, 2) / (2 * sigma * sigma));
+    var occl = 1 - 0.55 * Math.exp(-Math.pow(g.off - 150, 2) / (2 * 40 * 40));
+    var act = Math.max(0, Math.min(1, pos * occl * (0.82 + 0.36 * hash01(g.proto))));
+    return Math.round(100 - 87 * act);
+  }
+
+  // Real protospacers from this locus, run every time as internal references.
+  var REFS = [
+    { proto: 'TCTTTGCAAATTGAATCTTC', pam: 'TGG', strand: '+', off: -632, gc: 30, score: 0 },
+    { proto: 'TCAGGAGCAGGGCGCGTGAA', pam: 'GGG', strand: '-', off: 168, gc: 65, score: 90 },
+    { proto: 'TGCCTCGCCGCGGCACAGGT', pam: 'GGG', strand: '+', off: 848, gc: 75, score: 0 }
+  ];
+
+  function mColor(pct) {
+    // strong knockdown = accent, no effect = grey
+    var t = Math.max(0, Math.min(1, (100 - pct) / 90));
+    var a = [152, 162, 179], b = [91, 33, 182];
+    return 'rgb(' + a.map(function (v, i) { return Math.round(v + (b[i] - v) * t); }).join(',') + ')';
+  }
+
+  function renderResults() {
+    var host = document.getElementById('results-4');
+    var chosen = GUIDES.filter(function (g) { return PICKED[g.id]; })
+                       .sort(function (a, b) { return a.off - b.off; });
+    if (!chosen.length) {
+      host.innerHTML = '<p class="muted-note">Pick your guides in step 3 and your results will appear here.</p>';
+      document.getElementById('step4-measured').value = '';
+      return;
+    }
+
+    var rows = [{ label: 'Non-targeting control', off: null, score: null, pct: 100, mine: false }];
+    chosen.forEach(function (g, i) {
+      rows.push({ label: 'Your pick ' + (i + 1), off: g.off, score: g.score, pct: measure(g), mine: true });
+    });
+    // a student can pick the same guide the lab uses as a reference; don't list it twice
+    var mine = chosen.map(function (g) { return g.proto; });
+    REFS.forEach(function (g, i) {
+      if (mine.indexOf(g.proto) !== -1) return;
+      rows.push({ label: 'Lab reference ' + 'ABC'[i], off: g.off, score: g.score, pct: measure(g), mine: false });
+    });
+
+    var h = '<div class="table-scroll"><table><tr><th>Guide</th><th class="num-col">Offset</th>' +
+            '<th class="num-col">Score</th><th>Target mRNA (% of control)</th></tr>';
+    rows.forEach(function (r) {
+      h += '<tr class="' + (r.mine ? 'mine' : '') + '">' +
+           '<td' + (r.mine ? '' : ' class="ref"') + '>' + r.label + '</td>' +
+           '<td class="num-col">' + (r.off === null ? '&mdash;' : fmtOff(r.off)) + '</td>' +
+           '<td class="num-col">' + (r.score === null ? '&mdash;' : r.score) + '</td>' +
+           '<td><span class="mbar-wrap"><span class="mbar" style="width:' + r.pct +
+           '%;background:' + mColor(r.pct) + '"></span></span>' + r.pct + '%</td></tr>';
+    });
+    h += '</table></div><p class="muted-note" style="margin-top:0.7rem;">The lab references are ' +
+         'fixed guides included in every panel: two of them sit outside the window you built, one ' +
+         'inside it. They were scored with the same model as yours.</p>';
+    host.innerHTML = h;
+
+    document.getElementById('step4-measured').value = rows.slice(1).map(function (r) {
+      return r.label + ' @ ' + (r.off > 0 ? '+' : '') + r.off + ' score ' + r.score + ': ' + r.pct + '%';
+    }).join(' | ');
+  }
+
+  function toggle(id) {
+    if (PICKED[id]) delete PICKED[id];
+    else PICKED[id] = true;
+    // Step 4's results update live, so a student can look at them and then change their picks.
+    // Log every take and drop in order so the submission shows what was actually tried.
+    var g = GUIDES.filter(function (q) { return q.id === id; })[0];
+    if (g) {
+      PICKLOG.push((PICKED[id] ? 'took ' : 'dropped ') + (g.off > 0 ? '+' : '') + g.off +
+                   ' (score ' + g.score + ', ' + measure(g) + '%)');
+      document.getElementById('pick-log').value = PICKLOG.join(' | ');
+    }
+    draw();
+    refreshSelection();
+  }
+
+  function refreshSelection() {
+    var list = document.getElementById('picked-list');
+    var chosen = GUIDES.filter(function (g) { return PICKED[g.id]; })
+                       .sort(function (a, b) { return a.off - b.off; });
+    list.innerHTML = '';
+    if (!chosen.length) {
+      list.innerHTML = '<div class="empty">Nothing picked yet. Click a guide above.</div>';
+    }
+    chosen.forEach(function (g) {
+      var row = document.createElement('div');
+      row.className = 'picked-row';
+      row.innerHTML = '<code>' + g.proto + '</code> <code class="meta">' + g.pam + '</code>' +
+        '<span class="meta">' + (g.strand === '+' ? '+' : '&#8722;') + ' strand &middot; ' +
+        fmtOff(g.off) + ' bp &middot; GC ' + g.gc + '%' +
+        (g.polyT ? ' &middot; <span class="flag">TTTT</span>' : '') + '</span>' +
+        '<span class="score-chip">' + g.score + '</span>' +
+        '<button type="button" title="Remove">&times;</button>';
+      row.querySelector('button').addEventListener('click', function () { toggle(g.id); });
+      list.appendChild(row);
+    });
+    document.getElementById('selected-guides').value = chosen.map(function (g) {
+      return g.proto + ' ' + g.pam + ' (' + g.strand + ', offset ' + (g.off > 0 ? '+' : '') + g.off +
+             ', GC ' + g.gc + '%, score ' + g.score + ')';
+    }).join(' | ');
+    renderResults();
+  }
+
+  function toolError(text) {
+    var msg = document.getElementById('tool-msg');
+    msg.className = 'err';
+    msg.textContent = '⚠️ ' + text;
+    // never leave a previous run's plot sitting under an error
+    GUIDES = []; PICKED = {}; VIEW = null;
+    document.getElementById('results').hidden = true;
+    document.getElementById('selected-guides').value = '';
+    document.getElementById('pick-log').value = '';
+    PICKLOG = [];
+    document.getElementById('step4-measured').value = '';
+    document.getElementById('results-4').innerHTML =
+      '<p class="muted-note">Pick your guides in step 3 and your results will appear here.</p>';
+  }
+
+  // Tell students what their two answers imply, as they type, instead of making them
+  // press the button and read an error.
+  function cleanSeq(raw) {
+    return raw.replace(/^>.*$/gm, '').replace(/[^A-Za-z]/g, '').toUpperCase();
+  }
+
+  function updateReadout() {
+    var box = document.getElementById('tss-readout');
+    var len = cleanSeq(document.getElementById('win').value).length;
+    var tss = parseInt(document.getElementById('tsspos').value, 10);
+    if (!len) { box.style.display = 'none'; return; }
+    box.style.display = 'block';
+    if (!tss || tss < 1) {
+      box.innerHTML = '<b>' + len + ' bp</b> pasted. Fill in the base number above and this will ' +
+                      'tell you what window that gives you.';
+      return;
+    }
+    box.innerHTML = '<b>' + len + ' bp</b> pasted. With the TSS at base ' + tss +
+                    ', your window runs <b>' + fmtOff(1 - tss) + ' to ' + fmtOff(len - tss) +
+                    '</b> relative to the TSS.';
+  }
+  document.getElementById('win').addEventListener('input', updateReadout);
+  document.getElementById('tsspos').addEventListener('input', updateReadout);
+
+  document.getElementById('find-btn').addEventListener('click', function () {
+    var msg = document.getElementById('tool-msg');
+    var raw = document.getElementById('win').value;
+    var seq = cleanSeq(raw);
+    var tss = parseInt(document.getElementById('tsspos').value, 10);
+
+    msg.className = '';
+    if (/[^ACGT]/.test(seq)) {
+      toolError('That contains characters other than A, C, G and T. Paste plain DNA.');
+      return;
+    }
+    if (seq.length < 100) {
+      toolError('That is only ' + seq.length + ' bp. Paste the whole window.');
+      return;
+    }
+    // the TSS may legitimately fall outside the pasted span, so only reject absurd values
+    if (!tss || tss < 1 || tss > seq.length + 2000) {
+      toolError('Enter the position of the TSS, counting from the first base you pasted. ' +
+                'Where does the transcript actually start?');
+      return;
+    }
+
+    GUIDES = findGuides(seq, tss);
+    PICKED = {};
+    if (!GUIDES.length) {
+      toolError('No NGG protospacers found in that sequence. Check what you pasted.');
+      return;
+    }
+    var capped = 0;
+    if (GUIDES.length > 200) {
+      capped = GUIDES.length;
+      GUIDES = GUIDES.slice().sort(function (a, b) { return b.score - a.score; })
+                     .slice(0, 200)
+                     .sort(function (a, b) { return a.start - b.start; });
+    }
+
+    var loOff = 1 - tss, hiOff = seq.length - tss;
+    var pad = Math.max(60, Math.round((hiOff - loOff) * 0.34));
+    VIEW = { winLo: loOff, winHi: hiOff, lo: loOff - pad, hi: hiOff + pad };
+
+    var note = '';
+    if (capped) note = ' Showing the 200 highest-scoring of ' + capped + '.';
+    if (loOff < -120 || loOff > -20 || hiOff < 200 || hiOff > 400) {
+      note += ' Heads up: that window runs ' + fmtOff(loOff) + ' to ' + fmtOff(hiOff) +
+              ' relative to the TSS. Check that against the table above for the system you chose,' +
+              ' and check the TSS position you entered.';
+      msg.className = 'err';
+    }
+    msg.textContent = seq.length + ' bp scanned, ' + (capped || GUIDES.length) +
+                      ' protospacers found.' + note;
+
+    document.getElementById('results').hidden = false;
+    draw();
+    refreshSelection();
+  });
+
+  // ---- submission ------------------------------------------------------
+  document.getElementById('worksheet').addEventListener('submit', async function (e) {
+    e.preventDefault();
+    const form = e.target;
+    const btn = document.getElementById('submit-btn');
+    const status = document.getElementById('submit-status');
+
+    if (!form.checkValidity()) {
+      form.reportValidity();
+      return;
+    }
+
+    if (document.getElementById('results').hidden) {
+      status.className = 'err';
+      status.textContent = '⚠️ Step 3 is not done yet: paste your window and click "Find guides".';
+      return;
+    }
+    if (Object.keys(PICKED).length < 2) {
+      status.className = 'err';
+      status.textContent = '⚠️ Step 3 needs at least two guides picked.';
+      return;
+    }
+    if (!document.getElementById('step3_justify').value.trim()) {
+      status.className = 'err';
+      status.textContent = '⚠️ Step 3 still needs your justification.';
+      document.getElementById('step3_justify').focus();
+      return;
+    }
+    if (!form.querySelector('input[name="step4_next"]:checked')) {
+      status.className = 'err';
+      status.textContent = '⚠️ Step 4 needs at least one thing you would measure next.';
+      return;
+    }
+
+    btn.disabled = true;
+    btn.textContent = 'Submitting…';
+    status.className = '';
+    status.textContent = '';
+
+    try {
+      const res = await fetch(form.action, {
+        method: 'POST',
+        body: new FormData(form),
+        headers: { 'Accept': 'application/json' }
+      });
+      if (!res.ok) throw new Error('Submission service returned an error');
+      status.className = 'ok';
+      status.textContent = '✅ Submitted. Your instructor will follow up with the answer key.';
+      btn.textContent = 'Submitted';
+    } catch (err) {
+      status.className = 'err';
+      status.textContent = '⚠️ Could not reach the submission service. Check your connection and try again.';
+      btn.disabled = false;
+      btn.textContent = 'Submit worksheet';
+    }
+  });
+
+  document.querySelectorAll('[data-choice-group]').forEach(function (group) {
+    var multi = group.hasAttribute('data-choice-multi');
+    group.addEventListener('change', function (e) {
+      var choice = e.target.closest('.choice');
+      if (multi) {
+        choice.classList.toggle('selected', e.target.checked);
+      } else {
+        group.querySelectorAll('.choice').forEach(function (el) { el.classList.remove('selected'); });
+        choice.classList.add('selected');
+      }
+    });
+  });
+</script>
+
+<footer>
+  Teaching exercise built around a real human gene with an invented clinical scenario.
+</footer>
+
+</body>
+</html>
