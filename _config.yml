@@ -1,5 +1,12 @@
 # GitHub Pages build settings.
-#
+
+# _links/ holds one small file per short link and per pre-reorganisation URL.
+# Each sets its own permalink, so a file like _links/be.html is published at
+# /be/ and the repository root stays uncluttered.
+collections:
+  links:
+    output: true
+
 # Jekyll already skips directories whose name begins with an underscore, so
 # _keys/ is not published. It is listed again here so the intent is explicit:
 # nothing in these paths should ever be served from the public site.
