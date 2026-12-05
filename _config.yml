@@ -1,0 +1,9 @@
+# GitHub Pages build settings.
+#
+# Jekyll already skips directories whose name begins with an underscore, so
+# _keys/ is not published. It is listed again here so the intent is explicit:
+# nothing in these paths should ever be served from the public site.
+exclude:
+  - _keys/
+  - README.md
+  - .gitignore
