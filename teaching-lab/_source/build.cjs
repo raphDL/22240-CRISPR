@@ -1,0 +1,43 @@
+const fs = require("node:fs");
+const vm = require("node:vm");
+const path = require("node:path");
+const d3 = require("./dist/d3.min.js");
+const topojson = require("./dist/topojson.min.js");
+
+const root = __dirname;
+const read = file => fs.readFileSync(path.join(root, file), "utf8");
+const worldJson = read("dist/world.json");
+const studentOutput = process.argv[2] === "--student" ? process.argv[3] : null;
+const sourceVariants = JSON.parse(read("dist/variants.json"));
+const variants = studentOutput ? sourceVariants.filter(record => record.gene !== "PCSK9") : sourceVariants;
+const variantsJson = JSON.stringify(variants);
+const world = JSON.parse(worldJson);
+const projection = d3.geoNaturalEarth1().fitExtent([[6, 8], [1094, 548]], {type: "Sphere"});
+const geoPath = d3.geoPath(projection);
+const countries = topojson.feature(world, world.objects.countries);
+const land = countries.features.map(country => '<path class="land" d="' + geoPath(country) + '"/>');
+const markers = variants.flatMap(variant => variant.locations).map(location => {
+  const [x, y] = projection(location.point);
+  return '<circle class="preview-pin" cx="' + x.toFixed(2) + '" cy="' + y.toFixed(2) + '" r="6"/>';
+});
+const preview = '<g id="map-preview"><path class="graticule" d="' + geoPath(d3.geoGraticule10()) + '"/>' + land.join("") + markers.join("") + '</g>';
+const data = (id, json) => '<script type="application/json" id="' + id + '">' + json.replaceAll("<", "\\u003c") + '</script>';
+const editorialSource = read("dist/editorial.js");
+const studentEditorial = () => {
+  const sources = vm.runInNewContext(editorialSource + "\n" + read("dist/figures.js") + "\n({mapLabels, teaching, figures, plainEffects})");
+  return Object.entries(sources).map(([name, values]) => {
+    delete values.PCSK9;
+    return "const " + name + " = " + JSON.stringify(values) + ";";
+  }).join("\n");
+};
+const scripts = ["dist/d3.min.js", "dist/topojson.min.js", "dist/editorial.js", ...(studentOutput ? [] : ["dist/figures.js"]), "dist/app.js"]
+  .map(file => file === "dist/editorial.js" && studentOutput ? studentEditorial() : read(file))
+  .map(code => "<script>\n" + code.replace(/<\/script/gi, "<\\/script") + "\n</script>");
+const template = read("index.template.html");
+const html = (studentOutput ? template.replace(/<!-- LECTURER START -->[\s\S]*?<!-- LECTURER END -->/, "") : template)
+  .replace("<!-- STYLES -->", () => "<style>\n" + read("dist/style.css") + "</style>")
+  .replace("<!-- MAP -->", () => preview)
+  .replace("<!-- APPLICATION -->", () => [data("variant-data", variantsJson), data("world-data", worldJson), ...scripts].join("\n"));
+const out = studentOutput ? path.resolve(studentOutput) : path.join(root, "dist/index.html");
+fs.mkdirSync(path.dirname(out), {recursive: true});
+fs.writeFileSync(out, html);
