@@ -237,14 +237,14 @@ summary { cursor: pointer; font-weight: 640; color: var(--green); padding-block:
     {
       "id": "survivors",
       "name": "Exposed, remained healthy",
-      "short": "Exposed survivors",
+      "short": "Exposed, stayed healthy",
       "description": "Known exposure \u00b7 no kuru observed",
       "color": "#3f5d80"
     },
     {
       "id": "cases",
       "name": "Exposed, developed kuru",
-      "short": "Exposed cases",
+      "short": "Exposed, developed kuru",
       "description": "Known exposure \u00b7 developed kuru",
       "color": "#985731"
     },
@@ -480,9 +480,8 @@ function updateStudy() {
   byId("study-total").textContent = population.length + " recruited · " + sampled + " DNA samples";
   const counts = byId("study-counts");
   counts.replaceChildren();
-  const labels = ["Exposed survivors", "Kuru patients", "No known exposure"];
-  for (const [index, cohort] of cohorts.entries()) {
-    counts.append(node("dt", labels[index]), node("dd", population.filter(person => person.group === cohort.id).length));
+  for (const cohort of cohorts) {
+    counts.append(node("dt", cohort.short), node("dd", population.filter(person => person.group === cohort.id).length));
   }
   byId("recruited").replaceChildren(...population.map(person => participantButton(person, true)));
   for (const [index, button] of Array.from(registry.children).entries()) {

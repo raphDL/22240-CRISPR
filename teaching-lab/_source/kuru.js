@@ -161,9 +161,8 @@ function updateStudy() {
   byId("study-total").textContent = population.length + " recruited · " + sampled + " DNA samples";
   const counts = byId("study-counts");
   counts.replaceChildren();
-  const labels = ["Exposed survivors", "Kuru patients", "No known exposure"];
-  for (const [index, cohort] of cohorts.entries()) {
-    counts.append(node("dt", labels[index]), node("dd", population.filter(person => person.group === cohort.id).length));
+  for (const cohort of cohorts) {
+    counts.append(node("dt", cohort.short), node("dd", population.filter(person => person.group === cohort.id).length));
   }
   byId("recruited").replaceChildren(...population.map(person => participantButton(person, true)));
   for (const [index, button] of Array.from(registry.children).entries()) {
