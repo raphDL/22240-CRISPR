@@ -5,31 +5,23 @@ const panel = byId("detail");
 const content = byId("detail-content");
 const activity = byId("activity");
 const startButton = document.querySelector("[data-start]");
-const stageButtons = [...document.querySelectorAll("[data-stage]")];
 const colors = {
   "Heart & metabolism": "#205e49",
   "Brain health": "#6e4a86",
   "Infection & immunity": "#185f82"
 };
-const questions = [
-  "What does this genetic variant protect against?",
-  "Why does it confer protection?",
-  "How could we reproduce this protective effect in other people?"
-];
-const prompts = [
-  "Choose one discovery. Spend 3 minutes exploring and writing, then 2 minutes discussing.",
-  "Use the diagram and trade-off to explain the protection in your own words.",
-  "Write one hypothesis and one way to test it. Bring both to the discussion."
-];
 const records = JSON.parse(byId("variant-data").textContent);
-const drafts = {};
-try { Object.assign(drafts, JSON.parse(sessionStorage.getItem("variant-hypotheses") ?? "{}")); } catch {}
+const mysteries = JSON.parse(byId("mystery-data").textContent);
+let investigation = {predictions:{}, completed:[], conclusion:""};
+try {
+  const saved = JSON.parse(sessionStorage.getItem("nature-genetic-mysteries") ?? "null");
+  if (saved) investigation = saved;
+} catch {}
 let filter = "All topics";
 let drawMarkers = () => {};
 let selected = null;
 let returnFocus = null;
 let revealed = false;
-let stage = 0;
 let remaining = 300000;
 let deadline = 0;
 let ticker;
@@ -41,14 +33,14 @@ function element(tag, value, className) {
   return node;
 }
 
-function storyButton(record, showCondition = false) {
+function storyButton(record) {
   const button = element("button", "", "story-link");
   button.type = "button";
   button.dataset.gene = record.gene;
   button.style.setProperty("--pin", colors[record.group]);
   button.setAttribute("aria-expanded", String(selected === record));
-  button.append(element("strong", teaching[record.gene].title),
-    element("span", showCondition ? mapLabels[record.gene] : record.gene));
+  button.append(element("strong", mysteries[record.gene]?.title ?? teaching[record.gene].title),
+    element("span", mapLabels[record.gene]));
   button.addEventListener("click", () => openRecord(record, button));
   return button;
 }
@@ -117,36 +109,12 @@ function storySection(name, ...children) {
   return section;
 }
 
-function hypothesis(record) {
-  const block = element("section", "", "hypothesis");
-  const label = element("label", "Your group’s hypothesis");
-  label.htmlFor = "hypothesis-text";
-  const input = element("textarea");
-  input.id = "hypothesis-text";
-  input.rows = 3;
-  input.placeholder = "If we change …, then … because … . We would test this by …";
-  input.value = drafts[record.gene] ?? "";
-  const status = element("p", input.value ? "Draft on this device" : "Name a possible trade-off.");
-  input.setAttribute("aria-describedby", "draft-status");
-  status.id = "draft-status";
-  input.addEventListener("input", () => {
-    drafts[record.gene] = input.value;
-    status.textContent = input.value ? "Draft on this device" : "Name a possible trade-off.";
-    try { sessionStorage.setItem("variant-hypotheses", JSON.stringify(drafts)); } catch {}
-  });
-  block.append(label, input, status);
-  return block;
+function persistInvestigation() {
+  try { sessionStorage.setItem("nature-genetic-mysteries", JSON.stringify(investigation)); } catch {}
 }
 
-function openRecord(record, trigger) {
-  selected = record;
-  const condition = mapLabels[record.gene];
+function discovery(record) {
   const copy = teaching[record.gene];
-  const lecture = record.gene === "PCSK9";
-  beginPanel(lecture ? "Lecture transition · " + condition : condition, copy.title, trigger);
-
-  const population = element("p", "", "population");
-  population.append(element("strong", "Population studied"), document.createTextNode(" · " + record.region));
   const effect = element("div", "", "evidence");
   effect.append(element("span", "What the study found", "eyebrow"), element("strong", plainEffects[record.gene] ?? record.effect));
   if (copy.effectContext) effect.append(element("span", copy.effectContext, "effect-context"));
@@ -165,22 +133,124 @@ function openRecord(record, trigger) {
     item.append(link);
     refs.append(item);
   }
-  const context = [element("p", record.effect), element("p", record.evidence), element("p", record.mechanism), element("p", record.tradeoff), element("p", record.question)];
+  const context = [element("p", record.effect), element("p", record.evidence), element("p", record.mechanism),
+    element("p", record.tradeoff), element("p", record.question)];
   if (record.mapNote) context.push(element("p", record.mapNote));
+  return {effect, identity, tradeoff, refs, context};
+}
 
-  content.append(
-    storySection(questions[0], effect, element("p", copy.condition, "condition-intro"), population, identity),
-    storySection(questions[1], element("p", copy.biology), illustration(record), tradeoff),
-    storySection(questions[2], lecture
-      ? element("p", "In the CRISPR lecture, we’ll ask what a change made in adulthood might reproduce and how we could test it.")
-      : hypothesis(record)),
-    disclosure("Full evidence and limitations", ...context),
-    disclosure("Original research", refs)
-  );
+function showComparison(trigger) {
+  selected = null;
+  beginPanel("Classroom discussion", "Compare your discoveries", trigger);
+  const names = investigation.completed.map(gene => mapLabels[gene]);
+  const prompt = "What do these discoveries have in common, and could we reproduce their protective effects in other people?";
+  const input = element("textarea");
+  input.id = "conclusion";
+  input.rows = 3;
+  input.value = investigation.conclusion;
+  input.addEventListener("input", () => {
+    investigation.conclusion = input.value;
+    persistInvestigation();
+  });
+  const label = element("label", "Your group’s conclusion");
+  label.htmlFor = input.id;
+  const response = element("div", "", "hypothesis");
+  response.append(label, input);
+  content.append(element("p", names.join(" · "), "population"), element("p", prompt, "guiding-question"),
+    element("p", "Use one example to explain how a natural variant protects against disease. Suggest one way to mimic the effect and name a trade-off or uncertainty."),
+    response, element("p", "Keep this open for discussion. Your conclusion stays in this browser tab.", "identity"));
+  drawMarkers();
+}
+
+function showDiscovery(record, choice, focus) {
+  const mystery = mysteries[record.gene];
+  const {effect, identity, tradeoff, refs, context} = discovery(record);
+  const explanation = storySection("Explain", element("p", teaching[record.gene].biology), tradeoff,
+    disclosure("View biology diagram", illustration(record)));
+  const finding = storySection("Reveal", effect, identity, element("p", mystery.choices[choice][1], "prediction-feedback"));
+  const further = storySection("Think further", element("p", mystery.further));
+  const finish = element("button", "", "primary");
+  finish.type = "button";
+  const alreadyFinished = investigation.completed.includes(record.gene);
+  const compare = investigation.completed.length >= 2 || (!alreadyFinished && investigation.completed.length === 1);
+  finish.textContent = compare ? "Compare discoveries" : alreadyFinished ? "Back to the map" : "Finish mystery";
+  finish.addEventListener("click", () => {
+    if (!investigation.completed.includes(record.gene) && investigation.completed.length < 2) {
+      investigation.completed.push(record.gene);
+      persistInvestigation();
+    }
+    updateStage();
+    if (investigation.completed.length >= 2) showComparison();
+    else closePanel();
+  });
+  further.append(finish);
+  content.append(finding, explanation, further, disclosure("Full evidence and limitations", ...context), disclosure("Original research", refs));
+  if (focus) {
+    const heading = finding.querySelector("h3");
+    heading.tabIndex = -1;
+    heading.focus({preventScroll: true});
+    content.scrollTop += finding.getBoundingClientRect().top - content.getBoundingClientRect().top - 8;
+  }
+}
+
+function openRecord(record, trigger) {
+  selected = record;
+  const condition = mapLabels[record.gene];
+  const lecture = record.gene === "PCSK9";
+  const copy = teaching[record.gene];
+  const mystery = mysteries[record.gene];
+  beginPanel(lecture ? "Lecture transition · " + condition : condition, mystery?.title ?? copy.title, trigger);
+  const population = element("p", "Population studied · " + record.region, "population");
+  if (lecture) {
+    const {effect, identity, tradeoff, refs, context} = discovery(record);
+    content.append(
+      storySection("Observe", effect, element("p", copy.condition), population, identity),
+      storySection("Explain", element("p", copy.biology), illustration(record), tradeoff),
+      storySection("Think further", element("p", "Could changing PCSK9 in adulthood reproduce the protection seen in people born with a protective variant?")),
+      disclosure("Full evidence and limitations", ...context), disclosure("Original research", refs)
+    );
+  } else {
+    content.append(storySection("Observe", element("p", mystery.clue), population));
+    const form = element("form", "", "prediction");
+    const options = element("fieldset");
+    const legend = element("legend", mystery.question);
+    options.append(legend);
+    const chosen = investigation.predictions[record.gene];
+    for (const [index, [answer]] of mystery.choices.entries()) {
+      const label = element("label", "", "prediction-option");
+      const radio = element("input");
+      radio.type = "radio";
+      radio.name = "prediction";
+      radio.value = String(index);
+      radio.required = true;
+      radio.checked = chosen === index;
+      label.append(radio, document.createTextNode(answer));
+      options.append(label);
+    }
+    const submit = element("button", chosen === undefined ? "Reveal finding" : "Prediction recorded", "primary");
+    submit.type = "submit";
+    options.disabled = chosen !== undefined;
+    submit.disabled = true;
+    form.append(options, submit);
+    form.addEventListener("change", () => { submit.disabled = false; });
+    form.addEventListener("submit", event => {
+      event.preventDefault();
+      const choice = form.querySelector("input:checked");
+      if (!choice || investigation.predictions[record.gene] !== undefined) return;
+      const index = Number(choice.value);
+      investigation.predictions[record.gene] = index;
+      persistInvestigation();
+      options.disabled = true;
+      submit.disabled = true;
+      submit.textContent = "Prediction recorded";
+      showDiscovery(record, index, true);
+    });
+    content.append(storySection("Guess", form));
+    if (chosen !== undefined) showDiscovery(record, chosen, false);
+  }
   for (const button of byId("variants").querySelectorAll(".story-link")) {
     button.setAttribute("aria-expanded", String(button.dataset.gene === record.gene));
   }
-  if (!activity.hidden) updateStage();
   drawMarkers();
 }
 
@@ -188,7 +258,7 @@ function showCluster(cluster, trigger) {
   selected = null;
   beginPanel("Population regions", discoveryLabel(cluster), trigger);
   const list = element("div", "", "story-list");
-  list.replaceChildren(...clusterRecords(cluster).map(record => storyButton(record, true)));
+  list.replaceChildren(...clusterRecords(cluster).map(record => storyButton(record)));
   content.append(list);
   if (!activity.hidden) updateStage();
   drawMarkers();
@@ -223,18 +293,19 @@ function setupFilters() {
 }
 
 function updateStage() {
-  for (const [index, button] of stageButtons.entries()) {
-    if (index === stage) button.setAttribute("aria-current", "step");
-    else button.removeAttribute("aria-current");
-  }
-  byId("stage-prompt").textContent = prompts[stage] + (stage > 0 && !selected ? " Choose a story to begin." : "");
-  document.body.dataset.stage = String(stage);
+  const count = investigation.completed.length;
+  byId("progress").textContent = count + " of 2 mysteries investigated";
+  byId("compare").hidden = count < 2;
 }
 
 function tick() {
   if (deadline) remaining = Math.max(0, deadline - Date.now());
   const seconds = Math.ceil(remaining / 1000);
   byId("timer").textContent = Math.floor(seconds / 60) + ":" + String(seconds % 60).padStart(2, "0");
+  if (seconds <= 120) {
+    const message = investigation.completed.length >= 2 ? "Share your conclusion and discuss." : "Finish your second mystery, then compare and discuss.";
+    if (byId("stage-prompt").textContent !== message) byId("stage-prompt").textContent = message;
+  }
   if (remaining === 0 && deadline) {
     deadline = 0;
     clearInterval(ticker);
@@ -254,41 +325,29 @@ function resumeTimer() {
 function endActivity(restore = true) {
   clearInterval(ticker);
   deadline = 0;
-  activity.hidden = true;
+  activity.hidden = investigation.completed.length < 2;
+  activity.querySelector(".timer-controls").hidden = true;
   startButton.hidden = false;
-  delete document.body.dataset.stage;
   if (restore) startButton.focus();
 }
 
 startButton.addEventListener("click", () => {
   revealed = false;
-  stage = 0;
   remaining = 300000;
   activity.hidden = false;
+  activity.querySelector(".timer-controls").hidden = false;
   startButton.hidden = true;
   byId("timer").classList.remove("expired");
   byId("timer-status").textContent = "";
   byId("pause").disabled = false;
+  byId("stage-prompt").textContent = "Use three minutes to investigate and two minutes to discuss.";
   if (selected?.gene === "PCSK9") closePanel(false);
   renderList();
   updateStage();
   resumeTimer();
-  stageButtons[0].focus();
+  byId("filters").focus({preventScroll: true});
 });
-for (const [index, button] of stageButtons.entries()) {
-  button.addEventListener("click", () => {
-    stage = index;
-    updateStage();
-    if (panel.hidden || !selected) return;
-    const sections = content.querySelectorAll(".story-step");
-    const section = sections[stage];
-    if (!section) return;
-    content.scrollTop += section.getBoundingClientRect().top - content.getBoundingClientRect().top - 8;
-    if (stage === 2 && !matchMedia("(pointer: coarse)").matches) {
-      byId("hypothesis-text")?.focus({preventScroll: true});
-    }
-  });
-}
+byId("compare").addEventListener("click", event => showComparison(event.currentTarget));
 byId("pause").addEventListener("click", () => {
   if (!deadline) return resumeTimer();
   tick();
@@ -477,6 +536,11 @@ const lecturerView = new URLSearchParams(location.search).get("view") === "lectu
 if (byId("lecturer")) byId("lecturer").hidden = !lecturerView;
 setupFilters();
 renderList();
+updateStage();
+if (investigation.completed.length >= 2) {
+  activity.hidden = false;
+  activity.querySelector(".timer-controls").hidden = true;
+}
 try {
   setupMap(JSON.parse(byId("world-data").textContent));
 } catch (error) {

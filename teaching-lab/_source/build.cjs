@@ -35,9 +35,9 @@ const scripts = ["dist/d3.min.js", "dist/topojson.min.js", "dist/editorial.js", 
   .map(code => "<script>\n" + code.replace(/<\/script/gi, "<\\/script") + "\n</script>");
 const template = read("index.template.html");
 const html = (studentOutput ? template.replace(/<!-- LECTURER START -->[\s\S]*?<!-- LECTURER END -->/, "") : template)
-  .replace("<!-- STYLES -->", () => "<style>\n" + read("dist/style.css") + "</style>")
+  .replace("<!-- STYLES -->", () => "<style>\n" + read("dist/style.css") + read("mysteries.css") + "</style>")
   .replace("<!-- MAP -->", () => preview)
-  .replace("<!-- APPLICATION -->", () => [data("variant-data", variantsJson), data("world-data", worldJson), ...scripts].join("\n"));
+  .replace("<!-- APPLICATION -->", () => [data("variant-data", variantsJson), data("world-data", worldJson), data("mystery-data", read("mysteries.json")), ...scripts].join("\n"));
 const out = studentOutput ? path.resolve(studentOutput) : path.join(root, "dist/index.html");
 fs.mkdirSync(path.dirname(out), {recursive: true});
 fs.writeFileSync(out, html);

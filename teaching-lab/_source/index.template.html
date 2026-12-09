@@ -19,27 +19,26 @@
 </header>
 <main class="shell">
   <section id="activity" class="activity" aria-label="Five-minute group activity" hidden>
-    <div class="stages" role="group" aria-label="Activity stage">
-      <button type="button" data-stage="0"><span>1</span> Discover</button>
-      <button type="button" data-stage="1"><span>2</span> Understand</button>
-      <button type="button" data-stage="2"><span>3</span> Propose</button>
+    <div class="mission-progress">
+      <strong id="progress" aria-live="polite">0 of 2 mysteries investigated</strong>
+      <button type="button" class="plain" id="compare" hidden>Compare discoveries</button>
     </div>
     <div class="timer-controls">
       <time id="timer" role="timer" aria-label="Time remaining">5:00</time>
       <button type="button" class="plain" id="pause">Pause</button>
       <button type="button" class="plain" id="end">End</button>
     </div>
-    <p id="stage-prompt" aria-live="polite"></p>
+    <p id="stage-prompt" aria-live="polite">Use three minutes to investigate and two minutes to discuss.</p>
     <span id="timer-status" class="sr-only" role="status"></span>
   </section>
   <div id="workspace" class="workspace">
     <section class="atlas" aria-label="World map">
       <div class="map-toolbar">
-        <p id="map-instruction">Choose a condition to see how a variant changes the story.</p>
+        <p id="map-instruction">Nature’s Genetic Mysteries · Investigate two mysteries. Make predictions, reveal the findings and propose how one protective effect might inspire a therapy.</p>
         <div class="map-actions">
           <label class="sr-only" for="filters">Filter by topic</label>
           <select id="filters"></select>
-          <a class="plain" href="#browse">Story index</a>
+          <a class="plain" href="#browse">Mystery index</a>
         </div>
       </div>
       <div id="map" class="map">
@@ -60,7 +59,7 @@
     </aside>
   </div>
   <section class="browse" id="browse" aria-labelledby="browse-title">
-    <div class="browse-heading"><h2 id="browse-title">Story index</h2><span id="count" aria-live="polite"></span></div>
+    <div class="browse-heading"><h2 id="browse-title">Mystery index</h2><span id="count" aria-live="polite"></span></div>
     <div class="story-list" id="variants"></div>
   </section>
 </main>

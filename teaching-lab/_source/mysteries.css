@@ -1,0 +1,8 @@
+.mission-progress { display:flex; flex-wrap:wrap; gap:4px 10px; align-items:center; font-size:.9rem; }
+.mission-progress .plain { min-height:36px; }
+.prediction fieldset { border:0; padding:0; margin:0 0 8px; min-width:0; }
+.prediction legend { font-weight:650; padding:0; margin-bottom:5px; }
+.prediction-option { display:flex; align-items:baseline; gap:7px; padding:5px 3px; cursor:pointer; }
+.prediction-option input { margin-inline:0; accent-color:var(--accent); }
+.prediction-feedback { background:var(--soft-green); padding:7px 9px; }
+.prediction button:disabled { opacity:.58; cursor:default; }

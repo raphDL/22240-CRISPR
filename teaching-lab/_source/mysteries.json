@@ -1,0 +1,112 @@
+{
+  "APP": {
+    "title": "The missing pieces",
+    "clue": "A rare DNA variant turned up in a Nordic study of Alzheimer’s disease. When brain cells cut a protein called APP, some of the pieces can collect in deposits. Researchers tested how the variant changes that cut.",
+    "question": "Which change would you predict could help protect the brain?",
+    "choices": [
+      ["The cell makes fewer pieces that can form deposits.", "That fits the proposed mechanism. Fewer deposit-forming pieces are produced when APP is cut less often at one site."],
+      ["The cell makes the same number of pieces but clears them faster.", "Faster clearance is a plausible alternative. In this case, lab experiments pointed to less production of the pieces in the first place."]
+    ],
+    "further": "Could a therapy reduce the production of these pieces? What else would you need to measure to tell whether it protects memory?"
+  },
+  "HBB": {
+    "title": "One copy or two?",
+    "clue": "In coastal Kenya, researchers compared severe malaria in children with different versions of haemoglobin, the oxygen-carrying protein in red blood cells. Malaria parasites spend part of their life inside those cells.",
+    "question": "If one copy of the variant helps, what would you predict about two copies?",
+    "choices": [
+      ["Two copies should provide more benefit with similar costs.", "More copies need not mean more benefit. One copy was protective against severe malaria, while two copies cause sickle cell disease."],
+      ["Two copies could have a different balance of benefits and harms.", "That fits the observed trade-off. One copy was linked to protection against severe malaria, while two copies cause sickle cell disease."]
+    ],
+    "further": "Could a therapy mimic one helpful change in infected red cells without causing sickle cell disease?"
+  },
+  "PRNP": {
+    "title": "The survivors’ clue",
+    "clue": "Researchers found a rare protein variant among some Fore people who survived exposure to kuru. Kuru can spread within the brain when an abnormally folded protein causes other proteins to misfold.",
+    "question": "Where might the variant interrupt the chain reaction?",
+    "choices": [
+      ["The changed protein is harder to force into the abnormal shape.", "Experiments support this explanation. The variant protein resists conversion, which can slow the chain reaction."],
+      ["The changed protein still misfolds but is cleared more quickly.", "Faster clearance could also slow a chain reaction. The experiments highlighted a different step here: resistance to changing shape."]
+    ],
+    "further": "Could a therapy make a protein harder to misfold? What would you test before extending that idea to a different prion disease?"
+  },
+  "ACKR1": {
+    "title": "Before or after entry?",
+    "clue": "A survey in Madagascar compared vivax malaria in people with different red-cell surface proteins. The parasite has to get inside red cells, and it often uses a surface protein called Duffy.",
+    "question": "At which step would the absence of a surface protein most directly affect infection?",
+    "choices": [
+      ["Before entry, by removing a docking point.", "That is the most direct explanation. Duffy-null cells lack a common docking point, although vivax infections can still occur."],
+      ["After entry, by slowing the parasite’s growth inside the cell.", "That would be a different form of protection. The evidence here points to the missing docking point on the red-cell surface."]
+    ],
+    "further": "How could you test whether borrowing this protection would work for most people when some infections still occur?"
+  },
+  "GPR75": {
+    "title": "The missing message",
+    "clue": "Some adults in three large studies carried a variant that shortens a cell-surface receptor. Receptors relay signals. Researchers compared body weight in carriers and noncarriers.",
+    "question": "What would you predict from the shortened receptor alone?",
+    "choices": [
+      ["It must increase the odds of obesity because it disrupts a protein.", "Disrupting a protein can help or hurt, depending on what the signal does. In these cohorts, carriers had lower odds of obesity."],
+      ["It may change weight in either direction; compare carriers and noncarriers.", "That is why the human comparison matters. Carriers had lower odds of obesity, but we still do not know the whole route from this receptor to weight."]
+    ],
+    "further": "Before trying to mimic this change, how would you distinguish an effect on appetite from an effect on energy expenditure?"
+  },
+  "SLC30A8": {
+    "title": "The insulin-granule puzzle",
+    "clue": "In the cells that release insulin, a protein moves zinc into tiny storage compartments. Researchers found rare variants that reduce this protein’s activity and looked at type 2 diabetes in carriers.",
+    "question": "What can you infer before seeing the results?",
+    "choices": [
+      ["Reducing a protein involved in insulin storage must increase diabetes odds.", "That is a plausible starting hypothesis, but it does not follow from the protein’s location alone. Carriers had lower odds of type 2 diabetes."],
+      ["The outcome could go either way because insulin storage is only one part of blood sugar control.", "That fits the limits of the clue. Carriers had lower diabetes odds, while the steps connecting zinc transport to protection are still uncertain."]
+    ],
+    "further": "Which measurement would help you decide whether reducing the transporter could improve blood sugar control?"
+  },
+  "ASGR1": {
+    "title": "A small deletion, several clues",
+    "clue": "Researchers found a small DNA deletion in Iceland that changes a liver receptor. They examined cholesterol, heart disease and other blood measures in people who carried the deletion.",
+    "question": "If carriers have better heart outcomes, is cholesterol enough to assess the change?",
+    "choices": [
+      ["Yes. A better cholesterol measurement tells us the rest of the effects are favourable.", "A useful change in one measurement does not establish safety. Carriers also had higher alkaline phosphatase and vitamin B12."],
+      ["No. The same receptor change could affect other processes.", "That fits the evidence. Cholesterol and coronary disease odds were lower, while other blood measures also changed."]
+    ],
+    "further": "What would you measure alongside cholesterol before trying to mimic this liver receptor change?"
+  },
+  "APOC3": {
+    "title": "Where did the particles go?",
+    "clue": "Triglycerides travel in fat-carrying particles. People in a heart disease study carried rare variants in a protein that normally slows the removal of those particles from blood.",
+    "question": "If the variant weakens that protein, what happens to the particles?",
+    "choices": [
+      ["They are removed faster.", "That fits the mechanism. Reducing the brake on clearance helps the body remove the particles faster."],
+      ["They stay in the blood longer.", "That would fit a stronger brake on clearance. Here, weakening the protein reduced the brake, and carriers had lower triglycerides."]
+    ],
+    "further": "Could a therapy increase particle clearance? What outcome beyond blood triglycerides would you want a trial to measure?"
+  },
+  "TYK2": {
+    "title": "The immune balancing act",
+    "clue": "Immune signals help defend us against infections. Some of the same signals can contribute to autoimmune disease. Researchers studied a variant affecting one of these signals.",
+    "question": "What might happen if the signal becomes weaker?",
+    "choices": [
+      ["Autoimmune inflammation could fall and defence against some infections could weaken.", "That is the trade-off the studies suggest. The variant protects against some autoimmune conditions, but two copies were linked to higher tuberculosis odds."],
+      ["The autoimmune benefit means infection protection should improve too.", "The same signal can have different roles. Reducing it may help against autoimmune inflammation while weakening defence against tuberculosis."]
+    ],
+    "further": "What safety evidence would you need before using a therapy that reduces this immune signal?"
+  },
+  "FUT2": {
+    "title": "The outbreak puzzle",
+    "clue": "During Swedish norovirus outbreaks, researchers studied a variant that changes sugars displayed on the gut lining. Some norovirus strains use those sugars to attach.",
+    "question": "Would you expect the same protection against every norovirus strain?",
+    "choices": [
+      ["Yes. The variant is in the host, so the virus strain should not matter.", "The host is only one part of the interaction. The observed protection is strain-dependent because strains can differ in which sugars they use."],
+      ["No. Protection could depend on whether a strain uses the missing sugars.", "That fits the research. The finding applies to the outbreaks studied, and protection varies by strain."]
+    ],
+    "further": "If a therapy borrowed this idea, how would you check whether the benefit extends beyond the strains initially studied?"
+  },
+  "CCR5": {
+    "title": "A route into the cell",
+    "clue": "In early HIV studies, some people stayed HIV-negative despite exposure. Researchers studied a variant affecting CCR5, a protein on immune cells that some HIV strains use to enter.",
+    "question": "Would losing CCR5 protect equally against all HIV strains?",
+    "choices": [
+      ["Yes. Losing an entry protein should protect against every strain.", "The key is which entry protein a strain uses. Loss of CCR5 protects against CCR5-dependent strains, while other strains can use a different route."],
+      ["No. The benefit should depend on which entry route the strain uses.", "That fits the evidence. Two copies of the deletion remove functional surface CCR5, which helps explain protection against strains that depend on it."]
+    ],
+    "further": "What would you check before trying to reproduce this effect, given that CCR5 also has roles in immunity?"
+  }
+}
