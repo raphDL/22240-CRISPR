@@ -130,3 +130,17 @@
   .target-view .guide-fragment { top:15px; }
   .target-view.lower .guide-fragment { top:auto; bottom:15px; }
 }
+.guide-readout { margin:0; color:var(--accent); text-align:center; font:650 clamp(.72rem,1.15vw,.91rem)/1.4 ui-monospace,monospace; }
+.target-view .dna { border-color:transparent; }
+.target-view .dna-half { border:1px solid var(--rule); background:#fff; }
+.target-view .dna-half + .dna-half { border-left:0; }
+.target-view .dna.split .left-half { transform:translateX(-22px); border-right:2px solid var(--accent); }
+.target-view .dna.split .right-half { transform:translateX(22px); border-left:2px solid var(--accent); }
+.target-view #cas9 { transform:translate(calc(-50% - 62px),-9px); width:94px; height:58px; }
+.target-view.lower #cas9 { transform:translate(calc(-50% - 62px),9px); }
+.target-view .cas-track.approach #cas9 { transform:translate(-50%,2px); }
+.target-view.lower .cas-track.approach #cas9 { transform:translate(-50%,-2px); }
+@media(max-width:720px) {
+  .target-view .dna.split .left-half { transform:translateX(-10px); }
+  .target-view .dna.split .right-half { transform:translateX(10px); }
+}

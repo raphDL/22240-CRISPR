@@ -189,6 +189,9 @@ function runGuide(guide,index,button) {
     fragment.append(letter);
   }
   fragment.setAttribute("aria-label","20-nucleotide fictional guide RNA: "+guide.rna.join(" "));
+  const written = guide.strand==="upper" ? [...guide.rna].reverse() : guide.rna;
+  const blocks = Array.from({length:4}, (_,i)=>written.slice(i*5,i*5+5).join(""));
+  byId("guide-readout").textContent="20 nt · 5′–"+blocks.join(" ")+"–3′";
   track.classList.remove("approach");
   track.classList.add("active");
   byId("run-status").textContent = guide.id + " · Target selected";
@@ -200,12 +203,12 @@ function runGuide(guide,index,button) {
     zoom.classList.add("split");
     byId("run-status").textContent = "Symbolic cut · DNA fragments move apart";
   });
-  later(1220, () => {
+  later(1450, () => {
     track.classList.remove("active","approach");
     zoom.classList.remove("split");
     byId("run-status").textContent = "Rejoining the DNA fragments";
   });
-  later(1500, () => {
+  later(1750, () => {
     const repaired = [...guide.target];
     const inserted = guide.repair.kind === "insertion";
     repaired.splice(10, inserted ? 0 : 1, ...(inserted ? [guide.repair.base] : []));
@@ -214,7 +217,7 @@ function runGuide(guide,index,button) {
     zoom.classList.add("repaired");
     byId("run-status").textContent = inserted ? "Illustrative repair · one base pair inserted" : "Illustrative repair · one base pair deleted";
   });
-  later(1950, () => {
+  later(2180, () => {
     timers.length=0;
     completed = [...completed.filter(id=>id!==guide.id),guide.id];
     persist();

@@ -406,6 +406,20 @@ body[data-stage="2"] .hypothesis { background: var(--soft-green); padding: 10px;
   .target-view .guide-fragment { top:15px; }
   .target-view.lower .guide-fragment { top:auto; bottom:15px; }
 }
+.guide-readout { margin:0; color:var(--accent); text-align:center; font:650 clamp(.72rem,1.15vw,.91rem)/1.4 ui-monospace,monospace; }
+.target-view .dna { border-color:transparent; }
+.target-view .dna-half { border:1px solid var(--rule); background:#fff; }
+.target-view .dna-half + .dna-half { border-left:0; }
+.target-view .dna.split .left-half { transform:translateX(-22px); border-right:2px solid var(--accent); }
+.target-view .dna.split .right-half { transform:translateX(22px); border-left:2px solid var(--accent); }
+.target-view #cas9 { transform:translate(calc(-50% - 62px),-9px); width:94px; height:58px; }
+.target-view.lower #cas9 { transform:translate(calc(-50% - 62px),9px); }
+.target-view .cas-track.approach #cas9 { transform:translate(-50%,2px); }
+.target-view.lower .cas-track.approach #cas9 { transform:translate(-50%,-2px); }
+@media(max-width:720px) {
+  .target-view .dna.split .left-half { transform:translateX(-10px); }
+  .target-view .dna.split .right-half { transform:translateX(10px); }
+}
 </style>
 </head>
 <body class="lab-page">
@@ -445,6 +459,7 @@ body[data-stage="2"] .hypothesis { background: var(--soft-green); padding: 10px;
           <div id="guide-fragment" class="guide-fragment" aria-label="20-nucleotide fictional guide RNA"></div>
           <div id="closeup-dna" class="dna" aria-label="Magnified fictional double-stranded DNA"></div>
         </div>
+        <p id="guide-readout" class="guide-readout" aria-label="Fictional 20-nucleotide guide in the 5 prime to 3 prime direction"></p>
       </section>
       <p id="run-status" role="status">No guide tested yet.</p>
       <p class="method-note">Fictional nuclease knockout uses a double-strand cut. VERVE’s clinical base editing does not require a conventional double-strand break.</p>
@@ -1036,6 +1051,9 @@ function runGuide(guide,index,button) {
     fragment.append(letter);
   }
   fragment.setAttribute("aria-label","20-nucleotide fictional guide RNA: "+guide.rna.join(" "));
+  const written = guide.strand==="upper" ? [...guide.rna].reverse() : guide.rna;
+  const blocks = Array.from({length:4}, (_,i)=>written.slice(i*5,i*5+5).join(""));
+  byId("guide-readout").textContent="20 nt · 5′–"+blocks.join(" ")+"–3′";
   track.classList.remove("approach");
   track.classList.add("active");
   byId("run-status").textContent = guide.id + " · Target selected";
@@ -1047,12 +1065,12 @@ function runGuide(guide,index,button) {
     zoom.classList.add("split");
     byId("run-status").textContent = "Symbolic cut · DNA fragments move apart";
   });
-  later(1220, () => {
+  later(1450, () => {
     track.classList.remove("active","approach");
     zoom.classList.remove("split");
     byId("run-status").textContent = "Rejoining the DNA fragments";
   });
-  later(1500, () => {
+  later(1750, () => {
     const repaired = [...guide.target];
     const inserted = guide.repair.kind === "insertion";
     repaired.splice(10, inserted ? 0 : 1, ...(inserted ? [guide.repair.base] : []));
@@ -1061,7 +1079,7 @@ function runGuide(guide,index,button) {
     zoom.classList.add("repaired");
     byId("run-status").textContent = inserted ? "Illustrative repair · one base pair inserted" : "Illustrative repair · one base pair deleted";
   });
-  later(1950, () => {
+  later(2180, () => {
     timers.length=0;
     completed = [...completed.filter(id=>id!==guide.id),guide.id];
     persist();
