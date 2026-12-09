@@ -28,13 +28,11 @@
   <nav class="tool-nav" aria-label="Research tools">
     <button type="button" data-tool="samples" aria-controls="samples">Population samples</button>
     <button type="button" data-tool="analysis" aria-controls="analysis">Genetic analysis</button>
-    <button type="button" data-tool="notebook" aria-controls="notebook">Research notebook</button>
-    <button type="button" data-tool="resources" aria-controls="resources">Scientific resources</button>
   </nav>
   <section class="tool" id="samples" aria-labelledby="samples-heading" hidden>
     <div class="field-banner">
       <h2 id="samples-heading" tabindex="-1">Population samples</h2>
-      <p>Inspect a record, then decide who belongs in your study.</p>
+      <p>All participants start in your study. Inspect a record to review or change your selection.</p>
     </div>
     <p class="note">Fictional teaching records · ages are at the time of the record.</p>
     <div class="field-layout">
@@ -58,8 +56,8 @@
         <h3 id="study-heading">Your study population</h3>
         <p id="study-total" role="status"></p>
         <dl id="study-counts"></dl>
-        <div id="recruited" aria-label="Recruited participants"></div>
         <button class="primary" type="button" data-tool="analysis">Open genetic analysis</button>
+        <div id="recruited" aria-label="Recruited participants"></div>
       </section>
     </div>
   </section>
@@ -78,19 +76,6 @@
       <details id="individuals"><summary>View individual carriers and non-carriers</summary><div id="people"></div></details>
     </div>
     <details class="hint"><summary>Need a hint?</summary><p>Look for a difference between two groups with similar exposure histories. A difference between exposed and unexposed groups alone can have several explanations.</p></details>
-  </section>
-  <section class="tool" id="notebook" aria-labelledby="notebook-heading" hidden>
-    <h2 id="notebook-heading" tabindex="-1">Research notebook</h2>
-    <p class="note">Saved locally on this device.</p>
-    <button type="button" id="copy-comparison" disabled>Record current comparison</button>
-    <div class="notebook-fields">
-      <label>Populations compared<input data-field="populations" maxlength="160"></label>
-      <label>Gene investigated<input data-field="gene" maxlength="20"></label>
-      <label>Candidate genetic variant<input data-field="variant" maxlength="30"></label>
-      <label>Evidence supporting your hypothesis<input data-field="evidence" maxlength="250"></label>
-    </div>
-    <label for="explanation">Why do you think some individuals survived kuru?</label>
-    <textarea id="explanation" data-field="explanation" rows="2" maxlength="450" placeholder="One or two sentences"></textarea>
     <button class="primary" type="button" id="reveal">Compare with published research</button>
     <article id="research" hidden>
       <h3 tabindex="-1">What the research found</h3>
@@ -100,17 +85,11 @@
       <button class="primary" type="button" id="reflect">Final reflection</button>
     </article>
   </section>
-  <section class="tool" id="resources" aria-labelledby="resources-heading" hidden>
-    <h2 id="resources-heading" tabindex="-1">Scientific resources</h2>
-    <p>Not sure which gene to investigate? Scientists use existing research to guide their experiments.</p>
-    <ul><li><a href="https://pubmed.ncbi.nlm.nih.gov/" target="_blank" rel="noopener noreferrer">Search PubMed</a></li><li><a href="https://scholar.google.com/" target="_blank" rel="noopener noreferrer">Search Google Scholar</a></li></ul>
-    <details class="hint"><summary>Need a starting point?</summary><p>Search for the disease name and one candidate gene. Skim the title and abstract for evidence linking the gene to the disease.</p></details>
-  </section>
   <section class="tool reflection" id="reflection" aria-labelledby="reflection-heading" hidden>
     <p class="eyebrow">Classroom discussion</p>
     <h2 id="reflection-heading" tabindex="-1">Nature has already discovered genetic protection against disease.</h2>
     <p>What if we could reproduce this protection in someone who was not born with the variant?</p>
-    <button type="button" data-tool="notebook">Back to research notebook</button>
+    <button type="button" data-tool="analysis">Back to genetic analysis</button>
   </section>
 </main>
 <!-- KURU APPLICATION -->

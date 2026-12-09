@@ -59,7 +59,7 @@ p { margin: .65rem 0 1rem; }
 .mission { border-block: 1px solid var(--line); display: flex; align-items: baseline; flex-wrap: wrap; gap: .15rem 1rem; padding: .7rem 0; }
 .mission strong { color: var(--green); }
 .mission p { margin: 0; }
-.tool-nav { display: grid; grid-template-columns: repeat(4,1fr); gap: .4rem; margin: 1.1rem 0 1.8rem; }
+.tool-nav { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); max-width: 34rem; gap: .4rem; margin: 1.1rem 0 1.8rem; }
 .tool-nav button { border-color: var(--line); font-weight: 640; }
 .tool-nav button[aria-current] { color: #fff; background: var(--green); border-color: var(--green); }
 .tool { max-width: 53rem; }
@@ -90,7 +90,7 @@ fieldset { border: 0; padding: 0; min-width: 0; }
 #record dd, #study dd { margin: 0; }
 #study dd { font-weight: 700; justify-self: end; }
 #study-total { font-size: .86rem; margin-bottom: .4rem; }
-#recruited { display: flex; flex-wrap: wrap; gap: .3rem; margin-bottom: .7rem; }
+#recruited { display: flex; flex-wrap: wrap; gap: .3rem; margin-top: .7rem; }
 #recruited:empty { display: none; }
 #recruited button { padding: .3rem .5rem; border-color: var(--line); }
 #record-heading { scroll-margin-block: .7rem; }
@@ -125,17 +125,12 @@ summary { cursor: pointer; font-weight: 640; color: var(--green); padding-block:
 #people section { border-top: 1px solid var(--line); padding: .6rem 0; }
 .individual-row { display: flex; flex-wrap: wrap; gap: .3rem 1rem; margin: .3rem 0; font-size: .9rem; }
 .individual-row .dots { margin: .4rem 0 0; }
-.notebook-fields { display: grid; grid-template-columns: 1fr 1fr; gap: .65rem; margin: .85rem 0; }
-#notebook label { font-weight: 650; display: block; }
-#notebook input, #notebook textarea { width: 100%; border: 1px solid #8e9b90; border-radius: 3px; background: #fffdf5; font-weight: 400; padding: .5rem; margin-top: .3rem; }
-#notebook textarea { display: block; resize: vertical; margin-bottom: .85rem; }
 #research { border-top: 1px solid var(--line); margin-top: 1rem; padding-top: 1rem; }
 .reflection { padding-top: clamp(.5rem,5vw,3rem); }
 .reflection p:not(.eyebrow) { font: 1.4rem/1.4 Georgia,serif; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 @media (max-width: 610px) {
   .tool-nav { grid-template-columns: repeat(2,1fr); margin-bottom: 1.2rem; }
-  .notebook-fields { grid-template-columns: 1fr; }
   .work-head { align-items: center; }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; } }
@@ -173,13 +168,11 @@ summary { cursor: pointer; font-weight: 640; color: var(--green); padding-block:
   <nav class="tool-nav" aria-label="Research tools">
     <button type="button" data-tool="samples" aria-controls="samples">Population samples</button>
     <button type="button" data-tool="analysis" aria-controls="analysis">Genetic analysis</button>
-    <button type="button" data-tool="notebook" aria-controls="notebook">Research notebook</button>
-    <button type="button" data-tool="resources" aria-controls="resources">Scientific resources</button>
   </nav>
   <section class="tool" id="samples" aria-labelledby="samples-heading" hidden>
     <div class="field-banner">
       <h2 id="samples-heading" tabindex="-1">Population samples</h2>
-      <p>Inspect a record, then decide who belongs in your study.</p>
+      <p>All participants start in your study. Inspect a record to review or change your selection.</p>
     </div>
     <p class="note">Fictional teaching records · ages are at the time of the record.</p>
     <div class="field-layout">
@@ -203,8 +196,8 @@ summary { cursor: pointer; font-weight: 640; color: var(--green); padding-block:
         <h3 id="study-heading">Your study population</h3>
         <p id="study-total" role="status"></p>
         <dl id="study-counts"></dl>
-        <div id="recruited" aria-label="Recruited participants"></div>
         <button class="primary" type="button" data-tool="analysis">Open genetic analysis</button>
+        <div id="recruited" aria-label="Recruited participants"></div>
       </section>
     </div>
   </section>
@@ -223,19 +216,6 @@ summary { cursor: pointer; font-weight: 640; color: var(--green); padding-block:
       <details id="individuals"><summary>View individual carriers and non-carriers</summary><div id="people"></div></details>
     </div>
     <details class="hint"><summary>Need a hint?</summary><p>Look for a difference between two groups with similar exposure histories. A difference between exposed and unexposed groups alone can have several explanations.</p></details>
-  </section>
-  <section class="tool" id="notebook" aria-labelledby="notebook-heading" hidden>
-    <h2 id="notebook-heading" tabindex="-1">Research notebook</h2>
-    <p class="note">Saved locally on this device.</p>
-    <button type="button" id="copy-comparison" disabled>Record current comparison</button>
-    <div class="notebook-fields">
-      <label>Populations compared<input data-field="populations" maxlength="160"></label>
-      <label>Gene investigated<input data-field="gene" maxlength="20"></label>
-      <label>Candidate genetic variant<input data-field="variant" maxlength="30"></label>
-      <label>Evidence supporting your hypothesis<input data-field="evidence" maxlength="250"></label>
-    </div>
-    <label for="explanation">Why do you think some individuals survived kuru?</label>
-    <textarea id="explanation" data-field="explanation" rows="2" maxlength="450" placeholder="One or two sentences"></textarea>
     <button class="primary" type="button" id="reveal">Compare with published research</button>
     <article id="research" hidden>
       <h3 tabindex="-1">What the research found</h3>
@@ -245,17 +225,11 @@ summary { cursor: pointer; font-weight: 640; color: var(--green); padding-block:
       <button class="primary" type="button" id="reflect">Final reflection</button>
     </article>
   </section>
-  <section class="tool" id="resources" aria-labelledby="resources-heading" hidden>
-    <h2 id="resources-heading" tabindex="-1">Scientific resources</h2>
-    <p>Not sure which gene to investigate? Scientists use existing research to guide their experiments.</p>
-    <ul><li><a href="https://pubmed.ncbi.nlm.nih.gov/" target="_blank" rel="noopener noreferrer">Search PubMed</a></li><li><a href="https://scholar.google.com/" target="_blank" rel="noopener noreferrer">Search Google Scholar</a></li></ul>
-    <details class="hint"><summary>Need a starting point?</summary><p>Search for the disease name and one candidate gene. Skim the title and abstract for evidence linking the gene to the disease.</p></details>
-  </section>
   <section class="tool reflection" id="reflection" aria-labelledby="reflection-heading" hidden>
     <p class="eyebrow">Classroom discussion</p>
     <h2 id="reflection-heading" tabindex="-1">Nature has already discovered genetic protection against disease.</h2>
     <p>What if we could reproduce this protection in someone who was not born with the variant?</p>
-    <button type="button" data-tool="notebook">Back to research notebook</button>
+    <button type="button" data-tool="analysis">Back to genetic analysis</button>
   </section>
 </main>
 <script type="application/json" id="kuru-data">{
@@ -348,9 +322,15 @@ summary { cursor: pointer; font-weight: 640; color: var(--green); padding-block:
 const byId = id => document.getElementById(id);
 const {cohorts, participants, genes} = JSON.parse(byId("kuru-data").textContent);
 const key = "dtu-kuru-expedition";
-const empty = () => ({recruited: [], gene: "", variant: "", analysed: false, notes: {}, revealed: false});
-let state = empty();
-try { state = {...state, ...JSON.parse(localStorage.getItem(key))}; } catch {}
+const participantIds = participants.map(person => person.id);
+const initialState = () => ({recruited: participantIds, gene: "", variant: "", analysed: false, revealed: false});
+let state = initialState();
+try {
+  const saved = JSON.parse(localStorage.getItem(key));
+  for (const field of Object.keys(state)) {
+    if (saved && Object.hasOwn(saved, field)) state[field] = saved[field];
+  }
+} catch {}
 function save() {
   try { localStorage.setItem(key, JSON.stringify(state)); } catch {}
 }
@@ -484,7 +464,7 @@ recruit.addEventListener("click", () => {
 });
 
 recruitAll.addEventListener("click", () => {
-  state.recruited = participants.map(person => person.id);
+  state.recruited = participantIds;
   updateStudy();
   updateAnalysis();
 });
@@ -602,7 +582,6 @@ function drawChart() {
 }
 
 const analyse = byId("analyse");
-const copy = byId("copy-comparison");
 function updateAnalysis() {
   gene.value = state.gene;
   const population = studyPopulation();
@@ -612,7 +591,6 @@ function updateAnalysis() {
   analyse.disabled = !(enough && state.gene);
   byId("analysis-status").textContent = !enough ? "Recruit at least one participant with a DNA sample." : selectedCohorts().length < 2 ? "Recruit from another group to compare outcomes." : "";
   results.hidden = analyse.disabled || !state.analysed;
-  copy.disabled = results.hidden;
   if (!results.hidden) {
     updateVariantOptions();
     drawChart();
@@ -632,34 +610,20 @@ analyse.addEventListener("click", () => {
   if (matchMedia("(max-width: 610px)").matches) results.scrollIntoView({block: "start"});
 });
 
-const fields = [...document.querySelectorAll("[data-field]")];
-function updateNotebook() {
-  for (const field of fields) field.value = state.notes[field.dataset.field] || "";
+function updateReveal() {
   byId("research").hidden = !state.revealed;
   byId("reveal").hidden = state.revealed;
 }
-for (const field of fields) {
-  field.addEventListener("input", () => {
-    state.notes[field.dataset.field] = field.value;
-    save();
-  });
-}
-copy.addEventListener("click", () => {
-  state.notes.populations = selectedCohorts().map(cohort => cohort.short + " (n = " + cohort.members.length + ")").join(", ");
-  state.notes.gene = state.gene;
-  updateNotebook();
-  save();
-});
 byId("reveal").addEventListener("click", () => {
   state.revealed = true;
-  updateNotebook();
+  updateReveal();
   save();
   byId("research").querySelector("h3").focus();
 });
 byId("reflect").addEventListener("click", () => openTool("reflection"));
 byId("reset").addEventListener("click", () => {
-  if (!confirm("Reset this investigation and clear your notebook?")) return;
-  state = empty();
+  if (!confirm("Reset this investigation?")) return;
+  state = initialState();
   inspected = null;
   byId("record-heading").textContent = "Medical record";
   byId("record-empty").hidden = false;
@@ -669,7 +633,7 @@ byId("reset").addEventListener("click", () => {
   people.replaceChildren();
   byId("individuals").open = false;
   document.querySelectorAll(".hint").forEach(hint => { hint.open = false; });
-  updateNotebook();
+  updateReveal();
   updateAnalysis();
   byId("workstation").hidden = true;
   byId("opening").hidden = false;
@@ -677,7 +641,7 @@ byId("reset").addEventListener("click", () => {
   window.scrollTo(0, 0);
 });
 updateStudy();
-updateNotebook();
+updateReveal();
 updateAnalysis();
 
 </script>

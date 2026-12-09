@@ -52,7 +52,7 @@ p { margin: .65rem 0 1rem; }
 .mission { border-block: 1px solid var(--line); display: flex; align-items: baseline; flex-wrap: wrap; gap: .15rem 1rem; padding: .7rem 0; }
 .mission strong { color: var(--green); }
 .mission p { margin: 0; }
-.tool-nav { display: grid; grid-template-columns: repeat(4,1fr); gap: .4rem; margin: 1.1rem 0 1.8rem; }
+.tool-nav { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); max-width: 34rem; gap: .4rem; margin: 1.1rem 0 1.8rem; }
 .tool-nav button { border-color: var(--line); font-weight: 640; }
 .tool-nav button[aria-current] { color: #fff; background: var(--green); border-color: var(--green); }
 .tool { max-width: 53rem; }
@@ -83,7 +83,7 @@ fieldset { border: 0; padding: 0; min-width: 0; }
 #record dd, #study dd { margin: 0; }
 #study dd { font-weight: 700; justify-self: end; }
 #study-total { font-size: .86rem; margin-bottom: .4rem; }
-#recruited { display: flex; flex-wrap: wrap; gap: .3rem; margin-bottom: .7rem; }
+#recruited { display: flex; flex-wrap: wrap; gap: .3rem; margin-top: .7rem; }
 #recruited:empty { display: none; }
 #recruited button { padding: .3rem .5rem; border-color: var(--line); }
 #record-heading { scroll-margin-block: .7rem; }
@@ -118,17 +118,12 @@ summary { cursor: pointer; font-weight: 640; color: var(--green); padding-block:
 #people section { border-top: 1px solid var(--line); padding: .6rem 0; }
 .individual-row { display: flex; flex-wrap: wrap; gap: .3rem 1rem; margin: .3rem 0; font-size: .9rem; }
 .individual-row .dots { margin: .4rem 0 0; }
-.notebook-fields { display: grid; grid-template-columns: 1fr 1fr; gap: .65rem; margin: .85rem 0; }
-#notebook label { font-weight: 650; display: block; }
-#notebook input, #notebook textarea { width: 100%; border: 1px solid #8e9b90; border-radius: 3px; background: #fffdf5; font-weight: 400; padding: .5rem; margin-top: .3rem; }
-#notebook textarea { display: block; resize: vertical; margin-bottom: .85rem; }
 #research { border-top: 1px solid var(--line); margin-top: 1rem; padding-top: 1rem; }
 .reflection { padding-top: clamp(.5rem,5vw,3rem); }
 .reflection p:not(.eyebrow) { font: 1.4rem/1.4 Georgia,serif; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 @media (max-width: 610px) {
   .tool-nav { grid-template-columns: repeat(2,1fr); margin-bottom: 1.2rem; }
-  .notebook-fields { grid-template-columns: 1fr; }
   .work-head { align-items: center; }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; } }

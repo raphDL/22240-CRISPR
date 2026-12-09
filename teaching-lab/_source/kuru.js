@@ -3,9 +3,15 @@
 const byId = id => document.getElementById(id);
 const {cohorts, participants, genes} = JSON.parse(byId("kuru-data").textContent);
 const key = "dtu-kuru-expedition";
-const empty = () => ({recruited: [], gene: "", variant: "", analysed: false, notes: {}, revealed: false});
-let state = empty();
-try { state = {...state, ...JSON.parse(localStorage.getItem(key))}; } catch {}
+const participantIds = participants.map(person => person.id);
+const initialState = () => ({recruited: participantIds, gene: "", variant: "", analysed: false, revealed: false});
+let state = initialState();
+try {
+  const saved = JSON.parse(localStorage.getItem(key));
+  for (const field of Object.keys(state)) {
+    if (saved && Object.hasOwn(saved, field)) state[field] = saved[field];
+  }
+} catch {}
 function save() {
   try { localStorage.setItem(key, JSON.stringify(state)); } catch {}
 }
@@ -139,7 +145,7 @@ recruit.addEventListener("click", () => {
 });
 
 recruitAll.addEventListener("click", () => {
-  state.recruited = participants.map(person => person.id);
+  state.recruited = participantIds;
   updateStudy();
   updateAnalysis();
 });
@@ -257,7 +263,6 @@ function drawChart() {
 }
 
 const analyse = byId("analyse");
-const copy = byId("copy-comparison");
 function updateAnalysis() {
   gene.value = state.gene;
   const population = studyPopulation();
@@ -267,7 +272,6 @@ function updateAnalysis() {
   analyse.disabled = !(enough && state.gene);
   byId("analysis-status").textContent = !enough ? "Recruit at least one participant with a DNA sample." : selectedCohorts().length < 2 ? "Recruit from another group to compare outcomes." : "";
   results.hidden = analyse.disabled || !state.analysed;
-  copy.disabled = results.hidden;
   if (!results.hidden) {
     updateVariantOptions();
     drawChart();
@@ -287,34 +291,20 @@ analyse.addEventListener("click", () => {
   if (matchMedia("(max-width: 610px)").matches) results.scrollIntoView({block: "start"});
 });
 
-const fields = [...document.querySelectorAll("[data-field]")];
-function updateNotebook() {
-  for (const field of fields) field.value = state.notes[field.dataset.field] || "";
+function updateReveal() {
   byId("research").hidden = !state.revealed;
   byId("reveal").hidden = state.revealed;
 }
-for (const field of fields) {
-  field.addEventListener("input", () => {
-    state.notes[field.dataset.field] = field.value;
-    save();
-  });
-}
-copy.addEventListener("click", () => {
-  state.notes.populations = selectedCohorts().map(cohort => cohort.short + " (n = " + cohort.members.length + ")").join(", ");
-  state.notes.gene = state.gene;
-  updateNotebook();
-  save();
-});
 byId("reveal").addEventListener("click", () => {
   state.revealed = true;
-  updateNotebook();
+  updateReveal();
   save();
   byId("research").querySelector("h3").focus();
 });
 byId("reflect").addEventListener("click", () => openTool("reflection"));
 byId("reset").addEventListener("click", () => {
-  if (!confirm("Reset this investigation and clear your notebook?")) return;
-  state = empty();
+  if (!confirm("Reset this investigation?")) return;
+  state = initialState();
   inspected = null;
   byId("record-heading").textContent = "Medical record";
   byId("record-empty").hidden = false;
@@ -324,7 +314,7 @@ byId("reset").addEventListener("click", () => {
   people.replaceChildren();
   byId("individuals").open = false;
   document.querySelectorAll(".hint").forEach(hint => { hint.open = false; });
-  updateNotebook();
+  updateReveal();
   updateAnalysis();
   byId("workstation").hidden = true;
   byId("opening").hidden = false;
@@ -332,5 +322,5 @@ byId("reset").addEventListener("click", () => {
   window.scrollTo(0, 0);
 });
 updateStudy();
-updateNotebook();
+updateReveal();
 updateAnalysis();
