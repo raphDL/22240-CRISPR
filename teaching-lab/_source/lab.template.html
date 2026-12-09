@@ -4,15 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>The Virtual CRISPR Lab · DTU Teaching Lab</title>
-<meta name="description" content="A four-minute activity comparing fictional cutting efficiency, functional knockout and LDL outcomes.">
+<meta name="description" content="A three-minute activity comparing fictional cutting efficiency, functional knockout and LDL outcomes.">
 <!-- LAB STYLES -->
 </head>
 <body class="lab-page">
 <header class="lab-header">
   <nav class="lab-nav" aria-label="Teaching Lab activities"><a href="index.html">Genetics atlas</a><a href="clinical.html">Clinical Investigation</a><a href="lab.html" aria-current="page">Virtual CRISPR Lab</a></nav>
   <div class="lab-tools">
-    <div id="clock" class="lab-clock" hidden><time id="time" role="timer" aria-label="Time remaining">4:00</time><span id="phase" aria-live="polite"></span><button id="pause" type="button" class="lab-link">Pause</button></div>
-    <button id="start" type="button" class="lab-button">Start 4 min</button>
+    <div id="clock" class="lab-clock" hidden><time id="time" role="timer" aria-label="Time remaining">3:00</time><span id="phase" aria-live="polite"></span><button id="pause" type="button" class="lab-link">Pause</button></div>
+    <button id="start" type="button" class="lab-button">Start 3 min</button>
     <button id="reset" type="button" class="lab-link">Reset</button>
   </div>
 </header>
@@ -27,29 +27,27 @@
       <h2 id="edit-title">Edit the gene</h2>
       <p class="lab-note">Fictional target regions · no genomic coordinates</p>
       <div class="gene-schematic" id="gene-schematic">
-        <svg id="gene" viewBox="0 0 540 140" preserveAspectRatio="none" role="img" aria-labelledby="gene-title">
-          <title id="gene-title">Two strands of symbolic DNA with four invented target regions</title>
-          <defs><pattern id="pairs" x="0" y="0" width="12" height="34" patternUnits="userSpaceOnUse"><path d="M5 0v34" class="base-pair"/></pattern></defs>
-          <rect id="target-band" x="0" y="14" width="48" height="61" rx="2" visibility="hidden"/>
-          <path d="M8 28h524M8 62h524" class="strand"/>
-          <rect x="8" y="28" width="524" height="34" fill="url(#pairs)"/>
-          <g id="cut-site" visibility="hidden">
-            <rect x="-7" y="22" width="14" height="46" class="cut-gap"/>
-            <g class="cut-fragment left"><path d="M-25 28h17m-17 34h17"/></g>
-            <g class="cut-fragment right"><path d="M8 28h17m-17 34h17"/></g>
-            <path d="M0 19v51" class="cut-line"/>
-          </g>
-          <path d="M97.2 76v12m113.4-12v12m118.8-12v12m113.4-12v12" class="guide-leaders"/>
-        </svg>
         <div id="guides" class="guide-buttons" role="group" aria-label="Fictional guide candidates"></div>
+        <svg id="gene" viewBox="0 0 540 94" preserveAspectRatio="none" role="img" aria-labelledby="gene-title">
+          <title id="gene-title">Illustrative exons connected by introns and four symbolic guide locations</title>
+          <rect id="target-band" x="0" y="15" width="50" height="51" rx="2" visibility="hidden"/>
+          <path d="M22 42h496" class="intron"/>
+          <path d="M66 31h62v22H66Zm228 0h69v22h-69Zm113 0h69v22h-69Z" class="exons"/>
+          <path d="M97.2 0v27m113.4-27v27m118.8-27v27m113.4-27v27" class="guide-leaders"/>
+          <text x="97" y="82" text-anchor="middle" class="gene-label">Exon</text>
+          <text x="211" y="82" text-anchor="middle" class="gene-label">Intron</text>
+        </svg>
       </div>
-      <div class="guide-detail">
-        <p id="guide-hint">Choose a guide to inspect its target.</p>
-        <div id="guide-info" class="guide-popover" hidden aria-live="polite">
-          <div><strong id="guide-name"></strong><span id="guide-region"></span></div>
-          <div><span>Fictional fragment</span><code id="guide-fragment"></code></div>
+      <p class="guide-hint" id="guide-hint">Choose a guide to open the sequence view.</p>
+      <section id="guide-info" class="sequence-panel" aria-label="Magnified schematic sequence" hidden>
+        <div class="sequence-heading"><strong id="guide-name"></strong><span id="guide-region"></span></div>
+        <div class="sequence-view" id="sequence-view">
+          <span class="sequence-label">DNA</span><code class="sequence-row upper"><span id="dna-upper-left"></span><span id="dna-upper-right"></span></code>
+          <span aria-hidden="true"></span><code class="sequence-row lower"><span id="dna-lower-left"></span><span id="dna-lower-right"></span></code>
+          <span class="sequence-label">Guide RNA</span><code class="sequence-row guide-rna"><span id="guide-fragment"></span></code>
         </div>
-      </div>
+        <p class="sequence-note">N denotes an unspecified base. Fragments are incomplete and nonfunctional.</p>
+      </section>
       <div class="cut-controls">
         <button id="run" type="button" class="lab-button primary-cut" disabled>Cut DNA</button>
         <p id="run-status" role="status">No experiment run yet.</p>
@@ -59,8 +57,8 @@
     <section id="observations" class="results-panel" aria-labelledby="analyse-title">
       <div class="results-heading"><h2 id="analyse-title" tabindex="-1">Analyse the results</h2><span id="result-guide" class="lab-note">No completed run</span></div>
       <dl class="result-numbers" aria-label="Latest simulated experiment">
-        <div><dt>Simulated cutting efficiency</dt><dd id="cutting-value">—</dd></div>
-        <div><dt>Simulated functional knockout efficiency</dt><dd id="knockout-value">—</dd></div>
+        <div><dt>Simulated cutting efficiency</dt><dd id="cutting-value">—</dd><div class="metric-track" aria-hidden="true"><span id="cutting-bar"></span></div></div>
+        <div><dt>Simulated functional knockout efficiency</dt><dd id="knockout-value">—</dd><div class="metric-track" aria-hidden="true"><span id="knockout-bar"></span></div></div>
       </dl>
       <figure class="ldl-figure">
         <figcaption><strong>LDL cholesterol change from baseline (%)</strong><span>Simulated trajectories</span></figcaption>
@@ -72,7 +70,7 @@
   </div>
   <dialog id="discussion" class="lab-discussion" aria-labelledby="questions-title">
     <header class="discussion-header"><h2 id="questions-title">Discuss the evidence</h2><form method="dialog"><button class="lab-link">Close</button></form></header>
-    <label for="q1">Does the highest cutting efficiency necessarily produce the strongest physiological effect?</label>
+    <label for="q1">Why does the gRNA with the highest cutting efficiency not necessarily produce the greatest reduction in cholesterol?</label>
     <textarea id="q1" rows="3"></textarea>
     
   </dialog>

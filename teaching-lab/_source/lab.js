@@ -8,6 +8,7 @@ const chart = byId("chart");
 const discussion = byId("discussion");
 let selected;
 let pending;
+let inspected;
 let completed = [];
 let response = "";
 
@@ -60,16 +61,21 @@ function renderChart() {
   chart.append(svg("text",{x:(left+right)/2,y:height-7,"text-anchor":"middle",class:"axis-title"},"Illustrative follow-up (months)"));
   for (const [i,guide] of shown.entries()) {
     const latest = i === shown.length-1;
-    const series = svg("g",{class:"series",opacity:latest ? 1 : .53,"data-guide":guide.id});
+    const emphasis = guide.id === inspected || (!inspected && latest);
+    const series = svg("g",{class:"series",opacity:emphasis ? 1 : latest ? .88 : .74,"data-guide":guide.id});
     series.append(svg("polyline",{points:months.map((m,j)=>x(m)+","+y(guide.ldl[j])).join(" "),
-      fill:"none",stroke:guide.color,"stroke-width":latest ? 2.2 : 1.65,"stroke-dasharray":guide.dash||"none"}));
+      fill:"none",stroke:guide.color,"stroke-width":emphasis ? 2.4 : 1.8,"stroke-dasharray":guide.dash||"none"}));
     months.forEach((m,j) => {
-      const marker = svg("circle",{cx:x(m),cy:y(guide.ldl[j]),r:latest ? 3.2 : 2.6,fill:guide.color,stroke:"#fff","stroke-width":.6});
+      const marker = svg("circle",{cx:x(m),cy:y(guide.ldl[j]),r:emphasis ? 3.2 : 2.8,fill:guide.color,stroke:"#fff","stroke-width":.6});
       marker.append(svg("title",{},guide.id+" · month "+m+": "+signed(guide.ldl[j])+"% (simulated)"));
       series.append(marker);
     });
     chart.append(series);
   }
+}
+
+function renderLegend() {
+  const shown = completed.map(id => guides.find(guide => guide.id === id));
   const legend = byId("legend");
   legend.replaceChildren();
   if (!shown.length) {
@@ -78,7 +84,16 @@ function renderChart() {
     legend.append(empty);
   }
   for (const [i,guide] of shown.entries()) {
-    const item = document.createElement("span");
+    const item = document.createElement("button");
+    item.type = "button";
+    item.setAttribute("aria-pressed", String(guide.id === (inspected ?? completed.at(-1))));
+    item.setAttribute("aria-label", "Inspect " + guide.id + (i===shown.length-1 ? ", latest run" : ""));
+    item.addEventListener("click", () => {
+      inspected = guide.id;
+      for (const entry of legend.querySelectorAll("button")) entry.setAttribute("aria-pressed", String(entry === item));
+      showResults();
+      renderChart();
+    });
     item.className = "legend-entry" + (i===shown.length-1 ? " latest" : "");
     const key = svg("svg",{viewBox:"0 0 24 12","aria-hidden":"true"});
     key.append(svg("line",{x1:1,x2:23,y1:6,y2:6,stroke:guide.color,"stroke-width":1.5,"stroke-dasharray":guide.dash||"none"}),
@@ -88,13 +103,15 @@ function renderChart() {
   }
 }
 
-function showLatest() {
-  const last = guides.find(guide => guide.id === completed.at(-1));
-  byId("result-guide").textContent = last ? last.id + " · Latest run" : "No completed run";
+function showResults() {
+  const last = guides.find(guide => guide.id === (inspected ?? completed.at(-1)));
+  byId("result-guide").textContent = last ? last.id + (last.id === completed.at(-1) ? " · Latest run" : " · Previous run") : "No completed run";
+  document.querySelector(".result-numbers").style.setProperty("--candidate", last?.color ?? "#66757d");
   byId("cutting-value").textContent = last ? last.cutting+"%" : "—";
   byId("knockout-value").textContent = last ? last.knockout+"%" : "—";
+  byId("cutting-bar").style.width = (last?.cutting ?? 0)+"%";
+  byId("knockout-bar").style.width = (last?.knockout ?? 0)+"%";
   byId("finish").disabled = !last;
-  renderChart();
 }
 
 function select(guide, button) {
@@ -102,14 +119,20 @@ function select(guide, button) {
   for (const node of byId("guides").children) node.setAttribute("aria-pressed", String(node===button));
   byId("target-band").setAttribute("x", guide.position*5.4-24);
   byId("target-band").setAttribute("visibility","visible");
-  byId("cut-site").setAttribute("visibility","hidden");
-  byId("cut-site").classList.remove("active");
-  byId("guide-info").style.setProperty("--target-x",guide.position+"%");
+  byId("gene-schematic").style.setProperty("--candidate",guide.color);
+  byId("sequence-view").classList.remove("cut");
+  byId("guide-info").style.setProperty("--candidate",guide.color);
   byId("guide-info").hidden = false;
   byId("guide-hint").hidden = true;
   byId("guide-name").textContent = guide.id;
   byId("guide-region").textContent = "Symbolic region "+guide.region;
-  byId("guide-fragment").textContent = guide.fragment;
+  const base = guide.fragment.match(/[ACGT]/)[0];
+  const complement = {A:"T",C:"G",G:"C",T:"A"}[base];
+  byId("dna-upper-left").textContent = "… N "+base;
+  byId("dna-upper-right").textContent = "N …";
+  byId("dna-lower-left").textContent = "… N "+complement;
+  byId("dna-lower-right").textContent = "N …";
+  byId("guide-fragment").textContent = "… N "+base.replace("T","U")+" N …";
   byId("run").disabled = false;
   byId("run-status").textContent = "Ready to cut the selected region.";
 }
@@ -119,6 +142,7 @@ for (const guide of guides) {
   button.type = "button";
   button.className = "target";
   button.style.left = guide.position+"%";
+  button.style.setProperty("--candidate",guide.color);
   button.textContent = guide.id;
   button.setAttribute("aria-pressed","false");
   button.setAttribute("aria-controls","guide-info");
@@ -131,17 +155,18 @@ byId("run").addEventListener("click", () => {
   const guide = selected;
   byId("run").disabled = true;
   for (const button of byId("guides").children) button.disabled = true;
-  const cut = byId("cut-site");
-  cut.classList.remove("active");
-  cut.getBoundingClientRect();
-  cut.setAttribute("transform","translate("+guide.position*5.4+" 0)");
-  cut.setAttribute("visibility","visible");
-  cut.classList.add("active");
+  const fragment = byId("sequence-view");
+  fragment.classList.remove("cut");
+  fragment.getBoundingClientRect();
+  fragment.classList.add("cut");
   byId("run-status").textContent = "Cutting "+guide.id+" at its symbolic target.";
   pending = setTimeout(() => {
     pending = undefined;
     completed = [...completed.filter(id => id !== guide.id), guide.id];
-    showLatest();
+    inspected = undefined;
+    showResults();
+    renderLegend();
+    renderChart();
     persist();
     byId("run-status").textContent = "Run complete. Compare the simulated results.";
     byId("run").disabled = false;
@@ -150,7 +175,7 @@ byId("run").addEventListener("click", () => {
       byId("analyse-title").focus({preventScroll:true});
       byId("observations").scrollIntoView({block:"start",behavior:reducedMotion.matches?"auto":"smooth"});
     }
-  }, reducedMotion.matches ? 0 : 290);
+  }, reducedMotion.matches ? 0 : 230);
 });
 
 const lecturer = byId("lecturer");
@@ -165,12 +190,11 @@ reveal?.addEventListener("click", () => {
 });
 
 const timer = createActivityClock({
-  duration:240,
+  duration:180,
   onTick(seconds) {
-    const phase = seconds > 210 ? "Understand" : seconds > 90 ? "Test and observe" :
-      seconds > 30 ? "Compare" : seconds ? "Discuss" : "Time is up";
+    const phase = seconds > 90 ? "Test and observe" : seconds > 60 ? "Compare" : seconds ? "Discuss" : "Time is up";
     if (byId("phase").textContent !== phase) byId("phase").textContent = phase;
-    if (reveal && seconds <= 30) {
+    if (reveal && seconds <= 60) {
       reveal.disabled = false;
       byId("feedback-hint").hidden = true;
     }
@@ -197,6 +221,7 @@ byId("reset").addEventListener("click", () => {
   pending = undefined;
   selected = undefined;
   completed = [];
+  inspected = undefined;
   response = "";
   byId("q1").value = "";
   if (discussion.open) discussion.close();
@@ -205,8 +230,7 @@ byId("reset").addEventListener("click", () => {
   timer.reset();
   byId("clock").hidden = true;
   byId("target-band").setAttribute("visibility","hidden");
-  byId("cut-site").setAttribute("visibility","hidden");
-  byId("cut-site").classList.remove("active");
+  byId("sequence-view").classList.remove("cut");
   byId("guide-info").hidden = true;
   byId("guide-hint").hidden = false;
   byId("run").disabled = true;
@@ -215,7 +239,9 @@ byId("reset").addEventListener("click", () => {
     button.disabled = false;
     button.setAttribute("aria-pressed","false");
   }
-  showLatest();
+  showResults();
+  renderLegend();
+  renderChart();
   byId("guides").firstElementChild.focus();
 });
 
@@ -224,4 +250,6 @@ byId("q1").addEventListener("input", event => { response = event.target.value; p
 byId("finish").addEventListener("click", () => discussion.showModal());
 
 new ResizeObserver(renderChart).observe(chart);
-showLatest();
+showResults();
+renderLegend();
+renderChart();

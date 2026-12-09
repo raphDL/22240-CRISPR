@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>The Virtual CRISPR Lab · DTU Teaching Lab</title>
-<meta name="description" content="A four-minute activity comparing fictional cutting efficiency, functional knockout and LDL outcomes.">
+<meta name="description" content="A three-minute activity comparing fictional cutting efficiency, functional knockout and LDL outcomes.">
 <style>
 :root {
   color-scheme: light;
@@ -361,14 +361,51 @@ body[data-stage="2"] .hypothesis { background: var(--soft-green); padding: 10px;
 @media(prefers-reduced-motion:reduce) { #cut-site.active .cut-fragment { animation:none; } }
 .guide-popover { width:220px; max-width:100%; left:clamp(0px,calc(var(--target-x) - 110px),calc(100% - 220px)); }
 #pause:disabled { display:none; }
+.gene-schematic { margin-top:clamp(12px,3vh,24px); }
+#gene { height:clamp(88px,13vh,108px); }
+.guide-buttons { position:relative; height:41px; }
+.target { top:auto; bottom:0; transform:translateX(-50%); color:var(--candidate); min-height:40px; }
+.target[aria-pressed=true] { border-color:var(--candidate); color:var(--candidate); background:color-mix(in srgb,var(--candidate) 9%,white); }
+.intron { stroke:#7b868d; stroke-width:1px; vector-effect:non-scaling-stroke; }
+.exons { stroke:#566168; fill:#e7ebed; stroke-width:1px; vector-effect:non-scaling-stroke; }
+#target-band { stroke:var(--candidate); fill:color-mix(in srgb,var(--candidate) 12%,white); }
+.gene-label { fill:var(--quiet); font:14px system-ui,sans-serif; }
+.guide-hint,.sequence-note { margin:5px 0; color:var(--quiet); font-size:.8rem; }
+.sequence-panel { border:1px solid var(--rule); border-left:2px solid var(--candidate); padding:7px 10px 6px; margin:4px 0 9px; }
+.sequence-heading { display:flex; flex-wrap:wrap; gap:4px 10px; align-items:baseline; }
+.sequence-heading strong { color:var(--candidate); }
+.sequence-heading span { font-size:.81rem; color:var(--quiet); }
+.sequence-view { display:grid; grid-template-columns:74px minmax(0,1fr); align-items:center; min-height:103px; padding-block:4px; }
+.sequence-label { color:var(--quiet); font-size:.78rem; }
+.sequence-row { display:flex; align-items:center; white-space:pre; color:#23282b; font:clamp(.99rem,1.56vw,1.23rem)/1.35 ui-monospace,SFMono-Regular,Consolas,monospace; }
+.sequence-row span { display:block; min-width:5ch; padding:1px 3px; }
+.sequence-row.upper span { border-bottom:1px solid #959c9f; }
+.sequence-row.lower span { border-top:1px solid #959c9f; }
+.sequence-row.guide-rna span { color:var(--candidate); border-bottom:1px solid var(--candidate); }
+.sequence-view.cut .upper span,.sequence-view.cut .lower span { color:var(--candidate); border-color:var(--candidate); }
+.sequence-view.cut .upper span:first-child,.sequence-view.cut .lower span:first-child { transform:translateX(-4px); animation:split-left .23s ease-out both; }
+.sequence-view.cut .upper span:last-child,.sequence-view.cut .lower span:last-child { transform:translateX(4px); animation:split-right .23s ease-out both; }
+@keyframes split-left { from { transform:translateX(0); } }
+@keyframes split-right { from { transform:translateX(0); } }
+.sequence-note { margin-bottom:0; font-size:.73rem; }
+.result-numbers { --candidate:#66757d; }
+.metric-track { height:4px; background:#e9edef; margin-top:5px; }
+.metric-track span { display:block; width:0; height:100%; background:var(--candidate); }
+.curve-legend button { background:#fff; border:1px solid transparent; border-radius:2px; padding:2px 3px; min-height:33px; color:inherit; }
+.curve-legend button[aria-pressed=true] { border-color:#87959c; }
+@media(max-width:720px) {
+  #gene { height:80px; }
+  .gene-schematic { margin-top:9px; }
+}
+@media(prefers-reduced-motion:reduce) { .sequence-view.cut :is(.upper,.lower) span { animation:none; } }
 </style>
 </head>
 <body class="lab-page">
 <header class="lab-header">
   <nav class="lab-nav" aria-label="Teaching Lab activities"><a href="index.html">Genetics atlas</a><a href="clinical.html">Clinical Investigation</a><a href="lab.html" aria-current="page">Virtual CRISPR Lab</a></nav>
   <div class="lab-tools">
-    <div id="clock" class="lab-clock" hidden><time id="time" role="timer" aria-label="Time remaining">4:00</time><span id="phase" aria-live="polite"></span><button id="pause" type="button" class="lab-link">Pause</button></div>
-    <button id="start" type="button" class="lab-button">Start 4 min</button>
+    <div id="clock" class="lab-clock" hidden><time id="time" role="timer" aria-label="Time remaining">3:00</time><span id="phase" aria-live="polite"></span><button id="pause" type="button" class="lab-link">Pause</button></div>
+    <button id="start" type="button" class="lab-button">Start 3 min</button>
     <button id="reset" type="button" class="lab-link">Reset</button>
   </div>
 </header>
@@ -383,29 +420,27 @@ body[data-stage="2"] .hypothesis { background: var(--soft-green); padding: 10px;
       <h2 id="edit-title">Edit the gene</h2>
       <p class="lab-note">Fictional target regions · no genomic coordinates</p>
       <div class="gene-schematic" id="gene-schematic">
-        <svg id="gene" viewBox="0 0 540 140" preserveAspectRatio="none" role="img" aria-labelledby="gene-title">
-          <title id="gene-title">Two strands of symbolic DNA with four invented target regions</title>
-          <defs><pattern id="pairs" x="0" y="0" width="12" height="34" patternUnits="userSpaceOnUse"><path d="M5 0v34" class="base-pair"/></pattern></defs>
-          <rect id="target-band" x="0" y="14" width="48" height="61" rx="2" visibility="hidden"/>
-          <path d="M8 28h524M8 62h524" class="strand"/>
-          <rect x="8" y="28" width="524" height="34" fill="url(#pairs)"/>
-          <g id="cut-site" visibility="hidden">
-            <rect x="-7" y="22" width="14" height="46" class="cut-gap"/>
-            <g class="cut-fragment left"><path d="M-25 28h17m-17 34h17"/></g>
-            <g class="cut-fragment right"><path d="M8 28h17m-17 34h17"/></g>
-            <path d="M0 19v51" class="cut-line"/>
-          </g>
-          <path d="M97.2 76v12m113.4-12v12m118.8-12v12m113.4-12v12" class="guide-leaders"/>
-        </svg>
         <div id="guides" class="guide-buttons" role="group" aria-label="Fictional guide candidates"></div>
+        <svg id="gene" viewBox="0 0 540 94" preserveAspectRatio="none" role="img" aria-labelledby="gene-title">
+          <title id="gene-title">Illustrative exons connected by introns and four symbolic guide locations</title>
+          <rect id="target-band" x="0" y="15" width="50" height="51" rx="2" visibility="hidden"/>
+          <path d="M22 42h496" class="intron"/>
+          <path d="M66 31h62v22H66Zm228 0h69v22h-69Zm113 0h69v22h-69Z" class="exons"/>
+          <path d="M97.2 0v27m113.4-27v27m118.8-27v27m113.4-27v27" class="guide-leaders"/>
+          <text x="97" y="82" text-anchor="middle" class="gene-label">Exon</text>
+          <text x="211" y="82" text-anchor="middle" class="gene-label">Intron</text>
+        </svg>
       </div>
-      <div class="guide-detail">
-        <p id="guide-hint">Choose a guide to inspect its target.</p>
-        <div id="guide-info" class="guide-popover" hidden aria-live="polite">
-          <div><strong id="guide-name"></strong><span id="guide-region"></span></div>
-          <div><span>Fictional fragment</span><code id="guide-fragment"></code></div>
+      <p class="guide-hint" id="guide-hint">Choose a guide to open the sequence view.</p>
+      <section id="guide-info" class="sequence-panel" aria-label="Magnified schematic sequence" hidden>
+        <div class="sequence-heading"><strong id="guide-name"></strong><span id="guide-region"></span></div>
+        <div class="sequence-view" id="sequence-view">
+          <span class="sequence-label">DNA</span><code class="sequence-row upper"><span id="dna-upper-left"></span><span id="dna-upper-right"></span></code>
+          <span aria-hidden="true"></span><code class="sequence-row lower"><span id="dna-lower-left"></span><span id="dna-lower-right"></span></code>
+          <span class="sequence-label">Guide RNA</span><code class="sequence-row guide-rna"><span id="guide-fragment"></span></code>
         </div>
-      </div>
+        <p class="sequence-note">N denotes an unspecified base. Fragments are incomplete and nonfunctional.</p>
+      </section>
       <div class="cut-controls">
         <button id="run" type="button" class="lab-button primary-cut" disabled>Cut DNA</button>
         <p id="run-status" role="status">No experiment run yet.</p>
@@ -415,8 +450,8 @@ body[data-stage="2"] .hypothesis { background: var(--soft-green); padding: 10px;
     <section id="observations" class="results-panel" aria-labelledby="analyse-title">
       <div class="results-heading"><h2 id="analyse-title" tabindex="-1">Analyse the results</h2><span id="result-guide" class="lab-note">No completed run</span></div>
       <dl class="result-numbers" aria-label="Latest simulated experiment">
-        <div><dt>Simulated cutting efficiency</dt><dd id="cutting-value">—</dd></div>
-        <div><dt>Simulated functional knockout efficiency</dt><dd id="knockout-value">—</dd></div>
+        <div><dt>Simulated cutting efficiency</dt><dd id="cutting-value">—</dd><div class="metric-track" aria-hidden="true"><span id="cutting-bar"></span></div></div>
+        <div><dt>Simulated functional knockout efficiency</dt><dd id="knockout-value">—</dd><div class="metric-track" aria-hidden="true"><span id="knockout-bar"></span></div></div>
       </dl>
       <figure class="ldl-figure">
         <figcaption><strong>LDL cholesterol change from baseline (%)</strong><span>Simulated trajectories</span></figcaption>
@@ -428,7 +463,7 @@ body[data-stage="2"] .hypothesis { background: var(--soft-green); padding: 10px;
   </div>
   <dialog id="discussion" class="lab-discussion" aria-labelledby="questions-title">
     <header class="discussion-header"><h2 id="questions-title">Discuss the evidence</h2><form method="dialog"><button class="lab-link">Close</button></form></header>
-    <label for="q1">Does the highest cutting efficiency necessarily produce the strongest physiological effect?</label>
+    <label for="q1">Why does the gRNA with the highest cutting efficiency not necessarily produce the greatest reduction in cholesterol?</label>
     <textarea id="q1" rows="3"></textarea>
     
   </dialog>
@@ -518,6 +553,7 @@ const chart = byId("chart");
 const discussion = byId("discussion");
 let selected;
 let pending;
+let inspected;
 let completed = [];
 let response = "";
 
@@ -570,16 +606,21 @@ function renderChart() {
   chart.append(svg("text",{x:(left+right)/2,y:height-7,"text-anchor":"middle",class:"axis-title"},"Illustrative follow-up (months)"));
   for (const [i,guide] of shown.entries()) {
     const latest = i === shown.length-1;
-    const series = svg("g",{class:"series",opacity:latest ? 1 : .53,"data-guide":guide.id});
+    const emphasis = guide.id === inspected || (!inspected && latest);
+    const series = svg("g",{class:"series",opacity:emphasis ? 1 : latest ? .88 : .74,"data-guide":guide.id});
     series.append(svg("polyline",{points:months.map((m,j)=>x(m)+","+y(guide.ldl[j])).join(" "),
-      fill:"none",stroke:guide.color,"stroke-width":latest ? 2.2 : 1.65,"stroke-dasharray":guide.dash||"none"}));
+      fill:"none",stroke:guide.color,"stroke-width":emphasis ? 2.4 : 1.8,"stroke-dasharray":guide.dash||"none"}));
     months.forEach((m,j) => {
-      const marker = svg("circle",{cx:x(m),cy:y(guide.ldl[j]),r:latest ? 3.2 : 2.6,fill:guide.color,stroke:"#fff","stroke-width":.6});
+      const marker = svg("circle",{cx:x(m),cy:y(guide.ldl[j]),r:emphasis ? 3.2 : 2.8,fill:guide.color,stroke:"#fff","stroke-width":.6});
       marker.append(svg("title",{},guide.id+" · month "+m+": "+signed(guide.ldl[j])+"% (simulated)"));
       series.append(marker);
     });
     chart.append(series);
   }
+}
+
+function renderLegend() {
+  const shown = completed.map(id => guides.find(guide => guide.id === id));
   const legend = byId("legend");
   legend.replaceChildren();
   if (!shown.length) {
@@ -588,7 +629,16 @@ function renderChart() {
     legend.append(empty);
   }
   for (const [i,guide] of shown.entries()) {
-    const item = document.createElement("span");
+    const item = document.createElement("button");
+    item.type = "button";
+    item.setAttribute("aria-pressed", String(guide.id === (inspected ?? completed.at(-1))));
+    item.setAttribute("aria-label", "Inspect " + guide.id + (i===shown.length-1 ? ", latest run" : ""));
+    item.addEventListener("click", () => {
+      inspected = guide.id;
+      for (const entry of legend.querySelectorAll("button")) entry.setAttribute("aria-pressed", String(entry === item));
+      showResults();
+      renderChart();
+    });
     item.className = "legend-entry" + (i===shown.length-1 ? " latest" : "");
     const key = svg("svg",{viewBox:"0 0 24 12","aria-hidden":"true"});
     key.append(svg("line",{x1:1,x2:23,y1:6,y2:6,stroke:guide.color,"stroke-width":1.5,"stroke-dasharray":guide.dash||"none"}),
@@ -598,13 +648,15 @@ function renderChart() {
   }
 }
 
-function showLatest() {
-  const last = guides.find(guide => guide.id === completed.at(-1));
-  byId("result-guide").textContent = last ? last.id + " · Latest run" : "No completed run";
+function showResults() {
+  const last = guides.find(guide => guide.id === (inspected ?? completed.at(-1)));
+  byId("result-guide").textContent = last ? last.id + (last.id === completed.at(-1) ? " · Latest run" : " · Previous run") : "No completed run";
+  document.querySelector(".result-numbers").style.setProperty("--candidate", last?.color ?? "#66757d");
   byId("cutting-value").textContent = last ? last.cutting+"%" : "—";
   byId("knockout-value").textContent = last ? last.knockout+"%" : "—";
+  byId("cutting-bar").style.width = (last?.cutting ?? 0)+"%";
+  byId("knockout-bar").style.width = (last?.knockout ?? 0)+"%";
   byId("finish").disabled = !last;
-  renderChart();
 }
 
 function select(guide, button) {
@@ -612,14 +664,20 @@ function select(guide, button) {
   for (const node of byId("guides").children) node.setAttribute("aria-pressed", String(node===button));
   byId("target-band").setAttribute("x", guide.position*5.4-24);
   byId("target-band").setAttribute("visibility","visible");
-  byId("cut-site").setAttribute("visibility","hidden");
-  byId("cut-site").classList.remove("active");
-  byId("guide-info").style.setProperty("--target-x",guide.position+"%");
+  byId("gene-schematic").style.setProperty("--candidate",guide.color);
+  byId("sequence-view").classList.remove("cut");
+  byId("guide-info").style.setProperty("--candidate",guide.color);
   byId("guide-info").hidden = false;
   byId("guide-hint").hidden = true;
   byId("guide-name").textContent = guide.id;
   byId("guide-region").textContent = "Symbolic region "+guide.region;
-  byId("guide-fragment").textContent = guide.fragment;
+  const base = guide.fragment.match(/[ACGT]/)[0];
+  const complement = {A:"T",C:"G",G:"C",T:"A"}[base];
+  byId("dna-upper-left").textContent = "… N "+base;
+  byId("dna-upper-right").textContent = "N …";
+  byId("dna-lower-left").textContent = "… N "+complement;
+  byId("dna-lower-right").textContent = "N …";
+  byId("guide-fragment").textContent = "… N "+base.replace("T","U")+" N …";
   byId("run").disabled = false;
   byId("run-status").textContent = "Ready to cut the selected region.";
 }
@@ -629,6 +687,7 @@ for (const guide of guides) {
   button.type = "button";
   button.className = "target";
   button.style.left = guide.position+"%";
+  button.style.setProperty("--candidate",guide.color);
   button.textContent = guide.id;
   button.setAttribute("aria-pressed","false");
   button.setAttribute("aria-controls","guide-info");
@@ -641,17 +700,18 @@ byId("run").addEventListener("click", () => {
   const guide = selected;
   byId("run").disabled = true;
   for (const button of byId("guides").children) button.disabled = true;
-  const cut = byId("cut-site");
-  cut.classList.remove("active");
-  cut.getBoundingClientRect();
-  cut.setAttribute("transform","translate("+guide.position*5.4+" 0)");
-  cut.setAttribute("visibility","visible");
-  cut.classList.add("active");
+  const fragment = byId("sequence-view");
+  fragment.classList.remove("cut");
+  fragment.getBoundingClientRect();
+  fragment.classList.add("cut");
   byId("run-status").textContent = "Cutting "+guide.id+" at its symbolic target.";
   pending = setTimeout(() => {
     pending = undefined;
     completed = [...completed.filter(id => id !== guide.id), guide.id];
-    showLatest();
+    inspected = undefined;
+    showResults();
+    renderLegend();
+    renderChart();
     persist();
     byId("run-status").textContent = "Run complete. Compare the simulated results.";
     byId("run").disabled = false;
@@ -660,7 +720,7 @@ byId("run").addEventListener("click", () => {
       byId("analyse-title").focus({preventScroll:true});
       byId("observations").scrollIntoView({block:"start",behavior:reducedMotion.matches?"auto":"smooth"});
     }
-  }, reducedMotion.matches ? 0 : 290);
+  }, reducedMotion.matches ? 0 : 230);
 });
 
 const lecturer = byId("lecturer");
@@ -675,12 +735,11 @@ reveal?.addEventListener("click", () => {
 });
 
 const timer = createActivityClock({
-  duration:240,
+  duration:180,
   onTick(seconds) {
-    const phase = seconds > 210 ? "Understand" : seconds > 90 ? "Test and observe" :
-      seconds > 30 ? "Compare" : seconds ? "Discuss" : "Time is up";
+    const phase = seconds > 90 ? "Test and observe" : seconds > 60 ? "Compare" : seconds ? "Discuss" : "Time is up";
     if (byId("phase").textContent !== phase) byId("phase").textContent = phase;
-    if (reveal && seconds <= 30) {
+    if (reveal && seconds <= 60) {
       reveal.disabled = false;
       byId("feedback-hint").hidden = true;
     }
@@ -707,6 +766,7 @@ byId("reset").addEventListener("click", () => {
   pending = undefined;
   selected = undefined;
   completed = [];
+  inspected = undefined;
   response = "";
   byId("q1").value = "";
   if (discussion.open) discussion.close();
@@ -715,8 +775,7 @@ byId("reset").addEventListener("click", () => {
   timer.reset();
   byId("clock").hidden = true;
   byId("target-band").setAttribute("visibility","hidden");
-  byId("cut-site").setAttribute("visibility","hidden");
-  byId("cut-site").classList.remove("active");
+  byId("sequence-view").classList.remove("cut");
   byId("guide-info").hidden = true;
   byId("guide-hint").hidden = false;
   byId("run").disabled = true;
@@ -725,7 +784,9 @@ byId("reset").addEventListener("click", () => {
     button.disabled = false;
     button.setAttribute("aria-pressed","false");
   }
-  showLatest();
+  showResults();
+  renderLegend();
+  renderChart();
   byId("guides").firstElementChild.focus();
 });
 
@@ -734,7 +795,9 @@ byId("q1").addEventListener("input", event => { response = event.target.value; p
 byId("finish").addEventListener("click", () => discussion.showModal());
 
 new ResizeObserver(renderChart).observe(chart);
-showLatest();
+showResults();
+renderLegend();
+renderChart();
 
 </script>
 </body>

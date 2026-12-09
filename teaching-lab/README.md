@@ -10,7 +10,7 @@ Open the [four-minute HEART-1 activity](https://raphdl.github.io/22240-CRISPR/te
 
 ## Virtual CRISPR Lab
 
-Open the [four-minute fictional PCSK9 simulation](https://raphdl.github.io/22240-CRISPR/teaching-lab/lab.html). The lab works offline and saves runs and discussion notes in the current browser tab. Lecturer feedback is hosted separately.
+Open the [three-minute fictional PCSK9 simulation](https://raphdl.github.io/22240-CRISPR/teaching-lab/lab.html). The lab works offline and saves runs and discussion notes in the current browser tab. Lecturer feedback is hosted separately.
 
 ## Edit and build
 
