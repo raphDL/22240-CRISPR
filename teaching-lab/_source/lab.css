@@ -1,0 +1,61 @@
+.virtual-lab { padding-block:19px 36px; }
+.lab-intro { max-width:76ch; margin-bottom:16px; }
+.lab-intro p { margin:6px 0; }
+.lab-challenge { font-weight:730; }
+.simulation-note,.lab-note { font-size:.84rem; color:var(--muted); }
+.lab-columns { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:clamp(16px,3vw,40px); }
+.lab-columns h2,.lab-lecturer h2 { font-size:clamp(1.38rem,2.4vw,2rem); }
+.experiment-design>p,.experiment-observations>p { margin:7px 0; }
+.experiment-observations { border-left:1px solid var(--line); padding-left:clamp(12px,2.4vw,34px); }
+.gene-board { background:#f0f7f4; border:1px solid #d5e5dd; margin:10px 0; }
+#gene { width:100%; display:block; }
+#gene text { font:600 16px system-ui,sans-serif; fill:#264a44; }
+.gene-region-labels { text-anchor:middle; }
+.guides { display:grid; grid-template-columns:repeat(4,1fr); gap:5px; padding:0 7px 8px; }
+.guides button { min-height:44px; padding:4px; background:white; border:1px solid #adc8bd; border-radius:4px; font-size:.9rem; font-weight:680; }
+.guides button[aria-pressed=true] { border-color:#81571a; background:#fff0d3; }
+.guide-info { margin:8px 0 11px; }
+.guide-info dl { margin:5px 0; display:flex; flex-wrap:wrap; gap:5px 16px; }
+.guide-info dt { font-size:.78rem; color:var(--muted); }
+.guide-info dd { margin:0; font-size:.9rem; }
+.virtual-lab button:disabled { opacity:.55; cursor:default; }
+#run-status { color:var(--muted); min-height:1.55em; }
+.pathway { padding:0; margin:0; list-style:none; }
+.pathway li { display:grid; grid-template-columns:minmax(0,1fr) minmax(105px,1fr); align-items:center; gap:5px; border-top:1px solid var(--line); min-height:85px; }
+.pathway h3 { margin:0; line-height:1.24; font-size:.96rem; }
+.pathway p { margin:3px 0; font-size:.84rem; color:var(--muted); }
+.pathway .comparison { font-weight:730; color:var(--accent); }
+.pathway li.current { background:#e9f4ed; }
+.stage-art svg { width:100%; max-height:88px; display:block; }
+.stage-art text { font:650 13px system-ui,sans-serif; fill:#224b41; }
+.dna-bases { transition:transform .40s ease; transform-origin:center; transform-box:fill-box; }
+.current .dna-bases { transform:scale(1.09); }
+.molecule-fade { animation:fade-away .65s ease forwards; transform-box:fill-box; transform-origin:center; }
+@keyframes fade-away { to { opacity:.10; transform:translateX(14px) scale(.70); } }
+@keyframes arrive { from { opacity:.18; transform:translateY(4px); } to { opacity:1; transform:none; } }
+.molecule-arrive { animation:arrive .48s ease both; }
+.lab-clock { display:flex; gap:13px; align-items:center; background:var(--soft-green); padding:3px 10px; margin-bottom:15px; }
+.lab-clock p { flex:1; margin:0; font-size:.91rem; }
+#time { font-size:1.5rem; font-variant-numeric:tabular-nums; color:var(--accent); font-weight:740; }
+.lab-discussion { margin-top:23px; }
+.lab-discussion label { display:block; font-size:.91rem; font-weight:630; margin-top:8px; }
+.lab-discussion textarea { display:block; width:100%; border:1px solid var(--line); border-radius:4px; padding:6px; background:white; resize:vertical; }
+#history { border-collapse:collapse; width:100%; margin-top:9px; font-size:.87rem; }
+#history th,#history td { border-bottom:1px solid var(--line); text-align:left; padding:6px 4px; }
+.lab-lecturer { margin-top:16px; padding-top:11px; border-top:1px solid var(--line); }
+@media(max-width:740px) {
+  .lab-columns { grid-template-columns:1fr; }
+  .experiment-observations { border-left:0; border-top:1px solid var(--line); padding:10px 0 0; }
+  .virtual-lab { padding-top:11px; }
+  #observations { scroll-margin-top:8px; }
+}
+@media(prefers-reduced-motion:reduce) {
+  .molecule-fade { animation:none; opacity:0; }
+  .molecule-arrive { animation:none; }
+  .dna-bases { transition:none; }
+}
+.guides { padding-inline:16.5%; }
+@media(max-width:420px) {
+  .guides { gap:3px; }
+  .guides button { font-size:.73rem; padding-inline:1px; white-space:nowrap; }
+}

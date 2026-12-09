@@ -1,0 +1,6 @@
+[
+  {"id":"gRNA 1","region":"Illustrative region A","position":152,"fragment":"…A·N…","efficiency":92,"activity":95,"receptors":104,"ldl":98},
+  {"id":"gRNA 2","region":"Illustrative region B","position":254,"fragment":"…C·N…","efficiency":78,"activity":25,"receptors":172,"ldl":48},
+  {"id":"gRNA 3","region":"Illustrative region C","position":356,"fragment":"…G·N…","efficiency":45,"activity":60,"receptors":136,"ldl":75},
+  {"id":"gRNA 4","region":"Illustrative region D","position":458,"fragment":"…T·N…","efficiency":12,"activity":90,"receptors":110,"ldl":94}
+]

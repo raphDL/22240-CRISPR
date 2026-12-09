@@ -484,4 +484,4 @@ try {
   console.error(error);
 }
 
-if (lecturerView) document.querySelector('.lab-nav a[href="clinical.html"]').href = "clinical.html?view=lecturer";
+if (lecturerView && byId("lecturer")) for (const link of document.querySelectorAll(".lab-nav a:not([aria-current])")) link.href += "?view=lecturer";

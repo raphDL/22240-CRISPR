@@ -144,41 +144,20 @@ form.addEventListener("input", () => {
 const lecturer = byId("lecturer");
 if (lecturer) lecturer.hidden = new URLSearchParams(location.search).get("view") !== "lecturer" && location.hash !== "#lecturer";
 const reveal = byId("reveal");
-const start = byId("start");
-const pause = byId("pause");
-let remaining = 240000;
-let deadline = 0;
-let timer;
-function tick() {
-  if (deadline) remaining = Math.max(0, deadline - Date.now());
-  const seconds = Math.ceil(remaining / 1000);
-  byId("time").textContent = Math.floor(seconds/60) + ":" + String(seconds%60).padStart(2, "0");
-  const phase = seconds > 180 ? "Observe the clinical data." : seconds > 60 ? "Discuss and evaluate the evidence." :
-    seconds ? "Share your conclusions and discuss feedback." : "Time is up.";
-  if (byId("phase").textContent !== phase) byId("phase").textContent = phase;
-  if (reveal && seconds <= 60 && reveal.disabled) {
-    reveal.disabled = false;
-    byId("reveal-hint").hidden = true;
+const timer = createActivityClock({
+  duration:240,
+  onTick(seconds) {
+    const phase = seconds > 180 ? "Observe the clinical data." : seconds > 60 ? "Discuss and evaluate the evidence." :
+      seconds ? "Share your conclusions and discuss feedback." : "Time is up.";
+    if (byId("phase").textContent !== phase) byId("phase").textContent = phase;
+    if (reveal && seconds <= 60 && reveal.disabled) {
+      reveal.disabled = false;
+      byId("reveal-hint").hidden = true;
+    }
   }
-  if (!seconds) {
-    clearInterval(timer);
-    deadline = 0;
-    pause.disabled = true;
-    start.hidden = false;
-    start.textContent = "Restart activity";
-  }
-}
-function resume() {
-  deadline = Date.now() + remaining;
-  timer = setInterval(tick, 150);
-  pause.textContent = "Pause";
-  tick();
-}
-start.addEventListener("click", () => {
-  remaining = 240000;
-  start.hidden = true;
+});
+byId("start").addEventListener("click", () => {
   byId("clock").hidden = false;
-  pause.disabled = false;
   if (reveal) {
     reveal.disabled = true;
     reveal.hidden = false;
@@ -188,15 +167,8 @@ start.addEventListener("click", () => {
     byId("safety-detail").hidden = true;
     byId("safety").setAttribute("aria-expanded", "false");
   }
-  resume();
+  timer.start();
   showStep(0);
-});
-pause.addEventListener("click", () => {
-  if (!deadline) return resume();
-  tick();
-  clearInterval(timer);
-  deadline = 0;
-  if (remaining) pause.textContent = "Resume";
 });
 reveal?.addEventListener("click", () => {
   byId("interpretation").hidden = false;
@@ -210,6 +182,5 @@ byId("safety")?.addEventListener("click", event => {
   if (!detail.hidden) detail.scrollIntoView({block:"nearest"});
 });
 
-const atlasLink = document.querySelector('.lab-nav a');
-if (lecturer && !lecturer.hidden) atlasLink.href = "index.html?view=lecturer";
+if (lecturer && !lecturer.hidden) for (const link of document.querySelectorAll(".lab-nav a:not([aria-current])")) link.href += "?view=lecturer";
 setupData();

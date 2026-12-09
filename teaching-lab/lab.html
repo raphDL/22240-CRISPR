@@ -1,0 +1,709 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Virtual CRISPR Lab · DTU Teaching Lab</title>
+<meta name="description" content="A four-minute educational simulation about guide selection, PCSK9 and LDL cholesterol.">
+<style>
+:root {
+  color-scheme: light;
+  --bg: #f7f8f5;
+  --panel: #fff;
+  --line: #cbd9d5;
+  --text: #192e3c;
+  --muted: #435d65;
+  --accent: #205e49;
+  --water: #eef5f8;
+  --soft-green: #edf5ee;
+  --map-height: clamp(385px, calc(100svh - 175px), 790px);
+  font: 16px/1.5 system-ui, sans-serif;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); }
+[hidden] { display: none !important; }
+button, select, textarea { font: inherit; }
+button, select, summary { cursor: pointer; color: inherit; }
+a { color: var(--accent); }
+:focus-visible { outline: 3px solid #075985; outline-offset: 3px; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.shell { width: min(100% - 48px, 1750px); margin-inline: auto; }
+.masthead { border-bottom: 1px solid var(--line); background: var(--panel); }
+.mast-inner { display: flex; justify-content: space-between; align-items: center; gap: 20px; padding-block: 12px; }
+.eyebrow { color: var(--accent); text-transform: uppercase; letter-spacing: .13em; font-weight: 750; font-size: .79rem; line-height: 1.3; margin: 0 0 4px; }
+h1, h2 { font-family: Georgia, serif; font-weight: 400; letter-spacing: -.025em; line-height: 1.08; margin: 0; }
+h1 { font-size: clamp(1.65rem, 3.2vw, 2.85rem); }
+.subtitle { margin: 3px 0 0; color: var(--muted); font-size: .94rem; }
+.header-actions, .map-actions, .timer-controls { display: flex; align-items: center; gap: 9px; }
+.primary, .plain, select, .lecturer > summary {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-height: 42px; padding: 6px 12px; border: 1px solid transparent; border-radius: 4px;
+  background: transparent; color: var(--accent); font-weight: 690; text-decoration: none; white-space: nowrap;
+}
+.primary { background: var(--accent); color: white; }
+.primary:hover { background: #174936; }
+.plain:hover, select:hover, .lecturer > summary:hover { background: var(--soft-green); }
+.lecturer { position: relative; }
+.lecturer > summary { list-style: none; }
+.lecturer > summary::-webkit-details-marker { display: none; }
+.lecturer-menu {
+  z-index: 4; position: absolute; top: 100%; right: 0; width: min(270px, 90vw);
+  background: var(--panel); border: 1px solid var(--line); padding: 12px; display: grid; gap: 6px;
+}
+.lecturer-menu p { font-size: .875rem; margin: 4px 0; color: var(--muted); }
+.activity {
+  display: grid; grid-template-columns: 1fr auto; gap: 0 12px;
+  align-items: center; margin-top: 12px; padding: 6px 12px; background: var(--soft-green);
+}
+.stages { display: flex; align-items: center; gap: 4px; }
+.stages button { background: transparent; border: 0; border-bottom: 2px solid transparent; padding: 8px; min-height: 42px; font-size: .92rem; color: var(--muted); }
+.stages button span { margin-right: 3px; font-size: .82em; }
+.stages button[aria-current] { border-color: var(--accent); color: var(--accent); font-weight: 750; }
+#stage-prompt { margin: 2px 6px 5px; font-size: .94rem; }
+#timer { font-variant-numeric: tabular-nums; color: var(--accent); font-size: 1.4rem; font-weight: 730; }
+#timer.expired { color: #983b27; }
+#pause:disabled { opacity: .48; cursor: default; }
+.workspace { display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; scroll-margin-top: 12px; }
+.workspace.has-detail { grid-template-columns: minmax(0, 1fr) clamp(315px, 35%, 475px); gap: 22px; }
+.atlas { min-width: 0; }
+.map-toolbar { display: flex; justify-content: space-between; align-items: center; gap: 8px; min-height: 52px; }
+.map-toolbar p { color: var(--muted); font-size: .91rem; margin: 0; }
+select { border-color: var(--line); background: var(--panel); font-size: .91rem; }
+.map { position: relative; height: var(--map-height); overflow: hidden; background: var(--water); border: 1px solid #aebfc8; }
+body:has(#activity:not([hidden])) { --map-height: clamp(340px, calc(100svh - 243px), 760px); }
+#world { width: 100%; height: 100%; display: block; cursor: grab; touch-action: pan-y; }
+#world:active { cursor: grabbing; }
+#world.is-zoomed { touch-action: none; }
+.graticule { fill: none; stroke: #92aeb9; stroke-opacity: .27; stroke-width: .68; vector-effect: non-scaling-stroke; }
+.land { fill: #d7e3d6; stroke: #718e80; stroke-width: .83; vector-effect: non-scaling-stroke; }
+.marker { cursor: pointer; }
+.marker .hit { fill: transparent; r: 20px; }
+.marker .marker-dot { fill: var(--pin, var(--accent)); stroke: #fff; stroke-width: 2; }
+.marker .marker-ring { fill: var(--pin, var(--accent)); opacity: 0; }
+.marker:hover .marker-ring { opacity: .16; }
+.marker.selected .marker-ring { opacity: .26; }
+.marker:focus-visible .marker-ring { opacity: .30; stroke: var(--text); stroke-width: 1.5; }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .marker .marker-dot { transition: transform 140ms ease; transform-origin: 0 0; }
+  .marker .marker-ring { transition: opacity 140ms ease; }
+  .marker:hover .marker-dot { transform: scale(1.09); }
+}
+.marker text { fill: #122734; font-size: 14px; font-weight: 780; paint-order: stroke; stroke: #eef6fa; stroke-width: 4px; stroke-linejoin: round; pointer-events: none; }
+.marker .cluster-number { stroke: none; fill: #fff; font-size: 14px; }
+.controls { position: absolute; top: 9px; right: 9px; display: flex; gap: 5px; }
+.controls button { min-width: 44px; height: 44px; padding-inline: 8px; background: var(--panel); border: 1px solid #9aafb7; border-radius: 4px; font-weight: 680; }
+.controls button:hover { background: var(--soft-green); }
+.controls button:not(:last-child) { font-size: 1.3rem; }
+.atlas-note { margin: 7px 0 0; font-size: .82rem; color: var(--muted); }
+.atlas-note span { white-space: nowrap; }
+#map-status { position: absolute; top: 8px; left: 12px; max-width: 65%; }
+#map-status:empty { display: none; }
+.preview-pin { fill: var(--accent); stroke: white; stroke-width: 2; }
+.detail { margin-top: 52px; background: var(--panel); border-left: 1px solid var(--line); max-height: calc(var(--map-height) + 35px); display: flex; flex-direction: column; overflow: hidden; }
+.panel-top { flex: none; display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 2px 14px 0 20px; background: var(--panel); }
+.panel-top .eyebrow { margin: 0; }
+#detail-content { min-height: 0; overflow-y: auto; overscroll-behavior: contain; overflow-anchor: none; scrollbar-gutter: stable; padding: 7px 20px 19px; }
+#detail-title { font-size: clamp(1.75rem, 3vw, 2.7rem); line-height: 1.16; overflow-wrap: anywhere; margin-bottom: 10px; }
+#detail-title:focus { outline: none; }
+#detail-content p { margin: 0 0 12px; }
+.lead { font-size: 1.03rem; }
+.evidence { color: var(--accent); font-weight: 750; border-left: 3px solid var(--accent); padding-left: 10px; }
+.identity, .population { color: var(--muted); font-size: .9rem; }
+.question, .lecture-question { background: var(--soft-green); padding: 10px; }
+.hypothesis { padding-bottom: 10px; }
+.hypothesis label { display: block; font-weight: 730; margin-bottom: 5px; }
+.hypothesis textarea { display: block; width: 100%; padding: 9px; border: 1px solid #a6bab2; border-radius: 4px; background: #fcfdfa; color: var(--text); resize: vertical; }
+#draft-status { font-size: .81rem; color: var(--muted); margin: 4px 0 0; }
+.disclosure { border-top: 1px solid var(--line); }
+.disclosure summary { padding: 10px 0; font-weight: 700; color: var(--accent); }
+.disclosure ul { margin-top: 0; padding-left: 20px; }
+.disclosure li + li { margin-top: 7px; }
+.mechanism-diagram { margin: 8px 0 12px; }
+.bio-comparison { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
+.bio-frame {
+  background: #edf4f5; border: 1px solid #d5e5e8; border-radius: 6px; min-width: 0;
+  display: grid; grid-template-rows: minmax(2.4em, auto) auto 1fr; align-items: start; padding: 8px;
+}
+.bio-frame.variant { background: #eef5eb; border-color: #d8e6d3; }
+.bio-frame strong { font-size: .85rem; line-height: 1.22; text-align: center; align-self: center; }
+.bio-frame svg { display: block; width: 100%; max-height: 124px; }
+#detail-content .bio-frame p { color: #355361; font-size: .8rem; line-height: 1.35; margin: 0; text-align: center; }
+.mechanism-diagram figcaption { margin-top: 6px; font-size: .79rem; line-height: 1.38; color: var(--muted); }
+.cell-fill { fill: #d9eae9; }
+.membrane-band { fill: #88b8b2; stroke: #4a827b; stroke-width: 1; }
+.membrane-heads { fill: none; stroke: #e6f4f0; stroke-width: 2.7; stroke-dasharray: 1 4; stroke-linecap: round; }
+.protein-green { fill: #78b695; stroke: #306854; stroke-width: 1.3; }
+.protein-highlight { fill: none; stroke: #d7f0dd; stroke-width: 1.7; stroke-linecap: round; }
+.protein-ribbon { fill: #9c92cc; stroke: #62538d; stroke-width: 1.35; }
+.misfolded .protein-ribbon { fill: #c98394; stroke: #8e4560; }
+.misfolded .protein-highlight { stroke: #f5cad2; }
+.red-cell { fill: #d98b91; stroke: #9d4758; stroke-width: 1.75; }
+.red-cell-dimple { fill: #ba6572; stroke: #ad5766; }
+.cell-highlight { fill: none; stroke: #f5c2c3; stroke-width: 2.2; stroke-linecap: round; }
+.lipid-shell { fill: #efc783; stroke: #9a6a38; stroke-width: 1.4; }
+.lipid-core { fill: #f9dfa6; stroke: #bd884b; stroke-width: .75; }
+.lipid-grain { fill: none; stroke: #a76e36; stroke-width: 1.7; stroke-linecap: round; }
+.virus-shell { fill: #ad9bd1; stroke: #655087; stroke-width: 1.3; }
+.virus-envelope { fill: none; stroke: #e8def2; stroke-width: 1.15; }
+.virus-center { fill: #e3d9ee; stroke: #79669d; stroke-width: 1; }
+.virus-spikes { fill: none; stroke: #735392; stroke-width: 1.9; stroke-linecap: round; }
+.parasite { fill: #b6a4d5; stroke: #735694; stroke-width: 1.4; }
+.parasite-core { fill: #7c659c; }
+.glycan { fill: none; stroke: #926b35; stroke-width: 2.3; stroke-linecap: round; }
+.glycan-tip { fill: #edcc8f; stroke: #926b35; stroke-width: 1; }
+.granule { fill: #ddedeb; stroke: #679f98; stroke-width: 2.3; }
+.granule-inner { fill: #eff8f4; stroke: #bddbd2; stroke-width: 1.2; }
+.granule-insulin { fill: #aaa1cc; stroke: #695a91; stroke-width: 1; }
+.vessel-wall { fill: #e7aaae; stroke: #ad6a77; stroke-width: 1.1; }
+.vessel-lumen { fill: #f8dddd; }
+.attachment { fill: none; stroke: #9d4758; stroke-width: 1.5; }
+.protein-helix { stroke: #568e73; stroke-width: 7; stroke-linecap: round; }
+.helix-link { fill: none; stroke: #356954; stroke-width: 1.5; }
+.faded-protein { opacity: .32; }
+.rna-thread { fill: none; stroke: #467f70; stroke-width: 2; }
+.rna-exon { fill: #8cc6af; stroke: #417b69; stroke-width: 1.3; }
+.rna-altered { fill: none; stroke: #845b8b; stroke-width: 2; }
+.dna-strand { fill: none; stroke: #796795; stroke-width: 1.65; }
+.dna-rungs { fill: none; stroke: #b9a8d1; stroke-width: 1.2; }
+.dna-change { fill: #deb8ce; fill-opacity: .60; stroke: #94688d; stroke-dasharray: 2 2; }
+.zinc-ion { fill: #d59c54; stroke: #8c5a30; stroke-width: .9; }
+.bio-arrow, .bio-arrow-head { fill: none; stroke: #365e65; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.bio-arrow.weak { stroke-dasharray: 3 3; }
+.browse { margin: 26px 0 36px; scroll-margin-top: 12px; }
+.browse-heading { display: flex; align-items: baseline; gap: 12px; padding-bottom: 7px; }
+.browse-heading h2 { font-size: 1.7rem; }
+#count { font-size: .9rem; color: var(--muted); }
+.story-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 270px), 1fr)); gap: 0 22px; }
+.story-link { width: 100%; display: flex; align-items: baseline; justify-content: space-between; gap: 14px; min-height: 44px; padding: 8px 0; border: 0; border-top: 1px solid var(--line); background: transparent; text-align: left; }
+.story-link strong { font-weight: 650; }
+.story-link span { font-size: .86rem; font-weight: 730; color: var(--pin); }
+.story-link:hover, .story-link[aria-expanded="true"] { background: var(--soft-green); }
+.projector .marker text { font-size: 19px; }
+.projector .marker .cluster-number { font-size: 14px; }
+.projector .atlas-note, .projector .map-toolbar p { color: var(--text); font-size: 1rem; }
+.projector .detail { max-height: var(--map-height); font-size: 1.1rem; }
+
+@media (max-width: 800px) {
+  .shell { width: calc(100% - 24px); }
+  .workspace.has-detail { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .detail {
+    position: fixed; inset: auto 0 0; z-index: 3; margin: 0; border: 0; border-top: 2px solid var(--accent);
+    border-radius: 12px 12px 0 0; box-shadow: 0 -3px 18px #253c401a;
+    max-height: min(52dvh, 500px); padding-bottom: env(safe-area-inset-bottom);
+  }
+  .has-detail .browse { margin-bottom: calc(52dvh + 28px); }
+  .panel-top { padding-inline: 15px 9px; }
+  #detail-content { padding: 3px 15px 15px; }
+  .detail .plain { min-height: 44px; }
+  .panel-top .eyebrow { font-size: .77rem; }
+}
+@media (max-width: 580px) {
+  :root { --map-height: clamp(245px, 47svh, 410px); }
+  body:has(#activity:not([hidden])) { --map-height: clamp(245px, 39svh, 360px); }
+  .mast-inner { display: grid; gap: 7px; padding-block: 8px; }
+  .mast-inner .eyebrow { margin-bottom: 1px; }
+  .subtitle { font-size: .84rem; }
+  .header-actions { justify-content: space-between; }
+  .lecturer-menu { right: auto; left: 0; }
+  .activity { grid-template-columns: 1fr; gap: 1px; margin-top: 8px; padding: 3px 6px; }
+  .timer-controls { grid-row: 1; justify-content: flex-end; gap: 4px; }
+  .timer-controls .plain { min-height: 32px; padding: 2px 6px; }
+  .stages { justify-content: space-between; }
+  .stages button { min-height: 38px; padding: 4px; }
+  #stage-prompt { font-size: .86rem; }
+  .map-toolbar { min-height: 0; padding: 4px 0; flex-wrap: wrap; }
+  .map-toolbar p { font-size: .85rem; }
+  .map-actions { margin-left: auto; }
+  .map-actions .plain, .map-actions select { min-height: 44px; }
+  .controls { top: 6px; right: 6px; }
+  .marker text { font-size: 12px; stroke-width: 3px; }
+  .marker .cluster-number { font-size: 13px; }
+  .atlas-note { font-size: .78rem; }
+}
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; } }
+body[data-stage="2"] .hypothesis { background: var(--soft-green); padding: 10px; margin-bottom: 10px; }
+@media (max-width: 800px) {
+  .has-detail .activity:not([hidden]) { position: sticky; top: 0; z-index: 2; }
+}
+@media (max-width: 380px) {
+  .map-actions { max-width: 100%; gap: 5px; }
+  .map-actions select { min-width: 0; max-width: 56vw; padding-inline: 5px; }
+  .map-actions .plain { padding-inline: 5px; }
+}
+@media (max-width: 580px) {
+  body.has-detail, body.has-detail:has(#activity:not([hidden])) {
+    --map-height: clamp(205px, 29svh, 300px);
+  }
+}
+@media (max-width: 800px) and (max-height: 720px) {
+  .has-detail .activity:not([hidden]) { position: static; }
+}
+@media (max-width: 580px) {
+  .has-detail .map-toolbar p { display: none; }
+}
+.map-legend { display: flex; flex-wrap: wrap; gap: 3px 15px; margin-top: 7px; color: var(--muted); font-size: .79rem; }
+.map-legend span { display: inline-flex; gap: 5px; align-items: center; }
+.map-legend strong { color: var(--text); font-weight: 720; }
+.map-legend svg { width: 16px; height: 16px; flex: none; }
+.map-legend { padding: 4px 0; }
+.atlas-note { margin-top: 4px; }
+.story-step { margin: 0 0 14px; }
+.story-step + .story-step { border-top: 1px solid var(--line); padding-top: 10px; }
+.story-step > h3 { margin: 0 0 6px; }
+.guiding-question { font-size: .99rem; font-weight: 720; line-height: 1.3; }
+#detail-content .story-step p { margin-bottom: 8px; }
+#detail-content .population { margin-bottom: 9px; }
+.population strong { color: var(--text); }
+.condition-intro { font-weight: 580; }
+#detail-content .identity { font-size: .85rem; }
+.evidence { background: var(--soft-green); padding: 8px 10px; margin: 8px 0; }
+.evidence .eyebrow { display: block; font-size: .7rem; }
+.evidence > strong { display: block; font-size: clamp(1.18rem, 2.15vw, 1.5rem); line-height: 1.17; }
+.effect-context { display: block; font-size: .88rem; font-weight: 550; margin-top: 5px; }
+.tradeoff { font-size: .92em; }
+@media (max-width: 580px) {
+  #detail-content { padding-bottom: 12px; scrollbar-gutter: auto; }
+  #detail-title { font-size: clamp(1.65rem, 7vw, 2.15rem); margin-bottom: 7px; }
+  .story-step { margin-bottom: 9px; }
+  .story-step + .story-step { padding-top: 8px; }
+  .story-step .eyebrow, .map-legend { font-size: .77rem; }
+  .map-legend { gap: 4px 11px; }
+  .story-step .mechanism-diagram { margin-bottom: 8px; }
+}
+
+.lab-nav { display:flex; gap:.75rem; flex-wrap:wrap; font-size:.9rem; }
+.atlas-nav { margin-top:5px; }
+.lab-nav a[aria-current] { color:var(--text); font-weight:700; text-decoration:none; }
+.virtual-lab { padding-block:19px 36px; }
+.lab-intro { max-width:76ch; margin-bottom:16px; }
+.lab-intro p { margin:6px 0; }
+.lab-challenge { font-weight:730; }
+.simulation-note,.lab-note { font-size:.84rem; color:var(--muted); }
+.lab-columns { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:clamp(16px,3vw,40px); }
+.lab-columns h2,.lab-lecturer h2 { font-size:clamp(1.38rem,2.4vw,2rem); }
+.experiment-design>p,.experiment-observations>p { margin:7px 0; }
+.experiment-observations { border-left:1px solid var(--line); padding-left:clamp(12px,2.4vw,34px); }
+.gene-board { background:#f0f7f4; border:1px solid #d5e5dd; margin:10px 0; }
+#gene { width:100%; display:block; }
+#gene text { font:600 16px system-ui,sans-serif; fill:#264a44; }
+.gene-region-labels { text-anchor:middle; }
+.guides { display:grid; grid-template-columns:repeat(4,1fr); gap:5px; padding:0 7px 8px; }
+.guides button { min-height:44px; padding:4px; background:white; border:1px solid #adc8bd; border-radius:4px; font-size:.9rem; font-weight:680; }
+.guides button[aria-pressed=true] { border-color:#81571a; background:#fff0d3; }
+.guide-info { margin:8px 0 11px; }
+.guide-info dl { margin:5px 0; display:flex; flex-wrap:wrap; gap:5px 16px; }
+.guide-info dt { font-size:.78rem; color:var(--muted); }
+.guide-info dd { margin:0; font-size:.9rem; }
+.virtual-lab button:disabled { opacity:.55; cursor:default; }
+#run-status { color:var(--muted); min-height:1.55em; }
+.pathway { padding:0; margin:0; list-style:none; }
+.pathway li { display:grid; grid-template-columns:minmax(0,1fr) minmax(105px,1fr); align-items:center; gap:5px; border-top:1px solid var(--line); min-height:85px; }
+.pathway h3 { margin:0; line-height:1.24; font-size:.96rem; }
+.pathway p { margin:3px 0; font-size:.84rem; color:var(--muted); }
+.pathway .comparison { font-weight:730; color:var(--accent); }
+.pathway li.current { background:#e9f4ed; }
+.stage-art svg { width:100%; max-height:88px; display:block; }
+.stage-art text { font:650 13px system-ui,sans-serif; fill:#224b41; }
+.dna-bases { transition:transform .40s ease; transform-origin:center; transform-box:fill-box; }
+.current .dna-bases { transform:scale(1.09); }
+.molecule-fade { animation:fade-away .65s ease forwards; transform-box:fill-box; transform-origin:center; }
+@keyframes fade-away { to { opacity:.10; transform:translateX(14px) scale(.70); } }
+@keyframes arrive { from { opacity:.18; transform:translateY(4px); } to { opacity:1; transform:none; } }
+.molecule-arrive { animation:arrive .48s ease both; }
+.lab-clock { display:flex; gap:13px; align-items:center; background:var(--soft-green); padding:3px 10px; margin-bottom:15px; }
+.lab-clock p { flex:1; margin:0; font-size:.91rem; }
+#time { font-size:1.5rem; font-variant-numeric:tabular-nums; color:var(--accent); font-weight:740; }
+.lab-discussion { margin-top:23px; }
+.lab-discussion label { display:block; font-size:.91rem; font-weight:630; margin-top:8px; }
+.lab-discussion textarea { display:block; width:100%; border:1px solid var(--line); border-radius:4px; padding:6px; background:white; resize:vertical; }
+#history { border-collapse:collapse; width:100%; margin-top:9px; font-size:.87rem; }
+#history th,#history td { border-bottom:1px solid var(--line); text-align:left; padding:6px 4px; }
+.lab-lecturer { margin-top:16px; padding-top:11px; border-top:1px solid var(--line); }
+@media(max-width:740px) {
+  .lab-columns { grid-template-columns:1fr; }
+  .experiment-observations { border-left:0; border-top:1px solid var(--line); padding:10px 0 0; }
+  .virtual-lab { padding-top:11px; }
+  #observations { scroll-margin-top:8px; }
+}
+@media(prefers-reduced-motion:reduce) {
+  .molecule-fade { animation:none; opacity:0; }
+  .molecule-arrive { animation:none; }
+  .dna-bases { transition:none; }
+}
+.guides { padding-inline:16.5%; }
+@media(max-width:420px) {
+  .guides { gap:3px; }
+  .guides button { font-size:.73rem; padding-inline:1px; white-space:nowrap; }
+}
+</style>
+</head>
+<body>
+<header class="masthead">
+  <div class="shell mast-inner">
+    <div><p class="eyebrow">DTU Teaching Lab</p><nav class="lab-nav" aria-label="Teaching Lab activities"><a href="index.html">Genetics atlas</a><a href="clinical.html">Clinical Investigation</a><a href="lab.html" aria-current="page">Virtual CRISPR Lab</a></nav></div>
+    <button id="start" type="button" class="primary">Start 4-minute activity</button>
+  </div>
+</header>
+<main class="shell virtual-lab">
+  <header class="lab-intro">
+    <h1>The Virtual CRISPR Lab</h1>
+    <p class="lab-challenge">Can you use CRISPR to reduce LDL cholesterol by modifying the PCSK9 gene?</p>
+    <p>Your goal is to identify the gRNA that produces the greatest reduction in LDL cholesterol. Test different candidates and explain your choice.</p>
+    <p class="simulation-note">Educational simulation — fictional sequences and experimental outcomes. Not a real genome-editing design or clinical prediction tool.</p>
+  </header>
+  <div id="clock" class="lab-clock" hidden>
+    <time id="time" role="timer" aria-label="Time remaining">4:00</time><p id="phase" aria-live="polite"></p>
+    <button id="pause" class="plain" type="button">Pause</button>
+  </div>
+  <div class="lab-columns">
+    <section class="experiment-design" aria-labelledby="design">
+      <h2 id="design">Design your experiment</h2>
+      <p>A guide RNA (gRNA) tells the editor where to act. Choose one fictional candidate on this schematic.</p>
+      <div class="gene-board">
+        <svg id="gene" viewBox="0 0 610 220" role="img" aria-labelledby="gene-title">
+          <title id="gene-title">Schematic PCSK9 double-stranded DNA and simplified base editor. This is not a map of the real gene.</title>
+          <defs>
+            <linearGradient id="editor-fill" x2="1" y2="1"><stop stop-color="#b5a2d4"/><stop offset="1" stop-color="#7966a8"/></linearGradient>
+            <pattern id="rungs" width="12" height="42" patternUnits="userSpaceOnUse"><path d="M5 8v26" stroke="#90b5ad" stroke-width="2"/></pattern>
+          </defs>
+          <path d="M268 23c13-17 37-11 45 4 15-10 33-5 41 9 10 18 2 38-17 46-14 7-25-3-38 0-19 6-37-4-43-19-6-13-2-29 12-40Z" fill="url(#editor-fill)" stroke="#5d4c82" stroke-width="2"/>
+          <path d="M272 57c20 13 41-13 62 0l17 10h34" fill="none" stroke="#55a482" stroke-width="5" stroke-linecap="round"/>
+          <path d="M232 46h-60" stroke="#657476"/><text x="54" y="51">Base editor</text>
+          <text x="391" y="72">Guide RNA</text>
+          <rect x="43" y="100" width="524" height="42" fill="url(#rungs)"/>
+          <path d="M43 106H567M43 134H567" stroke="#326e60" stroke-width="3" stroke-linecap="round"/>
+          <rect id="target" x="0" y="92" width="46" height="52" rx="8" fill="#e1c98a" fill-opacity=".52" stroke="#96661e" stroke-width="2" visibility="hidden"/>
+          <path d="M111 161h390" stroke="#58706c" stroke-width="1.5"/>
+          <path d="M130 153h44v17h-44Zm102 0h44v17h-44Zm102 0h44v17h-44Zm102 0h44v17h-44Z" fill="#83b6a2" stroke="#426f61"/>
+          <g class="gene-region-labels"><text x="152" y="194">A</text><text x="254" y="194">B</text><text x="356" y="194">C</text><text x="458" y="194">D</text></g>
+        </svg>
+        <div id="guides" class="guides" aria-label="Guide RNA candidates"></div>
+      </div>
+      <p class="lab-note">The letters A–D mark invented regions, with no genomic coordinates. A base editor can change a DNA letter without cutting both strands.</p>
+      <div id="guide-info" class="guide-info" hidden aria-live="polite">
+        <strong id="guide-name"></strong>
+        <dl><div><dt>Symbolic fragment</dt><dd id="guide-fragment"></dd></div><div><dt>Simulated editing efficiency</dt><dd id="guide-efficiency"></dd></div><div><dt>Target</dt><dd id="guide-region"></dd></div></dl>
+      </div>
+      <button id="run" type="button" class="primary" disabled>Run experiment</button>
+      <button id="reset" type="button" class="plain">Reset lab</button>
+    </section>
+    <section id="observations" class="experiment-observations" aria-labelledby="observe">
+      <h2 id="observe" tabindex="-1">Observe the consequences</h2>
+      <p id="run-status" role="status">Unedited baseline. Choose a guide and run it to see the changes.</p>
+      <ol class="pathway">
+        <li id="dna-step"><div class="stage-copy"><h3>DNA</h3><p id="dna-outcome">Both strands shown; no edit yet.</p></div><div class="stage-art" id="dna-art"></div></li>
+        <li id="protein-step"><div class="stage-copy"><h3>PCSK9 protein activity</h3><p class="comparison" id="protein-value">100% of baseline</p></div><div class="stage-art" id="protein-art"></div></li>
+        <li id="cell-step"><div class="stage-copy"><h3>LDL receptors on a liver cell</h3><p class="comparison" id="receptor-value">100% of baseline</p></div><div class="stage-art" id="cell-art"></div></li>
+        <li id="blood-step"><div class="stage-copy"><h3>LDL cholesterol in blood</h3><p class="comparison" id="ldl-value">100% of baseline</p></div><div class="stage-art" id="blood-art"></div></li>
+      </ol>
+      <p class="lab-note">Illustrations are schematic. Particle and receptor counts are illustrative, and the numbers do not predict human responses.</p>
+    </section>
+  </div>
+  <div class="lab-columns lab-discussion">
+    <section aria-labelledby="log-title">
+      <h2 id="log-title">Experiment history</h2>
+      <p id="empty">Run a guide to add it to the comparison.</p>
+      <table id="history" hidden><thead><tr><th>Guide</th><th>Edited</th><th>PCSK9 activity left</th><th>LDL change</th></tr></thead><tbody></tbody></table>
+    </section>
+    <section aria-labelledby="questions-title">
+      <h2 id="questions-title">Discuss your results</h2>
+      <label for="q1">1. Which gRNA produced the greatest reduction in LDL cholesterol?</label><textarea id="q1" rows="2"></textarea>
+      <label for="q2">2. Did the gRNA with the highest editing efficiency produce the best physiological outcome? Why or why not?</label><textarea id="q2" rows="2"></textarea>
+      <label for="q3">3. What additional information would you need before using this approach in humans?</label><textarea id="q3" rows="2"></textarea>
+    </section>
+  </div>
+  
+</main>
+<script type="application/json" id="lab-data">[
+  {"id":"gRNA 1","region":"Illustrative region A","position":152,"fragment":"…A·N…","efficiency":92,"activity":95,"receptors":104,"ldl":98},
+  {"id":"gRNA 2","region":"Illustrative region B","position":254,"fragment":"…C·N…","efficiency":78,"activity":25,"receptors":172,"ldl":48},
+  {"id":"gRNA 3","region":"Illustrative region C","position":356,"fragment":"…G·N…","efficiency":45,"activity":60,"receptors":136,"ldl":75},
+  {"id":"gRNA 4","region":"Illustrative region D","position":458,"fragment":"…T·N…","efficiency":12,"activity":90,"receptors":110,"ldl":94}
+]
+</script>
+<script>
+"use strict";
+
+// Shared countdown for the two four-minute activities. Derive time from a deadline
+// so delays in browser callbacks do not extend the activity.
+function createActivityClock({duration, onTick}) {
+  const display = document.getElementById("time");
+  const start = document.getElementById("start");
+  const pause = document.getElementById("pause");
+  const initialLabel = start.textContent;
+  let remaining = duration * 1000;
+  let deadline = 0;
+  let interval;
+
+  function tick() {
+    if (deadline) remaining = Math.max(0, deadline - Date.now());
+    const seconds = Math.ceil(remaining / 1000);
+    display.textContent = Math.floor(seconds/60) + ":" + String(seconds%60).padStart(2, "0");
+    onTick(seconds);
+    if (!seconds) {
+      clearInterval(interval);
+      deadline = 0;
+      pause.disabled = true;
+      start.hidden = false;
+      start.textContent = "Restart activity";
+    }
+  }
+
+  function resume() {
+    deadline = Date.now() + remaining;
+    interval = setInterval(tick, 150);
+    pause.textContent = "Pause";
+    tick();
+  }
+
+  pause.addEventListener("click", () => {
+    if (!deadline) return resume();
+    tick();
+    clearInterval(interval);
+    deadline = 0;
+    if (remaining) pause.textContent = "Resume";
+  });
+
+  function reset() {
+    clearInterval(interval);
+    deadline = 0;
+    remaining = duration * 1000;
+    start.hidden = false;
+    start.textContent = initialLabel;
+    pause.disabled = false;
+    pause.textContent = "Pause";
+    tick();
+  }
+
+  return {
+    reset,
+    start() {
+      reset();
+      start.hidden = true;
+      resume();
+    }
+  };
+}
+
+"use strict";
+
+const byId = id => document.getElementById(id);
+const candidates = JSON.parse(byId("lab-data").textContent);
+const baseline = {activity:100, receptors:100, ldl:100};
+const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)");
+const narrow = matchMedia("(max-width: 740px)");
+const steps = ["dna", "protein", "cell", "blood"];
+let selected;
+let runTimeout;
+let running = false;
+let history = [];
+let responses = {};
+const responseFields = ["q1", "q2", "q3"];
+try {
+  const saved = JSON.parse(sessionStorage.getItem("virtual-crispr-lab") ?? "{}");
+  history = (saved.history ?? []).filter(id => candidates.some(candidate => candidate.id === id));
+  responses = saved.responses ?? {};
+} catch {}
+
+function persist() {
+  try { sessionStorage.setItem("virtual-crispr-lab", JSON.stringify({history, responses})); } catch {}
+}
+
+function picture(id, art) {
+  byId(id + "-art").innerHTML = '<svg viewBox="0 0 250 98" aria-hidden="true">' + art + '</svg>';
+}
+
+function dna(edited) {
+  picture("dna", '<g class="dna-bases"><path d="M22 31h206m-206 36h206" stroke="#286d60" stroke-width="4" stroke-linecap="round"/>' +
+    [40,68,96,124,152,180,208].map(x => '<path d="M'+x+' 34v30" stroke="'+(x===124 && edited ? "#a9661c" : "#8ab7ac")+'" stroke-width="'+(x===124 && edited ? 5 : 2)+'"/>').join("") +
+    (edited ? '<rect x="109" y="16" width="31" height="28" rx="8" fill="#f3d996" stroke="#9e6d34"/><text x="124" y="35" text-anchor="middle">G</text>' : '') + '</g>');
+}
+
+const protein = '<path d="M-22 4q-3-15 10-19 10-6 16 6 7 11 15 1 11-2 14 9 2 15-12 17-11 0-19-8-6 2-13 8-11 4-11-14Z" fill="#a899ce" stroke="#68548d" stroke-width="1.7"/><path d="M-13 1q2-9 9-6m12 11q6 8 15 3" fill="none" stroke="#e4dcf0" stroke-width="2.8" stroke-linecap="round"/>';
+const receptor = '<path d="M-9-2q-8-12-2-19 5-7 11-1 6-7 12 0 5 7-2 20l-4 9v20q-6 4-12 0V7Z" fill="#6ba68b" stroke="#32614e" stroke-width="1.4"/><path d="M-8-14q-1-6 3-6M1 7v15" fill="none" stroke="#cae6d8" stroke-width="2" stroke-linecap="round"/>';
+const particle = '<circle r="10" fill="#f0c77d" stroke="#93612e" stroke-width="1.4"/><circle r="6" fill="#f9dda0"/><path d="M-2-2h1m4 0h1m-4 4h1" fill="none" stroke="#b48141" stroke-width="1.5" stroke-linecap="round"/>';
+const placed = (shape, x, y, state = "") => '<g transform="translate('+x+' '+y+')"><g class="'+state+'">'+shape+'</g></g>';
+
+function proteins(value) {
+  const count = Math.max(1, Math.round(value/25));
+  picture("protein", [41,93,145,197].map((x,i) => placed(protein,x,49,i>=count ? "molecule-fade" : "")).join(""));
+}
+
+function liver(value) {
+  const count = Math.min(7, Math.round(value/25));
+  picture("cell", '<path d="M8 57q60-15 117 0t117 0v34H8Z" fill="#dbece6"/><path d="M8 56q60-15 117 0t117 0v9q-60 15-117 0T8 65Z" fill="#9fc6b6" stroke="#5f8c7d"/>' +
+    [33,63,93,123,153,183,213].slice(0,count).map((x,i)=>placed(receptor,x,47+(i%3)*3,i>=4?"molecule-arrive":"")).join(""));
+}
+
+function blood(value) {
+  const count = Math.max(1, Math.round(10*value/100));
+  const points = [[29,51],[51,66],[73,42],[95,59],[119,46],[144,64],[165,48],[185,63],[209,42],[225,64]];
+  picture("blood", '<path d="M8 27q58 10 117 0t117 0v49q-60-10-117 0T8 76Z" fill="#f8dfdb"/><path d="M8 26q58 10 117 0t117 0m-234 51q58 10 117 0t117 0" fill="none" stroke="#be7a7c" stroke-width="7"/>' +
+    points.map(([x,y],i)=>placed(particle,x,y,i>=count?"molecule-fade":"")).join(""));
+}
+
+function difference(value) {
+  return value === 100 ? "0%" : (value < 100 ? "−" : "+") + Math.abs(value-100) + "%";
+}
+
+function renderHistory() {
+  byId("history").hidden = !history.length;
+  byId("empty").hidden = !!history.length;
+  const body = byId("history").tBodies[0];
+  body.replaceChildren();
+  history.forEach(id => {
+    const entry = candidates.find(guide => guide.id === id);
+    const row = body.insertRow();
+    for (const value of [entry.id, entry.efficiency+"%", entry.activity+"%", difference(entry.ldl)]) row.insertCell().textContent = value;
+  });
+}
+
+function clearStages() {
+  steps.forEach(name => byId(name+"-step").classList.remove("current"));
+  for (const id of ["protein-value","receptor-value","ldl-value"]) byId(id).textContent = "100% of baseline";
+  byId("dna-outcome").textContent = "Both strands shown; no edit yet.";
+  dna(false);
+  proteins(baseline.activity);
+  liver(baseline.receptors);
+  blood(baseline.ldl);
+}
+
+function select(guide, button) {
+  selected = guide;
+  for (const candidate of byId("guides").children) candidate.setAttribute("aria-pressed", String(candidate === button));
+  byId("target").setAttribute("x", guide.position-23);
+  byId("target").setAttribute("visibility", "visible");
+  byId("guide-info").hidden = false;
+  byId("guide-name").textContent = guide.id;
+  byId("guide-fragment").textContent = guide.fragment + " (N = unspecified)";
+  byId("guide-efficiency").textContent = guide.efficiency+"%";
+  byId("guide-region").textContent = guide.region;
+  byId("run").disabled = false;
+}
+
+for (const guide of candidates) {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.textContent = guide.id;
+  button.setAttribute("aria-pressed","false");
+  button.addEventListener("click", () => select(guide, button));
+  byId("guides").append(button);
+}
+
+function animateRun(guide) {
+  const stages = [
+    () => { dna(true); byId("dna-outcome").textContent = guide.region + " · example letter change A → G. Both strands remain intact in this schematic."; },
+    () => { proteins(guide.activity); byId("protein-value").textContent = "100% → " + guide.activity + "% of baseline"; },
+    () => { liver(guide.receptors); byId("receptor-value").textContent = "100% → " + guide.receptors + "% of baseline"; },
+    () => { blood(guide.ldl); byId("ldl-value").textContent = "100% → " + guide.ldl + "% of baseline (" + difference(guide.ldl) + ")"; }
+  ];
+  let stage = 0;
+  function advance() {
+    steps.forEach((name, index) => byId(name+"-step").classList.toggle("current", index===stage));
+    if (stage === stages.length) {
+      history.unshift(guide.id);
+      renderHistory();
+      persist();
+      running = false;
+      byId("run").disabled = false;
+      for (const button of byId("guides").children) button.disabled = false;
+      byId("run-status").textContent = guide.id + " complete. Compare its results or run another guide.";
+      return;
+    }
+    stages[stage++]();
+    if (reduceMotion.matches) advance();
+    else runTimeout = setTimeout(advance, 520);
+  }
+  advance();
+}
+
+byId("run").addEventListener("click", () => {
+  if (!selected || running) return;
+  running = true;
+  byId("run").disabled = true;
+  for (const button of byId("guides").children) button.disabled = true;
+  clearStages();
+  byId("run-status").textContent = "Running " + selected.id + "…";
+  if (narrow.matches) {
+    byId("observe").focus({preventScroll:true});
+    byId("observations").scrollIntoView({block:"start",behavior:reduceMotion.matches?"auto":"smooth"});
+  }
+  animateRun(selected);
+});
+
+for (const id of responseFields) {
+  const field = byId(id);
+  field.value = responses[id] ?? "";
+  field.addEventListener("input", () => { responses[id] = field.value; persist(); });
+}
+
+const lecturer = byId("lecturer");
+const reveal = byId("reveal");
+if (lecturer) {
+  lecturer.hidden = new URLSearchParams(location.search).get("view") !== "lecturer" && location.hash !== "#lecturer";
+  if (!lecturer.hidden) for (const link of document.querySelectorAll(".lab-nav a:not([aria-current])")) link.href += "?view=lecturer";
+}
+reveal?.addEventListener("click", () => {
+  byId("feedback").hidden = false;
+  reveal.setAttribute("aria-expanded", "true");
+  byId("feedback").scrollIntoView({block:"nearest"});
+});
+
+const timer = createActivityClock({
+  duration:240,
+  onTick(seconds) {
+    const phase = seconds > 210 ? "Understand the challenge." : seconds > 90 ? "Test different guides and observe their effects." :
+      seconds > 30 ? "Compare the results and formulate a conclusion." : seconds ? "Lecturer feedback." : "Time is up.";
+    if (byId("phase").textContent !== phase) byId("phase").textContent = phase;
+    if (reveal && seconds <= 30) {
+      reveal.disabled = false;
+      byId("feedback-hint").hidden = true;
+    }
+  }
+});
+
+function resetFeedback() {
+  if (!reveal) return;
+  reveal.disabled = true;
+  reveal.setAttribute("aria-expanded", "false");
+  byId("feedback").hidden = true;
+  byId("feedback-hint").hidden = false;
+}
+
+byId("start").addEventListener("click", () => {
+  resetFeedback();
+  byId("clock").hidden = false;
+  timer.start();
+  byId("guides").firstElementChild.focus();
+});
+
+byId("reset").addEventListener("click", () => {
+  clearTimeout(runTimeout);
+  running = false;
+  selected = undefined;
+  history = [];
+  responses = {};
+  persist();
+  renderHistory();
+  clearStages();
+  resetFeedback();
+  timer.reset();
+  byId("clock").hidden = true;
+  byId("target").setAttribute("visibility","hidden");
+  byId("guide-info").hidden = true;
+  byId("run").disabled = true;
+  byId("run-status").textContent = "Unedited baseline. Choose a guide and run it to see the changes.";
+  for (const button of byId("guides").children) {
+    button.disabled = false;
+    button.setAttribute("aria-pressed","false");
+  }
+  for (const id of responseFields) byId(id).value = "";
+  byId("guides").firstElementChild.focus();
+});
+
+clearStages();
+renderHistory();
+
+</script>
+</body>
+</html>
