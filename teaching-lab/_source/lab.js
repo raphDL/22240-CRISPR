@@ -123,9 +123,9 @@ function renderResults() {
   byId("discussion").hidden = completed.length!==guides.length;
 }
 
-function renderDna() {
-  dna.replaceChildren();
-  for (const sequence of exon) {
+function renderDna(container = dna, sequences = exon) {
+  container.replaceChildren();
+  for (const sequence of sequences) {
     const region = document.createElement("div");
     region.className = "dna-region";
     sequence.forEach(base => {
@@ -140,7 +140,7 @@ function renderDna() {
       cell.append(top,document.createElement("i"),bottom);
       region.append(cell);
     });
-    dna.append(region);
+    container.append(region);
   }
 }
 
@@ -157,13 +157,30 @@ function runGuide(guide,index,button) {
   running = true;
   setControls();
   renderDna();
-  const region = dna.children[index];
+  dna.children[index].classList.add("selected");
+  const zoom = byId("closeup-dna");
+  renderDna(zoom,[exon[index]]);
+  const region = zoom.firstElementChild;
   region.classList.add("selected");
-  for (const candidate of byId("guides").children) candidate.setAttribute("aria-pressed",String(candidate===button));
+  for (const candidate of byId("guides").querySelectorAll("button")) candidate.setAttribute("aria-pressed",String(candidate===button));
   experiment.style.setProperty("--accent",guide.color);
+  const closeup = byId("closeup");
+  closeup.style.setProperty("--accent",guide.color);
+  closeup.hidden=false;
+  byId("closeup-title").textContent=guide.id+" · "+(guide.strand==="upper" ? "+" : "−")+" strand close-up";
+  byId("target-view").classList.toggle("lower",guide.strand==="lower");
+  const fragment=byId("guide-fragment");
+  const orientation=guide.strand==="upper" ? ["3′ …","… 5′"] : ["5′ …","… 3′"];
+  fragment.replaceChildren();
+  for (const [i,text] of [orientation[0],...guide.rna,orientation[1]].entries()) {
+    const letter=document.createElement("span");
+    letter.textContent=text;
+    if (i===0 || i===4) letter.className="sequence-end";
+    fragment.append(letter);
+  }
+  fragment.setAttribute("aria-label","Short fictional RNA fragment: "+guide.rna.join(" "));
   track.classList.remove("approach");
   track.classList.add("active");
-  track.style.setProperty("--target",(index*25+12.5)+"%");
   byId("run-status").textContent = guide.id + " · Target selected";
   later(160, () => {
     track.classList.add("approach");
@@ -180,6 +197,10 @@ function runGuide(guide,index,button) {
     cell.children[0].textContent = guide.repair[0];
     cell.children[2].textContent = guide.repair[1];
     cell.classList.add("repair-base");
+    const overviewCell=dna.children[index].children[2];
+    overviewCell.children[0].textContent=guide.repair[0];
+    overviewCell.children[2].textContent=guide.repair[1];
+    overviewCell.classList.add("repair-base");
     byId("run-status").textContent = "DNA rejoined · fictional repair shown";
   });
   later(1950, () => {
@@ -204,7 +225,8 @@ for (const [index,guide] of guides.entries()) {
   button.textContent=guide.id;
   button.setAttribute("aria-pressed","false");
   button.addEventListener("click",()=>runGuide(guide,index,button));
-  byId("guides").append(button);
+  button.style.gridColumn=String(index+1);
+  byId("guides-"+guide.strand).append(button);
 }
 
 const lecturer=byId("lecturer");
@@ -238,7 +260,7 @@ byId("start").addEventListener("click",()=>{
   resetFeedback();
   byId("clock").hidden=false;
   timer.start();
-  byId("guides").firstElementChild.focus();
+  byId("guides").querySelector("button").focus();
 });
 
 byId("reset").addEventListener("click",()=>{
@@ -254,9 +276,10 @@ byId("reset").addEventListener("click",()=>{
   byId("clock").hidden=true;
   byId("run-status").textContent="No guide tested yet.";
   setControls();
-  for (const button of byId("guides").children) button.setAttribute("aria-pressed","false");
+  byId("closeup").hidden=true;
+  for (const button of byId("guides").querySelectorAll("button")) button.setAttribute("aria-pressed","false");
   renderResults();
-  byId("guides").firstElementChild.focus();
+  byId("guides").querySelector("button").focus();
 });
 
 const resize=new ResizeObserver(()=>{renderBars();renderLines();});

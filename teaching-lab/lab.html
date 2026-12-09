@@ -355,6 +355,35 @@ body[data-stage="2"] .hypothesis { background: var(--soft-green); padding: 10px;
   #chart { height:190px; }
 }
 @media(prefers-reduced-motion:reduce) { #cas9,.base { transition:none; } }
+.guide-buttons { display:block; }
+.guide-row { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:3px; min-height:40px; }
+.target { justify-self:center; min-height:40px; }
+.dna-orientation { display:flex; justify-content:space-between; color:var(--quiet); font: .68rem ui-monospace,monospace; }
+.closeup { margin-top:10px; padding:6px 9px; border:1px solid var(--rule); border-left:2px solid var(--accent); }
+.closeup h3 { margin:0; color:var(--ink); font-size:.83rem; font-weight:690; }
+.target-view { position:relative; padding:29px 0; }
+.target-view .dna { max-width:295px; display:block; margin-inline:auto; }
+.target-view .base-pair { font-size:clamp(.95rem,2.4vw,1.3rem); }
+.target-view .cas-track { height:0; position:absolute; inset:0 0 auto; }
+.target-view.lower .cas-track { inset:auto 0 0; }
+.target-view #cas9 { left:50%; top:-4px; transform:translate(-50%,-8px); }
+.target-view .cas-track.approach #cas9 { transform:translate(-50%,8px); }
+.target-view.lower #cas9 { top:auto; bottom:-4px; transform:translate(-50%,8px); }
+.target-view.lower .cas-track.approach #cas9 { transform:translate(-50%,-8px); }
+.guide-fragment { position:absolute; left:50%; top:13px; transform:translateX(-50%); color:var(--accent); font:700 .88rem ui-monospace,monospace; white-space:pre; }
+.target-view.lower .guide-fragment { top:auto; bottom:11px; }
+.cas-track.active { z-index:1; }
+.guide-fragment { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); width:min(100%,295px); text-align:center; }
+.guide-fragment .sequence-end { font-size:.72rem; color:var(--quiet); }
+.target-view.lower #cas9 path { transform:rotate(180deg); transform-origin:32px 17px; }
+@media(min-width:721px) and (max-height:820px) {
+  .dna-experiment { margin-top:12px; }
+  .target-view { padding-block:22px; }
+  .target-view .base-pair { font-size:1.04rem; }
+  .target-view .guide-fragment { top:7px; }
+  .target-view.lower .guide-fragment { top:auto; bottom:5px; }
+  #run-status { min-height:1.5em; }
+}
 </style>
 </head>
 <body class="lab-page">
@@ -376,13 +405,25 @@ body[data-stage="2"] .hypothesis { background: var(--soft-green); padding: 10px;
       <h2 id="edit-title">Edit the DNA</h2>
       <p class="lab-note">Select a guide to run it.</p>
       <div class="dna-experiment" id="dna-experiment">
-        <p class="exon-label">Fictional exon</p>
-        <div id="guides" class="guide-buttons" role="group" aria-label="Run a fictional guide"></div>
-        <div class="cas-track" aria-hidden="true">
-          <svg id="cas9" viewBox="0 0 64 34"><path d="M2 3h60v25H40l-8 5-8-5H2Z"/><text x="32" y="21" text-anchor="middle">Cas9</text></svg>
+        <p class="exon-label">Fictional double-stranded DNA</p>
+        <div id="guides" class="guide-buttons" role="group" aria-label="Run a fictional guide">
+          <div id="guides-upper" class="guide-row"></div>
+          <div class="dna-orientation"><span>5′</span><span>3′</span></div>
+          <div id="dna" class="dna" role="img" aria-label="Two strands of symbolic DNA in a fictional exon"></div>
+          <div class="dna-orientation"><span>3′</span><span>5′</span></div>
+          <div id="guides-lower" class="guide-row"></div>
         </div>
-        <div id="dna" class="dna" role="img" aria-label="Two strands of symbolic DNA in a fictional exon"></div>
       </div>
+      <section id="closeup" class="closeup" aria-labelledby="closeup-title" hidden>
+        <h3 id="closeup-title">Target close-up</h3>
+        <div id="target-view" class="target-view">
+          <div class="cas-track" aria-hidden="true">
+            <svg id="cas9" viewBox="0 0 64 34"><path d="M2 3h60v25H40l-8 5-8-5H2Z"/><text x="32" y="21" text-anchor="middle">Cas9</text></svg>
+          </div>
+          <div id="guide-fragment" class="guide-fragment" aria-label="Short fictional RNA fragment"></div>
+          <div id="closeup-dna" class="dna" aria-label="Magnified fictional double-stranded DNA"></div>
+        </div>
+      </section>
       <p id="run-status" role="status">No guide tested yet.</p>
       <p class="method-note">Fictional nuclease knockout uses a double-strand cut. VERVE’s clinical base editing does not require a conventional double-strand break.</p>
     </section>
@@ -433,6 +474,12 @@ body[data-stage="2"] .hypothesis { background: var(--soft-green); padding: 10px;
       "repair": [
         "A",
         "T"
+      ],
+      "strand": "upper",
+      "rna": [
+        "U",
+        "C",
+        "A"
       ]
     },
     {
@@ -452,6 +499,12 @@ body[data-stage="2"] .hypothesis { background: var(--soft-green); padding: 10px;
       "repair": [
         "–",
         "–"
+      ],
+      "strand": "lower",
+      "rna": [
+        "U",
+        "C",
+        "C"
       ]
     },
     {
@@ -471,6 +524,12 @@ body[data-stage="2"] .hypothesis { background: var(--soft-green); padding: 10px;
       "repair": [
         "T",
         "A"
+      ],
+      "strand": "upper",
+      "rna": [
+        "G",
+        "A",
+        "C"
       ]
     },
     {
@@ -489,6 +548,12 @@ body[data-stage="2"] .hypothesis { background: var(--soft-green); padding: 10px;
       "dash": "8 3 2 3",
       "repair": [
         "T",
+        "A"
+      ],
+      "strand": "lower",
+      "rna": [
+        "G",
+        "C",
         "A"
       ]
     }
@@ -510,32 +575,32 @@ body[data-stage="2"] .hypothesis { background: var(--soft-green); padding: 10px;
   },
   "exon": [
     [
-      "N",
-      "A",
-      "N",
-      "N",
-      "N"
-    ],
-    [
-      "N",
       "C",
-      "N",
-      "N",
-      "N"
-    ],
-    [
-      "N",
+      "A",
       "G",
-      "N",
-      "N",
-      "N"
+      "T",
+      "C"
     ],
     [
-      "N",
+      "G",
       "T",
-      "N",
-      "N",
-      "N"
+      "C",
+      "C",
+      "A"
+    ],
+    [
+      "A",
+      "C",
+      "T",
+      "G",
+      "A"
+    ],
+    [
+      "T",
+      "G",
+      "C",
+      "A",
+      "T"
     ]
   ]
 }
@@ -729,9 +794,9 @@ function renderResults() {
   byId("discussion").hidden = completed.length!==guides.length;
 }
 
-function renderDna() {
-  dna.replaceChildren();
-  for (const sequence of exon) {
+function renderDna(container = dna, sequences = exon) {
+  container.replaceChildren();
+  for (const sequence of sequences) {
     const region = document.createElement("div");
     region.className = "dna-region";
     sequence.forEach(base => {
@@ -746,7 +811,7 @@ function renderDna() {
       cell.append(top,document.createElement("i"),bottom);
       region.append(cell);
     });
-    dna.append(region);
+    container.append(region);
   }
 }
 
@@ -763,13 +828,30 @@ function runGuide(guide,index,button) {
   running = true;
   setControls();
   renderDna();
-  const region = dna.children[index];
+  dna.children[index].classList.add("selected");
+  const zoom = byId("closeup-dna");
+  renderDna(zoom,[exon[index]]);
+  const region = zoom.firstElementChild;
   region.classList.add("selected");
-  for (const candidate of byId("guides").children) candidate.setAttribute("aria-pressed",String(candidate===button));
+  for (const candidate of byId("guides").querySelectorAll("button")) candidate.setAttribute("aria-pressed",String(candidate===button));
   experiment.style.setProperty("--accent",guide.color);
+  const closeup = byId("closeup");
+  closeup.style.setProperty("--accent",guide.color);
+  closeup.hidden=false;
+  byId("closeup-title").textContent=guide.id+" · "+(guide.strand==="upper" ? "+" : "−")+" strand close-up";
+  byId("target-view").classList.toggle("lower",guide.strand==="lower");
+  const fragment=byId("guide-fragment");
+  const orientation=guide.strand==="upper" ? ["3′ …","… 5′"] : ["5′ …","… 3′"];
+  fragment.replaceChildren();
+  for (const [i,text] of [orientation[0],...guide.rna,orientation[1]].entries()) {
+    const letter=document.createElement("span");
+    letter.textContent=text;
+    if (i===0 || i===4) letter.className="sequence-end";
+    fragment.append(letter);
+  }
+  fragment.setAttribute("aria-label","Short fictional RNA fragment: "+guide.rna.join(" "));
   track.classList.remove("approach");
   track.classList.add("active");
-  track.style.setProperty("--target",(index*25+12.5)+"%");
   byId("run-status").textContent = guide.id + " · Target selected";
   later(160, () => {
     track.classList.add("approach");
@@ -786,6 +868,10 @@ function runGuide(guide,index,button) {
     cell.children[0].textContent = guide.repair[0];
     cell.children[2].textContent = guide.repair[1];
     cell.classList.add("repair-base");
+    const overviewCell=dna.children[index].children[2];
+    overviewCell.children[0].textContent=guide.repair[0];
+    overviewCell.children[2].textContent=guide.repair[1];
+    overviewCell.classList.add("repair-base");
     byId("run-status").textContent = "DNA rejoined · fictional repair shown";
   });
   later(1950, () => {
@@ -810,7 +896,8 @@ for (const [index,guide] of guides.entries()) {
   button.textContent=guide.id;
   button.setAttribute("aria-pressed","false");
   button.addEventListener("click",()=>runGuide(guide,index,button));
-  byId("guides").append(button);
+  button.style.gridColumn=String(index+1);
+  byId("guides-"+guide.strand).append(button);
 }
 
 const lecturer=byId("lecturer");
@@ -844,7 +931,7 @@ byId("start").addEventListener("click",()=>{
   resetFeedback();
   byId("clock").hidden=false;
   timer.start();
-  byId("guides").firstElementChild.focus();
+  byId("guides").querySelector("button").focus();
 });
 
 byId("reset").addEventListener("click",()=>{
@@ -860,9 +947,10 @@ byId("reset").addEventListener("click",()=>{
   byId("clock").hidden=true;
   byId("run-status").textContent="No guide tested yet.";
   setControls();
-  for (const button of byId("guides").children) button.setAttribute("aria-pressed","false");
+  byId("closeup").hidden=true;
+  for (const button of byId("guides").querySelectorAll("button")) button.setAttribute("aria-pressed","false");
   renderResults();
-  byId("guides").firstElementChild.focus();
+  byId("guides").querySelector("button").focus();
 });
 
 const resize=new ResizeObserver(()=>{renderBars();renderLines();});

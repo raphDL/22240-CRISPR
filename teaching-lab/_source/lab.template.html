@@ -26,13 +26,25 @@
       <h2 id="edit-title">Edit the DNA</h2>
       <p class="lab-note">Select a guide to run it.</p>
       <div class="dna-experiment" id="dna-experiment">
-        <p class="exon-label">Fictional exon</p>
-        <div id="guides" class="guide-buttons" role="group" aria-label="Run a fictional guide"></div>
-        <div class="cas-track" aria-hidden="true">
-          <svg id="cas9" viewBox="0 0 64 34"><path d="M2 3h60v25H40l-8 5-8-5H2Z"/><text x="32" y="21" text-anchor="middle">Cas9</text></svg>
+        <p class="exon-label">Fictional double-stranded DNA</p>
+        <div id="guides" class="guide-buttons" role="group" aria-label="Run a fictional guide">
+          <div id="guides-upper" class="guide-row"></div>
+          <div class="dna-orientation"><span>5′</span><span>3′</span></div>
+          <div id="dna" class="dna" role="img" aria-label="Two strands of symbolic DNA in a fictional exon"></div>
+          <div class="dna-orientation"><span>3′</span><span>5′</span></div>
+          <div id="guides-lower" class="guide-row"></div>
         </div>
-        <div id="dna" class="dna" role="img" aria-label="Two strands of symbolic DNA in a fictional exon"></div>
       </div>
+      <section id="closeup" class="closeup" aria-labelledby="closeup-title" hidden>
+        <h3 id="closeup-title">Target close-up</h3>
+        <div id="target-view" class="target-view">
+          <div class="cas-track" aria-hidden="true">
+            <svg id="cas9" viewBox="0 0 64 34"><path d="M2 3h60v25H40l-8 5-8-5H2Z"/><text x="32" y="21" text-anchor="middle">Cas9</text></svg>
+          </div>
+          <div id="guide-fragment" class="guide-fragment" aria-label="Short fictional RNA fragment"></div>
+          <div id="closeup-dna" class="dna" aria-label="Magnified fictional double-stranded DNA"></div>
+        </div>
+      </section>
       <p id="run-status" role="status">No guide tested yet.</p>
       <p class="method-note">Fictional nuclease knockout uses a double-strand cut. VERVE’s clinical base editing does not require a conventional double-strand break.</p>
     </section>
