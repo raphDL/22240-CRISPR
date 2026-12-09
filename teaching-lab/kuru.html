@@ -74,6 +74,8 @@ fieldset { border: 0; padding: 0; min-width: 0; }
 .field-banner p { margin: .45rem 0 0; }
 .field-layout { display: grid; grid-template-columns: minmax(0,1.65fr) minmax(0,1fr); gap: 1.15rem; align-items: start; }
 .field-layout > div { grid-row: span 2; }
+.registry-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .4rem; }
+#recruit-all { border-color: var(--line); font-size: .85rem; }
 #registry { display: grid; grid-template-columns: repeat(7,minmax(0,1fr)); gap: .3rem; padding-top: .65rem; }
 #registry button { display: grid; justify-items: center; gap: .3rem; padding: .5rem .15rem; border-color: transparent; color: var(--green); font-size: .73rem; font-variant-numeric: tabular-nums; }
 #registry button[aria-expanded="true"] { border-color: var(--green); }
@@ -182,7 +184,10 @@ summary { cursor: pointer; font-weight: 640; color: var(--green); padding-block:
     <p class="note">Fictional teaching records · ages are at the time of the record.</p>
     <div class="field-layout">
       <div>
-        <h3>Field registry</h3>
+        <div class="registry-header">
+          <h3>Field registry</h3>
+          <button type="button" id="recruit-all">Recruit all 28 participants</button>
+        </div>
         <ul class="group-legend" id="registry-legend" aria-label="Participant groups"></ul>
         <div id="registry" aria-label="Fictional participants"></div>
       </div>
@@ -414,6 +419,8 @@ for (const name of Object.keys(genes)) gene.append(new Option(name, name));
 const registry = byId("registry");
 const record = byId("record");
 const recruit = byId("recruit");
+const recruitAll = byId("recruit-all");
+recruitAll.textContent = "Recruit all " + participants.length + " participants";
 const cohortFor = person => cohorts.find(cohort => cohort.id === person.group);
 let inspected = null;
 
@@ -476,12 +483,19 @@ recruit.addEventListener("click", () => {
   updateAnalysis();
 });
 
+recruitAll.addEventListener("click", () => {
+  state.recruited = participants.map(person => person.id);
+  updateStudy();
+  updateAnalysis();
+});
+
 function studyPopulation() {
   return participants.filter(isRecruited);
 }
 
 function updateStudy() {
   const population = studyPopulation();
+  recruitAll.disabled = population.length === participants.length;
   const sampled = population.filter(person => person.dna).length;
   byId("study-total").textContent = population.length + " recruited · " + sampled + " DNA samples";
   const counts = byId("study-counts");

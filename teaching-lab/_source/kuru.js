@@ -74,6 +74,8 @@ for (const name of Object.keys(genes)) gene.append(new Option(name, name));
 const registry = byId("registry");
 const record = byId("record");
 const recruit = byId("recruit");
+const recruitAll = byId("recruit-all");
+recruitAll.textContent = "Recruit all " + participants.length + " participants";
 const cohortFor = person => cohorts.find(cohort => cohort.id === person.group);
 let inspected = null;
 
@@ -136,12 +138,19 @@ recruit.addEventListener("click", () => {
   updateAnalysis();
 });
 
+recruitAll.addEventListener("click", () => {
+  state.recruited = participants.map(person => person.id);
+  updateStudy();
+  updateAnalysis();
+});
+
 function studyPopulation() {
   return participants.filter(isRecruited);
 }
 
 function updateStudy() {
   const population = studyPopulation();
+  recruitAll.disabled = population.length === participants.length;
   const sampled = population.filter(person => person.dna).length;
   byId("study-total").textContent = population.length + " recruited · " + sampled + " DNA samples";
   const counts = byId("study-counts");

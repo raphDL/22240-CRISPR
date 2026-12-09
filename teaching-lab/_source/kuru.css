@@ -67,6 +67,8 @@ fieldset { border: 0; padding: 0; min-width: 0; }
 .field-banner p { margin: .45rem 0 0; }
 .field-layout { display: grid; grid-template-columns: minmax(0,1.65fr) minmax(0,1fr); gap: 1.15rem; align-items: start; }
 .field-layout > div { grid-row: span 2; }
+.registry-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .4rem; }
+#recruit-all { border-color: var(--line); font-size: .85rem; }
 #registry { display: grid; grid-template-columns: repeat(7,minmax(0,1fr)); gap: .3rem; padding-top: .65rem; }
 #registry button { display: grid; justify-items: center; gap: .3rem; padding: .5rem .15rem; border-color: transparent; color: var(--green); font-size: .73rem; font-variant-numeric: tabular-nums; }
 #registry button[aria-expanded="true"] { border-color: var(--green); }
