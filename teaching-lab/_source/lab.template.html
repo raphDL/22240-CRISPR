@@ -7,83 +7,66 @@
 <meta name="description" content="A four-minute educational simulation about guide selection, PCSK9 and LDL cholesterol.">
 <!-- LAB STYLES -->
 </head>
-<body>
-<header class="masthead">
-  <div class="shell mast-inner">
-    <div><p class="eyebrow">DTU Teaching Lab</p><nav class="lab-nav" aria-label="Teaching Lab activities"><a href="index.html">Genetics atlas</a><a href="clinical.html">Clinical Investigation</a><a href="lab.html" aria-current="page">Virtual CRISPR Lab</a></nav></div>
-    <button id="start" type="button" class="primary">Start 4-minute activity</button>
+<body class="lab-page">
+<header class="lab-header">
+  <nav class="lab-nav" aria-label="Teaching Lab activities"><a href="index.html">Genetics atlas</a><a href="clinical.html">Clinical Investigation</a><a href="lab.html" aria-current="page">Virtual CRISPR Lab</a></nav>
+  <div class="lab-tools">
+    <div id="clock" class="lab-clock" hidden>
+      <time id="time" role="timer" aria-label="Time remaining">4:00</time><span id="phase" aria-live="polite"></span>
+      <button id="pause" type="button">Pause</button>
+    </div>
+    <button id="start" type="button" class="lab-start">Start 4 min</button>
   </div>
 </header>
-<main class="shell virtual-lab">
+<main class="lab-main">
   <header class="lab-intro">
-    <h1>The Virtual CRISPR Lab</h1>
-    <p class="lab-challenge">Can you use CRISPR to reduce LDL cholesterol by modifying the PCSK9 gene?</p>
-    <p>Your goal is to identify the gRNA that produces the greatest reduction in LDL cholesterol. Test different candidates and explain your choice.</p>
-    <p class="simulation-note">Educational simulation — fictional sequences and experimental outcomes. Not a real genome-editing design or clinical prediction tool.</p>
+    <div><p class="lab-kicker">DTU Teaching Lab · PCSK9</p><h1>The Virtual CRISPR Lab</h1></div>
+    <p>Which fictional guide lowers LDL cholesterol the most? Select a target, run the experiment and compare the results.</p>
   </header>
-  <div id="clock" class="lab-clock" hidden>
-    <time id="time" role="timer" aria-label="Time remaining">4:00</time><p id="phase" aria-live="polite"></p>
-    <button id="pause" class="plain" type="button">Pause</button>
-  </div>
-  <div class="lab-columns">
-    <section class="experiment-design" aria-labelledby="design">
-      <h2 id="design">Design your experiment</h2>
-      <p>A guide RNA (gRNA) tells the editor where to act. Choose one fictional candidate on this schematic.</p>
-      <div class="gene-board">
-        <svg id="gene" viewBox="0 0 610 220" role="img" aria-labelledby="gene-title">
-          <title id="gene-title">Schematic PCSK9 double-stranded DNA and simplified base editor. This is not a map of the real gene.</title>
-          <defs>
-            <linearGradient id="editor-fill" x2="1" y2="1"><stop stop-color="#b5a2d4"/><stop offset="1" stop-color="#7966a8"/></linearGradient>
-            <pattern id="rungs" width="12" height="42" patternUnits="userSpaceOnUse"><path d="M5 8v26" stroke="#90b5ad" stroke-width="2"/></pattern>
-          </defs>
-          <path d="M268 23c13-17 37-11 45 4 15-10 33-5 41 9 10 18 2 38-17 46-14 7-25-3-38 0-19 6-37-4-43-19-6-13-2-29 12-40Z" fill="url(#editor-fill)" stroke="#5d4c82" stroke-width="2"/>
-          <path d="M272 57c20 13 41-13 62 0l17 10h34" fill="none" stroke="#55a482" stroke-width="5" stroke-linecap="round"/>
-          <path d="M232 46h-60" stroke="#657476"/><text x="54" y="51">Base editor</text>
-          <text x="391" y="72">Guide RNA</text>
-          <rect x="43" y="100" width="524" height="42" fill="url(#rungs)"/>
-          <path d="M43 106H567M43 134H567" stroke="#326e60" stroke-width="3" stroke-linecap="round"/>
-          <rect id="target" x="0" y="92" width="46" height="52" rx="8" fill="#e1c98a" fill-opacity=".52" stroke="#96661e" stroke-width="2" visibility="hidden"/>
-          <path d="M111 161h390" stroke="#58706c" stroke-width="1.5"/>
-          <path d="M130 153h44v17h-44Zm102 0h44v17h-44Zm102 0h44v17h-44Zm102 0h44v17h-44Z" fill="#83b6a2" stroke="#426f61"/>
-          <g class="gene-region-labels"><text x="152" y="194">A</text><text x="254" y="194">B</text><text x="356" y="194">C</text><text x="458" y="194">D</text></g>
-        </svg>
-        <div id="guides" class="guides" aria-label="Guide RNA candidates"></div>
+  <div class="lab-stages">
+    <section class="molecular" aria-labelledby="molecular-title">
+      <header class="scene-title"><div><p class="lab-kicker">01 / Select &amp; run</p><h2 id="molecular-title">Molecular experiment</h2></div><span class="scene-tag">Schematic DNA</span></header>
+      <div class="molecule-scene" id="molecule-scene">
+        <div id="molecular-art" class="scene-art"></div>
+        <div id="guides" class="targets" role="group" aria-label="Fictional targets on the gene"></div>
+        <div class="guide-popover" id="guide-info" hidden aria-live="polite">
+          <div><strong id="guide-name"></strong><small id="guide-region"></small></div>
+          <div><small>Symbolic fragment</small><code id="guide-fragment"></code></div>
+          <div><small>Editing efficiency</small><strong id="guide-efficiency"></strong></div>
+        </div>
+        <p id="guide-hint" class="target-hint">Select a target on the strand</p>
       </div>
-      <p class="lab-note">The letters A–D mark invented regions, with no genomic coordinates. A base editor can change a DNA letter without cutting both strands.</p>
-      <div id="guide-info" class="guide-info" hidden aria-live="polite">
-        <strong id="guide-name"></strong>
-        <dl><div><dt>Symbolic fragment</dt><dd id="guide-fragment"></dd></div><div><dt>Simulated editing efficiency</dt><dd id="guide-efficiency"></dd></div><div><dt>Target</dt><dd id="guide-region"></dd></div></dl>
+      <footer class="scene-footer"><button id="run" type="button" class="lab-run" disabled>Run experiment</button><button id="reset" type="button" class="lab-reset">Reset lab</button></footer>
+    </section>
+    <section id="observations" class="cellular" aria-labelledby="observe">
+      <header class="scene-title"><div><p class="lab-kicker">02 / Observe</p><h2 id="observe" tabindex="-1">Liver–blood interface</h2></div><span class="scene-tag" id="scene-state">Unedited baseline</span></header>
+      <div class="cell-scene">
+        <div id="cell-art" class="scene-art"></div>
+        <div class="live-readouts" aria-label="Before and after, percent of unedited baseline">
+          <div><span>PCSK9 activity</span><strong id="protein-value">100%</strong></div>
+          <div><span>Surface LDL receptors</span><strong id="receptor-value">100%</strong></div>
+          <div><span>Circulating LDL</span><strong id="ldl-value">100%</strong></div>
+        </div>
       </div>
-      <button id="run" type="button" class="primary" disabled>Run experiment</button>
-      <button id="reset" type="button" class="plain">Reset lab</button>
-    </section>
-    <section id="observations" class="experiment-observations" aria-labelledby="observe">
-      <h2 id="observe" tabindex="-1">Observe the consequences</h2>
-      <p id="run-status" role="status">Unedited baseline. Choose a guide and run it to see the changes.</p>
-      <ol class="pathway">
-        <li id="dna-step"><div class="stage-copy"><h3>DNA</h3><p id="dna-outcome">Both strands shown; no edit yet.</p></div><div class="stage-art" id="dna-art"></div></li>
-        <li id="protein-step"><div class="stage-copy"><h3>PCSK9 protein activity</h3><p class="comparison" id="protein-value">100% of baseline</p></div><div class="stage-art" id="protein-art"></div></li>
-        <li id="cell-step"><div class="stage-copy"><h3>LDL receptors on a liver cell</h3><p class="comparison" id="receptor-value">100% of baseline</p></div><div class="stage-art" id="cell-art"></div></li>
-        <li id="blood-step"><div class="stage-copy"><h3>LDL cholesterol in blood</h3><p class="comparison" id="ldl-value">100% of baseline</p></div><div class="stage-art" id="blood-art"></div></li>
-      </ol>
-      <p class="lab-note">Illustrations are schematic. Particle and receptor counts are illustrative, and the numbers do not predict human responses.</p>
+      <footer class="scene-footer"><p id="run-status" role="status">Baseline · 100% in each measurement</p><button id="next-guide" type="button" class="lab-reset" hidden>Choose another guide</button></footer>
     </section>
   </div>
-  <div class="lab-columns lab-discussion">
-    <section aria-labelledby="log-title">
-      <h2 id="log-title">Experiment history</h2>
-      <p id="empty">Run a guide to add it to the comparison.</p>
-      <table id="history" hidden><thead><tr><th>Guide</th><th>Edited</th><th>PCSK9 activity left</th><th>LDL change</th></tr></thead><tbody></tbody></table>
-    </section>
-    <section aria-labelledby="questions-title">
-      <h2 id="questions-title">Discuss your results</h2>
-      <label for="q1">1. Which gRNA produced the greatest reduction in LDL cholesterol?</label><textarea id="q1" rows="2"></textarea>
-      <label for="q2">2. Did the gRNA with the highest editing efficiency produce the best physiological outcome? Why or why not?</label><textarea id="q2" rows="2"></textarea>
-      <label for="q3">3. What additional information would you need before using this approach in humans?</label><textarea id="q3" rows="2"></textarea>
-    </section>
-  </div>
+  <section class="comparison-strip" aria-labelledby="log-title">
+    <div><p class="lab-kicker">03 / Compare</p><h2 id="log-title">Experiment history</h2></div>
+    <p id="empty">Run a guide to start the comparison.</p>
+    <table id="history" hidden><thead><tr><th>Guide</th><th>Edited</th><th>PCSK9 activity left</th><th>LDL change</th></tr></thead><tbody></tbody></table>
+  </section>
+  <section class="lab-discussion" aria-labelledby="questions-title">
+    <h2 id="questions-title">Discuss your results</h2>
+    <div class="discussion-grid">
+      <div><label for="q1">Did the highest editing efficiency necessarily produce the largest functional effect?</label><textarea id="q1" rows="2"></textarea></div>
+      <div><label for="q2">Why might changes in the same gene have different consequences?</label><textarea id="q2" rows="2"></textarea></div>
+      <div><label for="q3">What can this simulation not tell us about clinical safety?</label><textarea id="q3" rows="2"></textarea></div>
+    </div>
+  </section>
   
 </main>
+<footer class="simulation-note">Educational simulation · fictional guide fragments and outcomes. Scenes are schematic and not to scale.</footer>
 <!-- LAB APPLICATION -->
 </body>
 </html>
