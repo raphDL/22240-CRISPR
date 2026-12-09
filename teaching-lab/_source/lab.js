@@ -152,6 +152,16 @@ function later(delay, fn) {
   timers.push(setTimeout(fn, reducedMotion.matches ? Math.round(delay/8) : delay));
 }
 
+function renderCloseup(sequence, cutAt, repairAt) {
+  const closeup = byId("closeup-dna");
+  renderDna(closeup,[sequence.slice(0,cutAt),sequence.slice(cutAt)]);
+  const halves = [...closeup.children];
+  halves[0].classList.add("dna-half","left-half");
+  halves[1].classList.add("dna-half","right-half");
+  for (const half of halves) half.style.gridTemplateColumns = "repeat("+half.children.length+",minmax(0,1fr))";
+  if (repairAt !== undefined) Array.from(closeup.querySelectorAll(".base-pair"))[repairAt]?.classList.add("repair-base");
+}
+
 function runGuide(guide,index,button) {
   if (running) return;
   running = true;
@@ -159,26 +169,26 @@ function runGuide(guide,index,button) {
   renderDna();
   dna.children[index].classList.add("selected");
   const zoom = byId("closeup-dna");
-  renderDna(zoom,[exon[index]]);
-  const region = zoom.firstElementChild;
-  region.classList.add("selected");
+  zoom.classList.remove("split","repaired");
+  byId("target-view").classList.remove("repaired");
+  renderCloseup(guide.target,10);
   for (const candidate of byId("guides").querySelectorAll("button")) candidate.setAttribute("aria-pressed",String(candidate===button));
   experiment.style.setProperty("--accent",guide.color);
   const closeup = byId("closeup");
   closeup.style.setProperty("--accent",guide.color);
   closeup.hidden=false;
-  byId("closeup-title").textContent=guide.id+" · "+(guide.strand==="upper" ? "+" : "−")+" strand close-up";
+  byId("closeup-title").textContent=guide.id+" · "+(guide.strand==="upper" ? "+" : "−")+" strand · 20-nt guide";
   byId("target-view").classList.toggle("lower",guide.strand==="lower");
   const fragment=byId("guide-fragment");
-  const orientation=guide.strand==="upper" ? ["3′ …","… 5′"] : ["5′ …","… 3′"];
+  const orientation=guide.strand==="upper" ? ["3′","5′"] : ["5′","3′"];
   fragment.replaceChildren();
   for (const [i,text] of [orientation[0],...guide.rna,orientation[1]].entries()) {
     const letter=document.createElement("span");
     letter.textContent=text;
-    if (i===0 || i===4) letter.className="sequence-end";
+    if (i===0 || i===21) letter.className="sequence-end";
     fragment.append(letter);
   }
-  fragment.setAttribute("aria-label","Short fictional RNA fragment: "+guide.rna.join(" "));
+  fragment.setAttribute("aria-label","20-nucleotide fictional guide RNA: "+guide.rna.join(" "));
   track.classList.remove("approach");
   track.classList.add("active");
   byId("run-status").textContent = guide.id + " · Target selected";
@@ -187,21 +197,22 @@ function runGuide(guide,index,button) {
     byId("run-status").textContent = "Cas9 approaching the symbolic target";
   });
   later(720, () => {
-    region.classList.add("split");
-    byId("run-status").textContent = "Symbolic cut · DNA strands separate";
+    zoom.classList.add("split");
+    byId("run-status").textContent = "Symbolic cut · DNA fragments move apart";
   });
-  later(1390, () => {
+  later(1220, () => {
     track.classList.remove("active","approach");
-    region.classList.remove("split");
-    const cell = region.children[2];
-    cell.children[0].textContent = guide.repair[0];
-    cell.children[2].textContent = guide.repair[1];
-    cell.classList.add("repair-base");
-    const overviewCell=dna.children[index].children[2];
-    overviewCell.children[0].textContent=guide.repair[0];
-    overviewCell.children[2].textContent=guide.repair[1];
-    overviewCell.classList.add("repair-base");
-    byId("run-status").textContent = "DNA rejoined · fictional repair shown";
+    zoom.classList.remove("split");
+    byId("run-status").textContent = "Rejoining the DNA fragments";
+  });
+  later(1500, () => {
+    const repaired = [...guide.target];
+    const inserted = guide.repair.kind === "insertion";
+    repaired.splice(10, inserted ? 0 : 1, ...(inserted ? [guide.repair.base] : []));
+    renderCloseup(repaired,10,inserted ? 10 : undefined);
+    byId("target-view").classList.add("repaired");
+    zoom.classList.add("repaired");
+    byId("run-status").textContent = inserted ? "Illustrative repair · one base pair inserted" : "Illustrative repair · one base pair deleted";
   });
   later(1950, () => {
     timers.length=0;
@@ -210,7 +221,7 @@ function runGuide(guide,index,button) {
     running = false;
     setControls();
     renderResults();
-    byId("run-status").textContent = guide.id+" complete · "+completed.length+" of "+guides.length+" guides tested";
+    byId("run-status").textContent = guide.id+" · "+(guide.repair.kind === "insertion" ? "+1 bp insertion" : "−1 bp deletion")+" · "+completed.length+" of "+guides.length+" tested";
     // Re-enable keyboard progression after the temporary lock used during the cut.
     if (document.activeElement===document.body) button.focus({preventScroll:true});
   });
