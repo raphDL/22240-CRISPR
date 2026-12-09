@@ -50,6 +50,6 @@ for (const module of ["clinical", "lab"]) {
     .replace("<!-- " + tag + " STYLES -->", () => "<style>\n" + read("dist/style.css") + read(module + ".css") + "</style>")
     .replace("<!-- " + tag + " APPLICATION -->", () =>
       data(module + "-data", read(module + "-data.json")) + "\n<script>\n" +
-      (read("activity-clock.js") + "\n" + (module === "lab" ? read("lab-art.js") + "\n" : "") + read(module + ".js")).replace(/<\/script/gi, "<\\/script") + "\n</script>");
+      (read("activity-clock.js") + "\n" + read(module + ".js")).replace(/<\/script/gi, "<\\/script") + "\n</script>");
   fs.writeFileSync(path.join(path.dirname(out), module + ".html"), page);
 }
