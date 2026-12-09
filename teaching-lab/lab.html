@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>The Virtual CRISPR Lab · DTU Teaching Lab</title>
-<meta name="description" content="A three-minute activity comparing fictional cutting efficiency, functional knockout and LDL outcomes.">
+<meta name="description" content="Compare cutting, functional knockout and LDL in a three-minute fictional experiment.">
 <style>
 :root {
   color-scheme: light;
@@ -274,130 +274,87 @@ body[data-stage="2"] .hypothesis { background: var(--soft-green); padding: 10px;
 .lab-nav { display:flex; gap:.75rem; flex-wrap:wrap; font-size:.9rem; }
 .atlas-nav { margin-top:5px; }
 .lab-nav a[aria-current] { color:var(--text); font-weight:700; text-decoration:none; }
-.lab-page { --ink:#17191b; --quiet:#4c5256; --rule:#d8dcdf; --highlight:#215c73; display:flex; flex-direction:column; min-height:100svh; color:var(--ink); background:#fff; font:16px/1.45 system-ui,sans-serif; }
-.lab-page :is(h1,h2) { font-family:inherit; font-weight:690; letter-spacing:-.035em; line-height:1.13; }
-.lab-header,.lab-main { width:min(calc(100% - 64px),1450px); margin-inline:auto; }
-.lab-header { display:flex; justify-content:space-between; align-items:center; gap:12px; min-height:51px; border-bottom:1px solid var(--rule); }
-.lab-nav,.lab-tools,.lab-clock { display:flex; align-items:center; gap:12px; flex-wrap:wrap; }
+.lab-page { --ink:#191b1d; --quiet:#4c5256; --rule:#d8dcdf; display:flex; flex-direction:column; min-height:100svh; color:var(--ink); background:#fff; font:16px/1.4 system-ui,sans-serif; }
+.lab-page :is(h1,h2) { font-family:inherit; font-weight:690; letter-spacing:-.03em; line-height:1.13; }
+.lab-header,.lab-main { width:min(calc(100% - 60px),1390px); margin-inline:auto; }
+.lab-header { display:flex; justify-content:space-between; align-items:center; gap:9px; min-height:49px; border-bottom:1px solid var(--rule); }
+.lab-nav,.lab-tools,.lab-clock { display:flex; align-items:center; gap:9px 13px; flex-wrap:wrap; }
 .lab-nav { font-size:.84rem; }
 .lab-nav a { color:var(--quiet); text-underline-offset:3px; }
 .lab-nav a[aria-current] { color:var(--ink); font-weight:700; text-decoration:none; }
-.lab-button,.lab-link { border-radius:3px; min-height:40px; padding:5px 10px; white-space:nowrap; color:var(--ink); background:#fff; }
+.lab-button,.lab-link { border-radius:3px; min-height:37px; padding:4px 8px; white-space:nowrap; color:var(--ink); background:#fff; }
 .lab-button { border:1px solid #474d51; font-weight:650; }
 .lab-link { border:0; text-decoration:underline; text-underline-offset:3px; }
-.lab-page button:disabled { opacity:.50; cursor:default; }
+.lab-page button:disabled { opacity:.51; cursor:default; }
+#pause:disabled { display:none; }
 .lab-page button:not(:disabled):hover { background:#f0f3f4; }
-.lab-page .primary-cut { background:#24292c; color:#fff; border-color:#24292c; padding-inline:16px; }
-.lab-page .primary-cut:not(:disabled):hover { background:#3d4448; }
-.lab-clock span { font-size:.79rem; color:var(--quiet); }
+.lab-clock span { font-size:.78rem; color:var(--quiet); }
 .lab-clock time { font-weight:720; font-variant-numeric:tabular-nums; }
-.lab-main { flex:1; padding:16px 0 10px; }
-.lab-intro { margin-bottom:16px; }
-.lab-intro h1 { font-size:clamp(1.75rem,2.85vw,2.6rem); }
-.lab-intro p { margin:3px 0 0; color:var(--quiet); }
-.lab-intro .lab-kicker { font-size:.68rem; text-transform:uppercase; font-weight:720; letter-spacing:.12em; margin-bottom:4px; }
-.lab-panels { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:clamp(18px,3vw,40px); }
-.lab-panels h2 { font-size:clamp(1.18rem,1.8vw,1.6rem); }
-.results-panel { border-left:1px solid var(--rule); padding-left:clamp(17px,3vw,38px); }
-.lab-note,.method-note,#run-status { color:var(--quiet); font-size:.84rem; margin:4px 0 0; }
-.gene-schematic { position:relative; margin-top:clamp(12px,3.8vh,35px); }
-#gene { display:block; width:100%; height:clamp(120px,20vh,155px); }
-.strand { fill:none; stroke:#272c2e; stroke-width:1.5; vector-effect:non-scaling-stroke; }
-.base-pair,.guide-leaders { fill:none; stroke:#9ca7ab; stroke-width:1; vector-effect:non-scaling-stroke; }
-#target-band { fill:#edf3f6; stroke:#648b9c; stroke-width:1; }
-.guide-buttons { position:absolute; inset:0; pointer-events:none; }
-.target { position:absolute; top:69%; transform:translate(-50%,-50%); pointer-events:auto; border:1px solid #aeb8be; background:#fff; font-weight:650; font-size:.81rem; border-radius:3px; padding:3px 6px; min-height:40px; white-space:nowrap; }
-.target[aria-pressed=true] { border-color:var(--highlight); color:var(--highlight); background:#edf3f6; }
-.cut-gap { fill:#f9fbfc; }
-.cut-line { stroke:#215c73; stroke-width:1; stroke-dasharray:3 3; }
-.cut-fragment { fill:none; stroke:#215c73; stroke-width:2; }
-#cut-site.active .left { transform:translate(-4px,-2px); animation:cut-left .28s ease-out both; }
-#cut-site.active .right { transform:translate(4px,2px); animation:cut-right .28s ease-out both; }
-@keyframes cut-left { from { transform:none; } }
-@keyframes cut-right { from { transform:none; } }
-.guide-detail { position:relative; min-height:55px; }
-.guide-detail>p { font-size:.85rem; color:var(--quiet); margin:0; }
-.guide-popover { display:flex; gap:18px; width:max-content; max-width:100%; position:relative; left:clamp(0%,calc(var(--target-x) - 18%),48%); padding:4px 8px; border:1px solid #bdc9ce; border-radius:3px; background:#fff; }
-.guide-popover span { display:block; color:var(--quiet); font-size:.72rem; white-space:nowrap; }
-.guide-popover :is(strong,code) { font-size:.89rem; }
-.cut-controls,.results-heading { display:flex; align-items:center; justify-content:space-between; gap:10px; }
-.cut-controls { justify-content:flex-start; margin:4px 0 14px; }
-.method-note { max-width:53ch; padding-top:9px; border-top:1px solid var(--rule); }
-.result-numbers { display:grid; grid-template-columns:1fr 1fr; gap:14px; margin:10px 0 12px; }
-.result-numbers dt { color:var(--quiet); font-size:.81rem; }
-.result-numbers dd { margin:1px 0 0; font-size:clamp(1.5rem,2.7vw,2.25rem); line-height:1.1; font-weight:680; font-variant-numeric:tabular-nums; }
-.ldl-figure { margin:0; }
-.ldl-figure figcaption { display:flex; gap:6px; flex-wrap:wrap; justify-content:space-between; align-items:baseline; font-size:.88rem; }
-.ldl-figure figcaption span { font-size:.74rem; color:var(--quiet); }
-#chart { display:block; width:100%; height:clamp(205px,34vh,395px); background:#fff; }
-#chart text { font:12px system-ui,sans-serif; fill:#30373a; }
-#chart .axis-title { font-weight:650; }
-.curve-legend { display:flex; flex-wrap:wrap; align-items:center; gap:4px 13px; min-height:30px; color:var(--quiet); font-size:.79rem; }
-.curve-legend p { margin:0; }
-.legend-entry { display:inline-flex; align-items:center; gap:5px; }
-.legend-entry svg { width:20px; height:12px; }
-.legend-entry.latest { font-weight:730; color:var(--ink); }
-.discuss-button { padding-left:0; }
-.simulation-note { padding:5px 10px; border-top:1px solid var(--rule); background:#fff; text-align:center; font-size:.73rem; color:var(--quiet); }
-.lab-discussion { padding:13px 17px; width:min(580px,calc(100% - 24px)); border:1px solid #a5aeb4; border-radius:3px; color:var(--ink); background:#fff; }
-.lab-discussion::backdrop { background:#17191b55; }
-.discussion-header { display:flex; justify-content:space-between; align-items:center; gap:8px; }
-.discussion-header h2 { font-size:1.25rem; }
-.lab-discussion textarea { display:block; width:100%; margin-top:8px; border:1px solid #a5aeb4; padding:6px; }
-.lab-lecturer { margin-top:12px; }
-.lab-lecturer p { font-size:.84rem; }
+.lab-main { flex:1; padding:12px 0 6px; }
+.lab-intro { margin-bottom:13px; }
+.lab-intro h1 { font-size:clamp(1.48rem,2.7vw,2.45rem); }
+.lab-intro .lab-kicker { color:var(--quiet); font-size:.69rem; text-transform:uppercase; font-weight:720; letter-spacing:.12em; margin:0 0 4px; }
+.lab-panels { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:clamp(17px,2.7vw,37px); }
+.lab-panels h2 { font-size:clamp(1.1rem,1.65vw,1.48rem); }
+.results-panel { border-left:1px solid var(--rule); padding-left:clamp(16px,2.7vw,36px); }
+.lab-note,.method-note,#run-status { color:var(--quiet); font-size:.84rem; margin:5px 0 0; }
+.dna-experiment { margin-top:clamp(18px,4vh,36px); --accent:#51565b; }
+.exon-label { font-size:.76rem; font-weight:670; color:var(--quiet); margin:0 0 8px; }
+.guide-buttons,.dna { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); }
+.guide-buttons { column-gap:3px; }
+.target { justify-self:center; min-height:40px; padding:2px 6px; border:1px solid var(--guide); border-radius:2px; background:#fff; color:var(--guide); font-size:.83rem; font-weight:720; white-space:nowrap; }
+.target[aria-pressed=true] { background:var(--guide); color:#fff; }
+.lab-page .target[aria-pressed=true]:not(:disabled):hover { background:var(--guide); color:#fff; }
+.cas-track { height:47px; position:relative; }
+#cas9 { position:absolute; width:53px; height:30px; left:var(--target,12.5%); top:0; transform:translate(-50%,0); opacity:0; transition:transform .47s ease-in-out; }
+#cas9 path { stroke:var(--accent); fill:#fff; stroke-width:1.6; }
+#cas9 text { font:700 13px system-ui,sans-serif; fill:var(--accent); }
+.cas-track.active #cas9 { opacity:1; }
+.cas-track.approach #cas9 { transform:translate(-50%,19px); }
+.dna { border:1px solid var(--rule); }
+.dna-region { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); padding:5px 2px; min-width:0; }
+.dna-region + .dna-region { border-left:1px solid var(--rule); }
+.dna-region.selected { background:color-mix(in srgb,var(--accent) 8%,white); color:var(--accent); }
+.base-pair { display:grid; grid-template-rows:1fr 13px 1fr; justify-items:center; font:650 clamp(.87rem,2vw,1.47rem)/1.2 ui-monospace,SFMono-Regular,Consolas,monospace; }
+.base-pair i { width:1px; border-left:1px dotted #97a1a5; }
+.base { transition:transform .18s ease; }
+.dna-region.split .base.top { transform:translateY(-5px); }
+.dna-region.split .base.bottom { transform:translateY(5px); }
+.dna-region.split i { opacity:0; }
+.repair-base { font-weight:800; text-decoration:underline; text-underline-offset:3px; }
+#run-status { min-height:2.55em; margin-top:9px; }
+.method-note { max-width:52ch; padding-top:7px; border-top:1px solid var(--rule); }
+.results-panel figure { margin:6px 0 0; }
+.results-panel figcaption { display:flex; gap:5px; flex-wrap:wrap; justify-content:space-between; font-size:.84rem; }
+.results-panel figcaption span { font-size:.72rem; color:var(--quiet); }
+.series-key { display:flex; gap:13px; font-size:.74rem; margin-top:2px; color:var(--quiet); }
+.series-key span { display:inline-flex; align-items:center; gap:4px; }
+.series-key span::before { content:""; width:9px; height:9px; border:1px solid #51565b; background:#51565b; }
+.series-key .knockout-key::before { background:white; }
+#efficiency-chart,#chart { display:block; width:100%; background:#fff; }
+#efficiency-chart { height:clamp(145px,22vh,215px); }
+#chart { height:clamp(160px,24vh,240px); }
+.results-panel svg text { font:11px system-ui,sans-serif; fill:#30373a; }
+.results-panel svg .axis-title { font-weight:650; }
+.curve-legend { display:flex; flex-wrap:wrap; align-items:center; gap:4px 11px; min-height:21px; color:var(--quiet); font-size:.74rem; }
+.legend-entry { display:inline-flex; align-items:center; gap:4px; white-space:nowrap; }
+.legend-entry svg { width:18px; height:11px; }
+.lab-discussion { margin-top:7px; border-top:1px solid var(--rule); padding-top:5px; }
+.lab-discussion p { margin:0; font-size:.86rem; }
+.lab-discussion #discussion-question { font-weight:690; }
+.lab-lecturer { margin-top:5px; }
+.simulation-note { padding:4px 10px; border-top:1px solid var(--rule); background:#fff; text-align:center; font-size:.71rem; color:var(--quiet); }
 @media(max-width:720px) {
   .lab-header,.lab-main { width:calc(100% - 24px); }
   .lab-header { flex-wrap:wrap; gap:4px; padding:5px 0; }
-  .lab-nav,.lab-tools,.lab-clock { gap:5px 9px; }
-  .lab-main { padding-top:9px; }
-  .lab-panels { grid-template-columns:1fr; gap:13px; }
-  .results-panel { border-left:0; border-top:1px solid var(--rule); padding:11px 0 0; }
-  #gene { height:105px; }
-  .gene-schematic { margin-top:10px; }
-  .guide-popover { left:clamp(0%,calc(var(--target-x) - 29%),32%); }
-  #chart { height:250px; }
+  .lab-nav,.lab-tools,.lab-clock { gap:4px 8px; }
+  .lab-panels { grid-template-columns:1fr; gap:10px; }
+  .results-panel { border-left:0; border-top:1px solid var(--rule); padding:9px 0 0; }
+  .dna-experiment { margin-top:11px; }
+  #efficiency-chart { height:161px; }
+  #chart { height:190px; }
 }
-@media(prefers-reduced-motion:reduce) { #cut-site.active .cut-fragment { animation:none; } }
-.guide-popover { width:220px; max-width:100%; left:clamp(0px,calc(var(--target-x) - 110px),calc(100% - 220px)); }
-#pause:disabled { display:none; }
-.gene-schematic { margin-top:clamp(12px,3vh,24px); }
-#gene { height:clamp(88px,13vh,108px); }
-.guide-buttons { position:relative; height:41px; }
-.target { top:auto; bottom:0; transform:translateX(-50%); color:var(--candidate); min-height:40px; }
-.target[aria-pressed=true] { border-color:var(--candidate); color:var(--candidate); background:color-mix(in srgb,var(--candidate) 9%,white); }
-.intron { stroke:#7b868d; stroke-width:1px; vector-effect:non-scaling-stroke; }
-.exons { stroke:#566168; fill:#e7ebed; stroke-width:1px; vector-effect:non-scaling-stroke; }
-#target-band { stroke:var(--candidate); fill:color-mix(in srgb,var(--candidate) 12%,white); }
-.gene-label { fill:var(--quiet); font:14px system-ui,sans-serif; }
-.guide-hint,.sequence-note { margin:5px 0; color:var(--quiet); font-size:.8rem; }
-.sequence-panel { border:1px solid var(--rule); border-left:2px solid var(--candidate); padding:7px 10px 6px; margin:4px 0 9px; }
-.sequence-heading { display:flex; flex-wrap:wrap; gap:4px 10px; align-items:baseline; }
-.sequence-heading strong { color:var(--candidate); }
-.sequence-heading span { font-size:.81rem; color:var(--quiet); }
-.sequence-view { display:grid; grid-template-columns:74px minmax(0,1fr); align-items:center; min-height:103px; padding-block:4px; }
-.sequence-label { color:var(--quiet); font-size:.78rem; }
-.sequence-row { display:flex; align-items:center; white-space:pre; color:#23282b; font:clamp(.99rem,1.56vw,1.23rem)/1.35 ui-monospace,SFMono-Regular,Consolas,monospace; }
-.sequence-row span { display:block; min-width:5ch; padding:1px 3px; }
-.sequence-row.upper span { border-bottom:1px solid #959c9f; }
-.sequence-row.lower span { border-top:1px solid #959c9f; }
-.sequence-row.guide-rna span { color:var(--candidate); border-bottom:1px solid var(--candidate); }
-.sequence-view.cut .upper span,.sequence-view.cut .lower span { color:var(--candidate); border-color:var(--candidate); }
-.sequence-view.cut .upper span:first-child,.sequence-view.cut .lower span:first-child { transform:translateX(-4px); animation:split-left .23s ease-out both; }
-.sequence-view.cut .upper span:last-child,.sequence-view.cut .lower span:last-child { transform:translateX(4px); animation:split-right .23s ease-out both; }
-@keyframes split-left { from { transform:translateX(0); } }
-@keyframes split-right { from { transform:translateX(0); } }
-.sequence-note { margin-bottom:0; font-size:.73rem; }
-.result-numbers { --candidate:#66757d; }
-.metric-track { height:4px; background:#e9edef; margin-top:5px; }
-.metric-track span { display:block; width:0; height:100%; background:var(--candidate); }
-.curve-legend button { background:#fff; border:1px solid transparent; border-radius:2px; padding:2px 3px; min-height:33px; color:inherit; }
-.curve-legend button[aria-pressed=true] { border-color:#87959c; }
-@media(max-width:720px) {
-  #gene { height:80px; }
-  .gene-schematic { margin-top:9px; }
-}
-@media(prefers-reduced-motion:reduce) { .sequence-view.cut :is(.upper,.lower) span { animation:none; } }
+@media(prefers-reduced-motion:reduce) { #cas9,.base { transition:none; } }
 </style>
 </head>
 <body class="lab-page">
@@ -411,71 +368,175 @@ body[data-stage="2"] .hypothesis { background: var(--soft-green); padding: 10px;
 </header>
 <main class="lab-main">
   <header class="lab-intro">
-    <p class="lab-kicker">DTU Teaching Lab · PCSK9</p>
-    <h1>The Virtual CRISPR Lab</h1>
-    <p>Select a guide, cut the symbolic DNA, and compare the simulated outcomes.</p>
+    <p class="lab-kicker">DTU Teaching Lab · Virtual CRISPR Lab</p>
+    <h1>Which guide produces the greatest reduction in cholesterol?</h1>
   </header>
   <div class="lab-panels">
     <section class="gene-panel" aria-labelledby="edit-title">
-      <h2 id="edit-title">Edit the gene</h2>
-      <p class="lab-note">Fictional target regions · no genomic coordinates</p>
-      <div class="gene-schematic" id="gene-schematic">
-        <div id="guides" class="guide-buttons" role="group" aria-label="Fictional guide candidates"></div>
-        <svg id="gene" viewBox="0 0 540 94" preserveAspectRatio="none" role="img" aria-labelledby="gene-title">
-          <title id="gene-title">Illustrative exons connected by introns and four symbolic guide locations</title>
-          <rect id="target-band" x="0" y="15" width="50" height="51" rx="2" visibility="hidden"/>
-          <path d="M22 42h496" class="intron"/>
-          <path d="M66 31h62v22H66Zm228 0h69v22h-69Zm113 0h69v22h-69Z" class="exons"/>
-          <path d="M97.2 0v27m113.4-27v27m118.8-27v27m113.4-27v27" class="guide-leaders"/>
-          <text x="97" y="82" text-anchor="middle" class="gene-label">Exon</text>
-          <text x="211" y="82" text-anchor="middle" class="gene-label">Intron</text>
-        </svg>
-      </div>
-      <p class="guide-hint" id="guide-hint">Choose a guide to open the sequence view.</p>
-      <section id="guide-info" class="sequence-panel" aria-label="Magnified schematic sequence" hidden>
-        <div class="sequence-heading"><strong id="guide-name"></strong><span id="guide-region"></span></div>
-        <div class="sequence-view" id="sequence-view">
-          <span class="sequence-label">DNA</span><code class="sequence-row upper"><span id="dna-upper-left"></span><span id="dna-upper-right"></span></code>
-          <span aria-hidden="true"></span><code class="sequence-row lower"><span id="dna-lower-left"></span><span id="dna-lower-right"></span></code>
-          <span class="sequence-label">Guide RNA</span><code class="sequence-row guide-rna"><span id="guide-fragment"></span></code>
+      <h2 id="edit-title">Edit the DNA</h2>
+      <p class="lab-note">Select a guide to run it.</p>
+      <div class="dna-experiment" id="dna-experiment">
+        <p class="exon-label">Fictional exon</p>
+        <div id="guides" class="guide-buttons" role="group" aria-label="Run a fictional guide"></div>
+        <div class="cas-track" aria-hidden="true">
+          <svg id="cas9" viewBox="0 0 64 34"><path d="M2 3h60v25H40l-8 5-8-5H2Z"/><text x="32" y="21" text-anchor="middle">Cas9</text></svg>
         </div>
-        <p class="sequence-note">N denotes an unspecified base. Fragments are incomplete and nonfunctional.</p>
-      </section>
-      <div class="cut-controls">
-        <button id="run" type="button" class="lab-button primary-cut" disabled>Cut DNA</button>
-        <p id="run-status" role="status">No experiment run yet.</p>
+        <div id="dna" class="dna" role="img" aria-label="Two strands of symbolic DNA in a fictional exon"></div>
       </div>
-      <p class="method-note">This fictional knockout uses a nuclease cut across both DNA strands. Verve’s clinical approach uses base editing without a conventional double-strand break.</p>
+      <p id="run-status" role="status">No guide tested yet.</p>
+      <p class="method-note">Fictional nuclease knockout uses a double-strand cut. VERVE’s clinical base editing does not require a conventional double-strand break.</p>
     </section>
     <section id="observations" class="results-panel" aria-labelledby="analyse-title">
-      <div class="results-heading"><h2 id="analyse-title" tabindex="-1">Analyse the results</h2><span id="result-guide" class="lab-note">No completed run</span></div>
-      <dl class="result-numbers" aria-label="Latest simulated experiment">
-        <div><dt>Simulated cutting efficiency</dt><dd id="cutting-value">—</dd><div class="metric-track" aria-hidden="true"><span id="cutting-bar"></span></div></div>
-        <div><dt>Simulated functional knockout efficiency</dt><dd id="knockout-value">—</dd><div class="metric-track" aria-hidden="true"><span id="knockout-bar"></span></div></div>
-      </dl>
+      <h2 id="analyse-title">Compare results</h2>
+      <figure class="efficiency-figure">
+        <figcaption><strong>Simulated editing outcomes (%)</strong></figcaption>
+        <div class="series-key"><span class="cut-key">Cutting</span><span class="knockout-key">Functional knockout</span></div>
+        <svg id="efficiency-chart" role="img" aria-labelledby="efficiency-description"><title id="efficiency-description">Simulated cutting and functional knockout by guide</title></svg>
+      </figure>
       <figure class="ldl-figure">
         <figcaption><strong>LDL cholesterol change from baseline (%)</strong><span>Simulated trajectories</span></figcaption>
-        <svg id="chart" role="img" aria-labelledby="chart-description"><title id="chart-description">Simulated LDL cholesterol change by month. No completed runs.</title></svg>
-        <div id="legend" class="curve-legend" aria-label="Completed guide experiments"><p id="empty">Run a guide to plot its simulated trajectory.</p></div>
+        <svg id="chart" role="img" aria-labelledby="chart-description"><title id="chart-description">Simulated LDL change over illustrative follow-up months</title></svg>
+        <div id="legend" class="curve-legend" aria-label="Control and completed guides"></div>
       </figure>
-      <button id="finish" type="button" class="lab-link discuss-button" disabled>Discuss results</button>
     </section>
   </div>
-  <dialog id="discussion" class="lab-discussion" aria-labelledby="questions-title">
-    <header class="discussion-header"><h2 id="questions-title">Discuss the evidence</h2><form method="dialog"><button class="lab-link">Close</button></form></header>
-    <label for="q1">Why does the gRNA with the highest cutting efficiency not necessarily produce the greatest reduction in cholesterol?</label>
-    <textarea id="q1" rows="3"></textarea>
+  <section id="discussion" class="lab-discussion" aria-label="Discussion" hidden>
+    <p id="discussion-question" tabindex="-1">Does the highest cutting efficiency necessarily produce the highest functional knockout and the greatest reduction in cholesterol?</p>
     
-  </dialog>
+  </section>
 </main>
-<footer class="simulation-note">Educational simulation · invented guides, efficiencies and curves. No clinical data or physiological predictions.</footer>
+<footer class="simulation-note">Educational simulation · all sequences, efficiencies, repair outcomes and cholesterol curves are invented.</footer>
 <script type="application/json" id="lab-data">{
-  "months": [0, 1, 3, 6, 9, 12],
+  "months": [
+    0,
+    1,
+    3,
+    6,
+    9,
+    12
+  ],
   "guides": [
-    {"id":"gRNA 1","region":"A","position":18,"fragment":"…A·N…","cutting":92,"knockout":18,"ldl":[0,-1,-2,-2,-3,-2],"color":"#3f5c99","dash":""},
-    {"id":"gRNA 2","region":"B","position":39,"fragment":"…C·N…","cutting":78,"knockout":65,"ldl":[0,-31,-45,-52,-51,-52],"color":"#007566","dash":"6 3"},
-    {"id":"gRNA 3","region":"C","position":61,"fragment":"…G·N…","cutting":45,"knockout":32,"ldl":[0,-12,-21,-25,-24,-25],"color":"#a2493d","dash":"2 3"},
-    {"id":"gRNA 4","region":"D","position":82,"fragment":"…T·N…","cutting":12,"knockout":8,"ldl":[0,-3,-5,-6,-5,-6],"color":"#6c4a80","dash":"8 3 2 3"}
+    {
+      "id": "gRNA 1",
+      "cutting": 92,
+      "knockout": 18,
+      "ldl": [
+        0,
+        -1,
+        -2,
+        -2,
+        -3,
+        -2
+      ],
+      "color": "#3f5c99",
+      "dash": "",
+      "repair": [
+        "A",
+        "T"
+      ]
+    },
+    {
+      "id": "gRNA 2",
+      "cutting": 78,
+      "knockout": 65,
+      "ldl": [
+        0,
+        -31,
+        -45,
+        -52,
+        -51,
+        -52
+      ],
+      "color": "#007566",
+      "dash": "6 3",
+      "repair": [
+        "–",
+        "–"
+      ]
+    },
+    {
+      "id": "gRNA 3",
+      "cutting": 45,
+      "knockout": 32,
+      "ldl": [
+        0,
+        -12,
+        -21,
+        -25,
+        -24,
+        -25
+      ],
+      "color": "#a2493d",
+      "dash": "2 3",
+      "repair": [
+        "T",
+        "A"
+      ]
+    },
+    {
+      "id": "gRNA 4",
+      "cutting": 12,
+      "knockout": 8,
+      "ldl": [
+        0,
+        -3,
+        -5,
+        -6,
+        -5,
+        -6
+      ],
+      "color": "#6c4a80",
+      "dash": "8 3 2 3",
+      "repair": [
+        "T",
+        "A"
+      ]
+    }
+  ],
+  "control": {
+    "id": "Untreated",
+    "cutting": 0,
+    "knockout": 0,
+    "ldl": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "color": "#51565b",
+    "dash": "5 3"
+  },
+  "exon": [
+    [
+      "N",
+      "A",
+      "N",
+      "N",
+      "N"
+    ],
+    [
+      "N",
+      "C",
+      "N",
+      "N",
+      "N"
+    ],
+    [
+      "N",
+      "G",
+      "N",
+      "N",
+      "N"
+    ],
+    [
+      "N",
+      "T",
+      "N",
+      "N",
+      "N"
+    ]
   ]
 }
 </script>
@@ -546,28 +607,27 @@ function createActivityClock({duration, onTick}) {
 "use strict";
 
 const byId = id => document.getElementById(id);
-const {months, guides} = JSON.parse(byId("lab-data").textContent);
+const {months, guides, exon, control} = JSON.parse(byId("lab-data").textContent);
 const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
-const narrow = matchMedia("(max-width: 720px)");
-const chart = byId("chart");
-const discussion = byId("discussion");
-let selected;
-let pending;
-let inspected;
+const dna = byId("dna");
+const track = document.querySelector(".cas-track");
+const experiment = byId("dna-experiment");
+const barChart = byId("efficiency-chart");
+const lineChart = byId("chart");
+const pair = {A:"T",T:"A",G:"C",C:"G",N:"N"};
+const timers = [];
 let completed = [];
-let response = "";
-
+let running = false;
 try {
   const saved = JSON.parse(sessionStorage.getItem("virtual-crispr-knockout") ?? "{}");
   completed = [...new Set((saved.completed ?? []).filter(id => guides.some(guide => guide.id === id)))];
-  response = saved.response ?? "";
 } catch {}
 
 function persist() {
-  try { sessionStorage.setItem("virtual-crispr-knockout", JSON.stringify({completed, response})); } catch {}
+  try { sessionStorage.setItem("virtual-crispr-knockout", JSON.stringify({completed})); } catch {}
 }
 
-function svg(tag, attrs = {}, label) {
+function svg(tag, attrs, label) {
   const node = document.createElementNS("http://www.w3.org/2000/svg", tag);
   for (const [name,value] of Object.entries(attrs)) node.setAttribute(name,value);
   if (label) node.textContent = label;
@@ -575,229 +635,240 @@ function svg(tag, attrs = {}, label) {
 }
 
 const signed = value => String(value).replace("-", "−");
-
-function renderChart() {
+const rows = () => [control, ...completed.map(id => guides.find(guide => guide.id === id))];
+const latest = () => completed.at(-1);
+function frame(chart, descriptionId, description) {
   const width = chart.clientWidth;
   const height = chart.clientHeight;
-  if (!width || !height) return;
-  const left = width < 410 ? 38 : 45;
-  const right = width - 18;
-  const top = 23;
-  const bottom = height - 46;
-  const x = month => left + month/12*(right-left);
-  const y = value => top - value/60*(bottom-top);
-  const shown = completed.map(id => guides.find(guide => guide.id === id));
-  const title = "Simulated LDL change over illustrative follow-up months. " +
-    (shown.length ? shown.map(g => g.id + ": " + signed(g.ldl.at(-1)) + "% at month 12.").join(" ") : "No completed runs.");
+  if (!width || !height) return null;
   chart.setAttribute("viewBox", "0 0 "+width+" "+height);
-  chart.replaceChildren(svg("title", {id:"chart-description"}, title));
-  chart.append(svg("line",{x1:left,x2:right,y1:y(0),y2:y(0),stroke:"#70787b","stroke-dasharray":"4 4","stroke-width":1}));
-  chart.append(svg("path",{d:"M"+left+" "+top+"V"+bottom+"H"+right,stroke:"#4d5558",fill:"none"}));
-  for (const v of [0,-15,-30,-45,-60]) {
-    const gy = y(v);
-    chart.append(svg("line",{x1:left-4,x2:left,y1:gy,y2:gy,stroke:"#4d5558"}),
+  chart.replaceChildren(svg("title",{id:descriptionId},description));
+  return {left:38, right:width-13, top:15, bottom:height-27, height};
+}
+
+function yAxis(chart, bounds, scale, ticks) {
+  const {left,right,top,bottom}=bounds;
+  chart.append(svg("path",{d:"M"+left+" "+top+"V"+bottom+"H"+right,stroke:"#50575a",fill:"none"}));
+  for (const v of ticks) {
+    const gy=scale(v);
+    chart.append(svg("line",{x1:left-4,x2:left,y1:gy,y2:gy,stroke:"#50575a"}),
       svg("text",{x:left-7,y:gy+4,"text-anchor":"end"}, signed(v)+"%"));
   }
-  for (const month of [0,3,6,9,12]) {
-    const gx = x(month);
-    chart.append(svg("line",{x1:gx,x2:gx,y1:bottom,y2:bottom+4,stroke:"#4d5558"}),
-      svg("text",{x:gx,y:bottom+18,"text-anchor":"middle"}, String(month)));
-  }
-  chart.append(svg("text",{x:(left+right)/2,y:height-7,"text-anchor":"middle",class:"axis-title"},"Illustrative follow-up (months)"));
-  for (const [i,guide] of shown.entries()) {
-    const latest = i === shown.length-1;
-    const emphasis = guide.id === inspected || (!inspected && latest);
-    const series = svg("g",{class:"series",opacity:emphasis ? 1 : latest ? .88 : .74,"data-guide":guide.id});
-    series.append(svg("polyline",{points:months.map((m,j)=>x(m)+","+y(guide.ldl[j])).join(" "),
-      fill:"none",stroke:guide.color,"stroke-width":emphasis ? 2.4 : 1.8,"stroke-dasharray":guide.dash||"none"}));
-    months.forEach((m,j) => {
-      const marker = svg("circle",{cx:x(m),cy:y(guide.ldl[j]),r:emphasis ? 3.2 : 2.8,fill:guide.color,stroke:"#fff","stroke-width":.6});
-      marker.append(svg("title",{},guide.id+" · month "+m+": "+signed(guide.ldl[j])+"% (simulated)"));
-      series.append(marker);
-    });
-    chart.append(series);
+}
+
+function renderBars() {
+  const experiments = rows();
+  const bounds = frame(barChart,"efficiency-description","Simulated cutting and functional knockout. " +
+    experiments.map(g=>g.id+": "+g.cutting+"% cutting, "+g.knockout+"% knockout.").join(" "));
+  if (!bounds) return;
+  const {left,right,top,bottom}=bounds;
+  const y = value => bottom-value/100*(bottom-top);
+  yAxis(barChart,bounds,y,[0,25,50,75,100]);
+  const slot = (right-left)/experiments.length;
+  const size = Math.min(20,slot*.29);
+  for (const [index,guide] of experiments.entries()) {
+    const center = left+slot*(index+.5);
+    const group = svg("g",{opacity:guide.id===latest() || guide===control ? 1 : .77,"data-guide":guide.id});
+    for (const [i,value] of [guide.cutting,guide.knockout].entries()) {
+      const x = center+(i===0?-size-3:3);
+      if (value) {
+        group.append(svg("rect",{x,y:y(value),width:size,height:bottom-y(value),fill:i===0?guide.color:"#fff",stroke:guide.color,"stroke-width":1.25}));
+      }
+      const label = svg("text",{x:x+size/2,y:y(value)-4,"text-anchor":"middle"}, String(value));
+      label.append(svg("title",{},guide.id+" · "+(i===0?"cutting: ":"functional knockout: ")+value+"%"));
+      group.append(label);
+    }
+    group.append(svg("text",{x:center,y:bottom+15,"text-anchor":"middle"},guide.id));
+    barChart.append(group);
   }
 }
 
-function renderLegend() {
-  const shown = completed.map(id => guides.find(guide => guide.id === id));
+function renderLines() {
+  const experiments = rows();
+  const bounds = frame(lineChart,"chart-description","Simulated LDL change over illustrative follow-up months. "+
+    experiments.map(g=>g.id+": "+signed(g.ldl.at(-1))+"% at month 12.").join(" "));
+  if (!bounds) return;
+  const {left,right,top,height}=bounds;
+  const bottom=height-38;
+  const x = month=>left+month/12*(right-left);
+  const y = value=>top-value/60*(bottom-top);
+  yAxis(lineChart,{...bounds,bottom},y,[0,-15,-30,-45,-60]);
+  for (const m of [0,3,6,9,12]) {
+    const gx=x(m);
+    lineChart.append(svg("line",{x1:gx,x2:gx,y1:bottom,y2:bottom+4,stroke:"#50575a"}),
+      svg("text",{x:gx,y:bottom+16,"text-anchor":"middle"}, String(m)));
+  }
+  lineChart.append(svg("text",{x:(left+right)/2,y:height-4,"text-anchor":"middle",class:"axis-title"},"Illustrative follow-up (months)"));
+  for (const guide of experiments) {
+    const emphasis = guide.id===latest();
+    const series = svg("g",{class:"series",opacity:emphasis || guide===control ? 1 : .74,"data-guide":guide.id});
+    series.append(svg("polyline",{points:months.map((m,i)=>x(m)+","+y(guide.ldl[i])).join(" "),
+      fill:"none",stroke:guide.color,"stroke-width":emphasis ? 2.25 : 1.65,"stroke-dasharray":guide.dash||"none"}));
+    if (guide!==control) months.forEach((m,i)=>{
+      const dot=svg("circle",{cx:x(m),cy:y(guide.ldl[i]),r:emphasis ? 3 : 2.6,fill:guide.color,stroke:"#fff","stroke-width":.6});
+      dot.append(svg("title",{},guide.id+" · month "+m+": "+signed(guide.ldl[i])+"% (simulated)"));
+      series.append(dot);
+    });
+    lineChart.append(series);
+  }
+}
+
+function renderResults() {
+  renderBars();
+  renderLines();
   const legend = byId("legend");
   legend.replaceChildren();
-  if (!shown.length) {
-    const empty = document.createElement("p");
-    empty.textContent = "Run a guide to plot its simulated trajectory.";
-    legend.append(empty);
-  }
-  for (const [i,guide] of shown.entries()) {
-    const item = document.createElement("button");
-    item.type = "button";
-    item.setAttribute("aria-pressed", String(guide.id === (inspected ?? completed.at(-1))));
-    item.setAttribute("aria-label", "Inspect " + guide.id + (i===shown.length-1 ? ", latest run" : ""));
-    item.addEventListener("click", () => {
-      inspected = guide.id;
-      for (const entry of legend.querySelectorAll("button")) entry.setAttribute("aria-pressed", String(entry === item));
-      showResults();
-      renderChart();
-    });
-    item.className = "legend-entry" + (i===shown.length-1 ? " latest" : "");
-    const key = svg("svg",{viewBox:"0 0 24 12","aria-hidden":"true"});
-    key.append(svg("line",{x1:1,x2:23,y1:6,y2:6,stroke:guide.color,"stroke-width":1.5,"stroke-dasharray":guide.dash||"none"}),
-      svg("circle",{cx:12,cy:6,r:2.5,fill:guide.color}));
-    item.append(key, document.createTextNode(guide.id + (i === shown.length-1 ? " · Latest" : "")));
+  for (const guide of rows()) {
+    const item = document.createElement("span");
+    item.className = "legend-entry";
+    const line = svg("svg",{viewBox:"0 0 24 12","aria-hidden":"true"});
+    line.append(svg("line",{x1:1,x2:23,y1:6,y2:6,stroke:guide.color,"stroke-width":guide.id===latest()?2:1.5,"stroke-dasharray":guide.dash||"none"}));
+    item.append(line,document.createTextNode(guide.id));
     legend.append(item);
   }
+  byId("discussion").hidden = completed.length!==guides.length;
 }
 
-function showResults() {
-  const last = guides.find(guide => guide.id === (inspected ?? completed.at(-1)));
-  byId("result-guide").textContent = last ? last.id + (last.id === completed.at(-1) ? " · Latest run" : " · Previous run") : "No completed run";
-  document.querySelector(".result-numbers").style.setProperty("--candidate", last?.color ?? "#66757d");
-  byId("cutting-value").textContent = last ? last.cutting+"%" : "—";
-  byId("knockout-value").textContent = last ? last.knockout+"%" : "—";
-  byId("cutting-bar").style.width = (last?.cutting ?? 0)+"%";
-  byId("knockout-bar").style.width = (last?.knockout ?? 0)+"%";
-  byId("finish").disabled = !last;
+function renderDna() {
+  dna.replaceChildren();
+  for (const sequence of exon) {
+    const region = document.createElement("div");
+    region.className = "dna-region";
+    sequence.forEach(base => {
+      const cell=document.createElement("span");
+      cell.className="base-pair";
+      const top=document.createElement("span");
+      const bottom=document.createElement("span");
+      top.className="base top";
+      bottom.className="base bottom";
+      top.textContent=base;
+      bottom.textContent=pair[base];
+      cell.append(top,document.createElement("i"),bottom);
+      region.append(cell);
+    });
+    dna.append(region);
+  }
 }
 
-function select(guide, button) {
-  selected = guide;
-  for (const node of byId("guides").children) node.setAttribute("aria-pressed", String(node===button));
-  byId("target-band").setAttribute("x", guide.position*5.4-24);
-  byId("target-band").setAttribute("visibility","visible");
-  byId("gene-schematic").style.setProperty("--candidate",guide.color);
-  byId("sequence-view").classList.remove("cut");
-  byId("guide-info").style.setProperty("--candidate",guide.color);
-  byId("guide-info").hidden = false;
-  byId("guide-hint").hidden = true;
-  byId("guide-name").textContent = guide.id;
-  byId("guide-region").textContent = "Symbolic region "+guide.region;
-  const base = guide.fragment.match(/[ACGT]/)[0];
-  const complement = {A:"T",C:"G",G:"C",T:"A"}[base];
-  byId("dna-upper-left").textContent = "… N "+base;
-  byId("dna-upper-right").textContent = "N …";
-  byId("dna-lower-left").textContent = "… N "+complement;
-  byId("dna-lower-right").textContent = "N …";
-  byId("guide-fragment").textContent = "… N "+base.replace("T","U")+" N …";
-  byId("run").disabled = false;
-  byId("run-status").textContent = "Ready to cut the selected region.";
+function setControls() {
+  byId("guides").querySelectorAll("button").forEach(button => button.disabled = running);
 }
 
-for (const guide of guides) {
-  const button = document.createElement("button");
-  button.type = "button";
-  button.className = "target";
-  button.style.left = guide.position+"%";
-  button.style.setProperty("--candidate",guide.color);
-  button.textContent = guide.id;
+function later(delay, fn) {
+  timers.push(setTimeout(fn, reducedMotion.matches ? Math.round(delay/8) : delay));
+}
+
+function runGuide(guide,index,button) {
+  if (running) return;
+  running = true;
+  setControls();
+  renderDna();
+  const region = dna.children[index];
+  region.classList.add("selected");
+  for (const candidate of byId("guides").children) candidate.setAttribute("aria-pressed",String(candidate===button));
+  experiment.style.setProperty("--accent",guide.color);
+  track.classList.remove("approach");
+  track.classList.add("active");
+  track.style.setProperty("--target",(index*25+12.5)+"%");
+  byId("run-status").textContent = guide.id + " · Target selected";
+  later(160, () => {
+    track.classList.add("approach");
+    byId("run-status").textContent = "Cas9 approaching the symbolic target";
+  });
+  later(720, () => {
+    region.classList.add("split");
+    byId("run-status").textContent = "Symbolic cut · DNA strands separate";
+  });
+  later(1390, () => {
+    track.classList.remove("active","approach");
+    region.classList.remove("split");
+    const cell = region.children[2];
+    cell.children[0].textContent = guide.repair[0];
+    cell.children[2].textContent = guide.repair[1];
+    cell.classList.add("repair-base");
+    byId("run-status").textContent = "DNA rejoined · fictional repair shown";
+  });
+  later(1950, () => {
+    timers.length=0;
+    completed = [...completed.filter(id=>id!==guide.id),guide.id];
+    persist();
+    running = false;
+    setControls();
+    renderResults();
+    byId("run-status").textContent = guide.id+" complete · "+completed.length+" of "+guides.length+" guides tested";
+    // Re-enable keyboard progression after the temporary lock used during the cut.
+    if (document.activeElement===document.body) button.focus({preventScroll:true});
+  });
+}
+
+renderDna();
+for (const [index,guide] of guides.entries()) {
+  const button=document.createElement("button");
+  button.type="button";
+  button.className="target";
+  button.style.setProperty("--guide",guide.color);
+  button.textContent=guide.id;
   button.setAttribute("aria-pressed","false");
-  button.setAttribute("aria-controls","guide-info");
-  button.addEventListener("click", () => select(guide,button));
+  button.addEventListener("click",()=>runGuide(guide,index,button));
   byId("guides").append(button);
 }
 
-byId("run").addEventListener("click", () => {
-  if (!selected || pending) return;
-  const guide = selected;
-  byId("run").disabled = true;
-  for (const button of byId("guides").children) button.disabled = true;
-  const fragment = byId("sequence-view");
-  fragment.classList.remove("cut");
-  fragment.getBoundingClientRect();
-  fragment.classList.add("cut");
-  byId("run-status").textContent = "Cutting "+guide.id+" at its symbolic target.";
-  pending = setTimeout(() => {
-    pending = undefined;
-    completed = [...completed.filter(id => id !== guide.id), guide.id];
-    inspected = undefined;
-    showResults();
-    renderLegend();
-    renderChart();
-    persist();
-    byId("run-status").textContent = "Run complete. Compare the simulated results.";
-    byId("run").disabled = false;
-    for (const button of byId("guides").children) button.disabled = false;
-    if (narrow.matches) {
-      byId("analyse-title").focus({preventScroll:true});
-      byId("observations").scrollIntoView({block:"start",behavior:reducedMotion.matches?"auto":"smooth"});
-    }
-  }, reducedMotion.matches ? 0 : 230);
-});
-
-const lecturer = byId("lecturer");
-const reveal = byId("reveal");
+const lecturer=byId("lecturer");
+const reveal=byId("reveal");
 if (lecturer) {
-  lecturer.hidden = new URLSearchParams(location.search).get("view") !== "lecturer" && location.hash !== "#lecturer";
-  if (!lecturer.hidden) for (const link of document.querySelectorAll(".lab-nav a:not([aria-current])")) link.href += "?view=lecturer";
+  lecturer.hidden=new URLSearchParams(location.search).get("view")!=="lecturer" && location.hash!=="#lecturer";
+  if (!lecturer.hidden) for (const link of document.querySelectorAll(".lab-nav a:not([aria-current])")) link.href+="?view=lecturer";
 }
-reveal?.addEventListener("click", () => {
-  byId("feedback").hidden = false;
+reveal?.addEventListener("click",()=>{
+  byId("feedback").hidden=false;
   reveal.setAttribute("aria-expanded","true");
 });
 
-const timer = createActivityClock({
+const timer=createActivityClock({
   duration:180,
   onTick(seconds) {
-    const phase = seconds > 90 ? "Test and observe" : seconds > 60 ? "Compare" : seconds ? "Discuss" : "Time is up";
-    if (byId("phase").textContent !== phase) byId("phase").textContent = phase;
-    if (reveal && seconds <= 60) {
-      reveal.disabled = false;
-      byId("feedback-hint").hidden = true;
-    }
+    const phase=seconds>90?"Test guides":seconds>60?"Compare":seconds?"Discuss":"Time is up";
+    if (byId("phase").textContent!==phase) byId("phase").textContent=phase;
+    if (reveal && seconds<=60) reveal.disabled=false;
   }
 });
 
 function resetFeedback() {
   if (!reveal) return;
-  reveal.disabled = true;
+  reveal.disabled=true;
   reveal.setAttribute("aria-expanded","false");
-  byId("feedback").hidden = true;
-  byId("feedback-hint").hidden = false;
+  byId("feedback").hidden=true;
 }
 
-byId("start").addEventListener("click", () => {
+byId("start").addEventListener("click",()=>{
   resetFeedback();
-  byId("clock").hidden = false;
+  byId("clock").hidden=false;
   timer.start();
   byId("guides").firstElementChild.focus();
 });
 
-byId("reset").addEventListener("click", () => {
-  clearTimeout(pending);
-  pending = undefined;
-  selected = undefined;
-  completed = [];
-  inspected = undefined;
-  response = "";
-  byId("q1").value = "";
-  if (discussion.open) discussion.close();
+byId("reset").addEventListener("click",()=>{
+  timers.forEach(clearTimeout);
+  timers.length=0;
+  running=false;
+  completed=[];
   persist();
+  renderDna();
+  track.classList.remove("active","approach");
   resetFeedback();
   timer.reset();
-  byId("clock").hidden = true;
-  byId("target-band").setAttribute("visibility","hidden");
-  byId("sequence-view").classList.remove("cut");
-  byId("guide-info").hidden = true;
-  byId("guide-hint").hidden = false;
-  byId("run").disabled = true;
-  byId("run-status").textContent = "No experiment run yet.";
-  for (const button of byId("guides").children) {
-    button.disabled = false;
-    button.setAttribute("aria-pressed","false");
-  }
-  showResults();
-  renderLegend();
-  renderChart();
+  byId("clock").hidden=true;
+  byId("run-status").textContent="No guide tested yet.";
+  setControls();
+  for (const button of byId("guides").children) button.setAttribute("aria-pressed","false");
+  renderResults();
   byId("guides").firstElementChild.focus();
 });
 
-byId("q1").value = response;
-byId("q1").addEventListener("input", event => { response = event.target.value; persist(); });
-byId("finish").addEventListener("click", () => discussion.showModal());
-
-new ResizeObserver(renderChart).observe(chart);
-showResults();
-renderLegend();
-renderChart();
+const resize=new ResizeObserver(()=>{renderBars();renderLines();});
+resize.observe(barChart);
+resize.observe(lineChart);
+renderResults();
 
 </script>
 </body>
