@@ -19,7 +19,7 @@
 <main class="lab-main">
   <header class="lab-intro">
     <p class="lab-kicker">DTU Teaching Lab · Virtual CRISPR Lab</p>
-    <h1>Which guide produces the greatest reduction in cholesterol?</h1>
+    <h1>Does the guide that cuts most often lower LDL the most?</h1>
   </header>
   <div class="lab-panels">
     <section class="gene-panel" aria-labelledby="edit-title">
@@ -47,6 +47,12 @@
         <p id="guide-readout" class="guide-readout" aria-label="Fictional 20-nucleotide guide in the 5 prime to 3 prime direction"></p>
       </section>
       <p id="run-status" role="status">No guide tested yet.</p>
+      <fieldset id="prediction" class="lab-prediction" hidden>
+        <legend>Predict before your next test. Would more cutting mean lower LDL?</legend>
+        <label><input type="radio" name="prediction" value="yes"> Yes</label>
+        <label><input type="radio" name="prediction" value="no"> No</label>
+        <label><input type="radio" name="prediction" value="unsure"> Unsure</label>
+      </fieldset>
       <p class="method-note">Fictional nuclease knockout uses a double-strand cut. VERVE’s clinical base editing does not require a conventional double-strand break.</p>
     </section>
     <section id="observations" class="results-panel" aria-labelledby="analyse-title">
@@ -64,8 +70,16 @@
     </section>
   </div>
   <section id="discussion" class="lab-discussion" aria-label="Discussion" hidden>
-    <p id="discussion-question" tabindex="-1">Does the highest cutting efficiency necessarily produce the highest functional knockout and the greatest reduction in cholesterol?</p>
-    
+    <label id="discussion-question" for="comparison">Which two guides best test your prediction? Compare their cutting, knockout and LDL results in one sentence.</label>
+    <textarea id="comparison" rows="2" maxlength="400"></textarea>
+    <button id="check-comparison" type="button" class="lab-button" aria-expanded="false" aria-controls="comparison-feedback" disabled>Check your reasoning</button>
+    <p id="comparison-feedback" tabindex="-1" hidden>A cut can be repaired while leaving the gene functional. That means cutting efficiency can differ from functional knockout. Look at the LDL curves to see whether more cutting also meant a larger simulated LDL reduction in your comparison.</p>
+    <!-- LAB LECTURER START -->
+    <div id="lecturer" class="lab-lecturer" hidden>
+      <button id="reveal" type="button" class="lab-button" aria-expanded="false" aria-controls="feedback" disabled>Reveal discussion point</button>
+      <p id="feedback" hidden>In these teaching scenarios, gRNA 1 cuts most often, while gRNA 2 causes more functional knockouts and the largest simulated LDL reduction. A cut does not always disable the gene.</p>
+    </div>
+    <!-- LAB LECTURER END -->
   </section>
 </main>
 <footer class="simulation-note">Educational simulation · all sequences, efficiencies, repair outcomes and cholesterol curves are invented.</footer>

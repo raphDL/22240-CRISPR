@@ -11,14 +11,20 @@ const lineChart = byId("chart");
 const pair = {A:"T",T:"A",G:"C",C:"G",N:"N"};
 const timers = [];
 let completed = [];
+let prediction = "";
+const comparison = byId("comparison");
+const checkComparison = byId("check-comparison");
+const comparisonFeedback = byId("comparison-feedback");
 let running = false;
 try {
   const saved = JSON.parse(sessionStorage.getItem("virtual-crispr-knockout") ?? "{}");
   completed = [...new Set((saved.completed ?? []).filter(id => guides.some(guide => guide.id === id)))];
+  prediction = saved.prediction ?? "";
+  comparison.value = saved.comparison ?? "";
 } catch {}
 
 function persist() {
-  try { sessionStorage.setItem("virtual-crispr-knockout", JSON.stringify({completed})); } catch {}
+  try { sessionStorage.setItem("virtual-crispr-knockout", JSON.stringify({completed, prediction, comparison: comparison.value})); } catch {}
 }
 
 function svg(tag, attrs, label) {
@@ -120,7 +126,10 @@ function renderResults() {
     item.append(line,document.createTextNode(guide.id));
     legend.append(item);
   }
-  byId("discussion").hidden = completed.length!==guides.length;
+  byId("prediction").hidden = completed.length !== 1;
+  byId("discussion").hidden = completed.length < 2;
+  const lecturerFeedback = byId("lecturer");
+  if (lecturerFeedback) lecturerFeedback.hidden = !lecturerView || completed.length !== guides.length;
 }
 
 function renderDna(container = dna, sequences = exon) {
@@ -243,11 +252,35 @@ for (const [index,guide] of guides.entries()) {
   byId("guides-"+guide.strand).append(button);
 }
 
+for (const option of byId("prediction").querySelectorAll("input")) {
+  option.checked = option.value === prediction;
+  option.addEventListener("change", () => {
+    prediction = option.value;
+    persist();
+  });
+}
+
+function updateComparison() {
+  checkComparison.disabled = !comparison.value.trim();
+  comparisonFeedback.hidden = true;
+  checkComparison.setAttribute("aria-expanded", "false");
+}
+comparison.addEventListener("input", () => {
+  updateComparison();
+  persist();
+});
+checkComparison.addEventListener("click", () => {
+  comparisonFeedback.hidden = false;
+  checkComparison.setAttribute("aria-expanded", "true");
+  comparisonFeedback.focus();
+});
+updateComparison();
+
 const lecturer=byId("lecturer");
+const lecturerView = new URLSearchParams(location.search).get("view") === "lecturer" || location.hash === "#lecturer";
 const reveal=byId("reveal");
 if (lecturer) {
-  lecturer.hidden=new URLSearchParams(location.search).get("view")!=="lecturer" && location.hash!=="#lecturer";
-  if (!lecturer.hidden) for (const link of document.querySelectorAll(".lab-nav a:not([aria-current])")) link.href+="?view=lecturer";
+  if (lecturerView) for (const link of document.querySelectorAll(".lab-nav a:not([aria-current])")) link.href+="?view=lecturer";
 }
 reveal?.addEventListener("click",()=>{
   byId("feedback").hidden=false;
@@ -282,6 +315,10 @@ byId("reset").addEventListener("click",()=>{
   timers.length=0;
   running=false;
   completed=[];
+  prediction = "";
+  comparison.value = "";
+  for (const option of byId("prediction").querySelectorAll("input")) option.checked = false;
+  updateComparison();
   persist();
   renderDna();
   track.classList.remove("active","approach");

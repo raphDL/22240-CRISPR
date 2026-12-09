@@ -144,3 +144,10 @@
   .target-view .dna.split .left-half { transform:translateX(-10px); }
   .target-view .dna.split .right-half { transform:translateX(10px); }
 }
+
+.lab-prediction { margin: .55rem 0; padding: 0; border: 0; font-size: .86rem; }
+.lab-prediction legend { font-weight: 650; margin-bottom: .15rem; }
+.lab-prediction label { display: inline-flex; gap: .25rem; align-items: center; min-height: 36px; margin-right: .55rem; cursor: pointer; }
+.lab-discussion #discussion-question { display: block; font-size: .9rem; }
+#comparison { display: block; width: min(100%, 54rem); margin-block: .35rem; padding: .35rem .5rem; border: 1px solid var(--rule); font: inherit; resize: vertical; }
+#comparison-feedback { margin-top: .35rem; max-width: 56rem; }

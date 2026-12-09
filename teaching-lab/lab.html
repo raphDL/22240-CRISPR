@@ -420,6 +420,13 @@ body[data-stage="2"] .hypothesis { background: var(--soft-green); padding: 10px;
   .target-view .dna.split .left-half { transform:translateX(-10px); }
   .target-view .dna.split .right-half { transform:translateX(10px); }
 }
+
+.lab-prediction { margin: .55rem 0; padding: 0; border: 0; font-size: .86rem; }
+.lab-prediction legend { font-weight: 650; margin-bottom: .15rem; }
+.lab-prediction label { display: inline-flex; gap: .25rem; align-items: center; min-height: 36px; margin-right: .55rem; cursor: pointer; }
+.lab-discussion #discussion-question { display: block; font-size: .9rem; }
+#comparison { display: block; width: min(100%, 54rem); margin-block: .35rem; padding: .35rem .5rem; border: 1px solid var(--rule); font: inherit; resize: vertical; }
+#comparison-feedback { margin-top: .35rem; max-width: 56rem; }
 </style>
 </head>
 <body class="lab-page">
@@ -434,7 +441,7 @@ body[data-stage="2"] .hypothesis { background: var(--soft-green); padding: 10px;
 <main class="lab-main">
   <header class="lab-intro">
     <p class="lab-kicker">DTU Teaching Lab · Virtual CRISPR Lab</p>
-    <h1>Which guide produces the greatest reduction in cholesterol?</h1>
+    <h1>Does the guide that cuts most often lower LDL the most?</h1>
   </header>
   <div class="lab-panels">
     <section class="gene-panel" aria-labelledby="edit-title">
@@ -462,6 +469,12 @@ body[data-stage="2"] .hypothesis { background: var(--soft-green); padding: 10px;
         <p id="guide-readout" class="guide-readout" aria-label="Fictional 20-nucleotide guide in the 5 prime to 3 prime direction"></p>
       </section>
       <p id="run-status" role="status">No guide tested yet.</p>
+      <fieldset id="prediction" class="lab-prediction" hidden>
+        <legend>Predict before your next test. Would more cutting mean lower LDL?</legend>
+        <label><input type="radio" name="prediction" value="yes"> Yes</label>
+        <label><input type="radio" name="prediction" value="no"> No</label>
+        <label><input type="radio" name="prediction" value="unsure"> Unsure</label>
+      </fieldset>
       <p class="method-note">Fictional nuclease knockout uses a double-strand cut. VERVE’s clinical base editing does not require a conventional double-strand break.</p>
     </section>
     <section id="observations" class="results-panel" aria-labelledby="analyse-title">
@@ -479,7 +492,10 @@ body[data-stage="2"] .hypothesis { background: var(--soft-green); padding: 10px;
     </section>
   </div>
   <section id="discussion" class="lab-discussion" aria-label="Discussion" hidden>
-    <p id="discussion-question" tabindex="-1">Does the highest cutting efficiency necessarily produce the highest functional knockout and the greatest reduction in cholesterol?</p>
+    <label id="discussion-question" for="comparison">Which two guides best test your prediction? Compare their cutting, knockout and LDL results in one sentence.</label>
+    <textarea id="comparison" rows="2" maxlength="400"></textarea>
+    <button id="check-comparison" type="button" class="lab-button" aria-expanded="false" aria-controls="comparison-feedback" disabled>Check your reasoning</button>
+    <p id="comparison-feedback" tabindex="-1" hidden>A cut can be repaired while leaving the gene functional. That means cutting efficiency can differ from functional knockout. Look at the LDL curves to see whether more cutting also meant a larger simulated LDL reduction in your comparison.</p>
     
   </section>
 </main>
@@ -873,14 +889,20 @@ const lineChart = byId("chart");
 const pair = {A:"T",T:"A",G:"C",C:"G",N:"N"};
 const timers = [];
 let completed = [];
+let prediction = "";
+const comparison = byId("comparison");
+const checkComparison = byId("check-comparison");
+const comparisonFeedback = byId("comparison-feedback");
 let running = false;
 try {
   const saved = JSON.parse(sessionStorage.getItem("virtual-crispr-knockout") ?? "{}");
   completed = [...new Set((saved.completed ?? []).filter(id => guides.some(guide => guide.id === id)))];
+  prediction = saved.prediction ?? "";
+  comparison.value = saved.comparison ?? "";
 } catch {}
 
 function persist() {
-  try { sessionStorage.setItem("virtual-crispr-knockout", JSON.stringify({completed})); } catch {}
+  try { sessionStorage.setItem("virtual-crispr-knockout", JSON.stringify({completed, prediction, comparison: comparison.value})); } catch {}
 }
 
 function svg(tag, attrs, label) {
@@ -982,7 +1004,10 @@ function renderResults() {
     item.append(line,document.createTextNode(guide.id));
     legend.append(item);
   }
-  byId("discussion").hidden = completed.length!==guides.length;
+  byId("prediction").hidden = completed.length !== 1;
+  byId("discussion").hidden = completed.length < 2;
+  const lecturerFeedback = byId("lecturer");
+  if (lecturerFeedback) lecturerFeedback.hidden = !lecturerView || completed.length !== guides.length;
 }
 
 function renderDna(container = dna, sequences = exon) {
@@ -1105,11 +1130,35 @@ for (const [index,guide] of guides.entries()) {
   byId("guides-"+guide.strand).append(button);
 }
 
+for (const option of byId("prediction").querySelectorAll("input")) {
+  option.checked = option.value === prediction;
+  option.addEventListener("change", () => {
+    prediction = option.value;
+    persist();
+  });
+}
+
+function updateComparison() {
+  checkComparison.disabled = !comparison.value.trim();
+  comparisonFeedback.hidden = true;
+  checkComparison.setAttribute("aria-expanded", "false");
+}
+comparison.addEventListener("input", () => {
+  updateComparison();
+  persist();
+});
+checkComparison.addEventListener("click", () => {
+  comparisonFeedback.hidden = false;
+  checkComparison.setAttribute("aria-expanded", "true");
+  comparisonFeedback.focus();
+});
+updateComparison();
+
 const lecturer=byId("lecturer");
+const lecturerView = new URLSearchParams(location.search).get("view") === "lecturer" || location.hash === "#lecturer";
 const reveal=byId("reveal");
 if (lecturer) {
-  lecturer.hidden=new URLSearchParams(location.search).get("view")!=="lecturer" && location.hash!=="#lecturer";
-  if (!lecturer.hidden) for (const link of document.querySelectorAll(".lab-nav a:not([aria-current])")) link.href+="?view=lecturer";
+  if (lecturerView) for (const link of document.querySelectorAll(".lab-nav a:not([aria-current])")) link.href+="?view=lecturer";
 }
 reveal?.addEventListener("click",()=>{
   byId("feedback").hidden=false;
@@ -1144,6 +1193,10 @@ byId("reset").addEventListener("click",()=>{
   timers.length=0;
   running=false;
   completed=[];
+  prediction = "";
+  comparison.value = "";
+  for (const option of byId("prediction").querySelectorAll("input")) option.checked = false;
+  updateComparison();
   persist();
   renderDna();
   track.classList.remove("active","approach");
