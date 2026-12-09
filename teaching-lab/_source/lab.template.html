@@ -25,7 +25,7 @@
   </header>
   <div class="lab-stages">
     <section class="molecular" aria-labelledby="molecular-title">
-      <header class="scene-title"><div><p class="lab-kicker">01 / Select &amp; run</p><h2 id="molecular-title">Molecular experiment</h2></div><span class="scene-tag">Schematic DNA</span></header>
+      <header class="scene-title"><div><h2 id="molecular-title">Genome editing</h2></div></header>
       <div class="molecule-scene" id="molecule-scene">
         <div id="molecular-art" class="scene-art"></div>
         <div id="guides" class="targets" role="group" aria-label="Fictional targets on the gene"></div>
@@ -39,7 +39,7 @@
       <footer class="scene-footer"><button id="run" type="button" class="lab-run" disabled>Run experiment</button><button id="reset" type="button" class="lab-reset">Reset lab</button></footer>
     </section>
     <section id="observations" class="cellular" aria-labelledby="observe">
-      <header class="scene-title"><div><p class="lab-kicker">02 / Observe</p><h2 id="observe" tabindex="-1">Liver–blood interface</h2></div><span class="scene-tag" id="scene-state">Unedited baseline</span></header>
+      <header class="scene-title"><div><h2 id="observe" tabindex="-1">Physiological response</h2></div><span class="scene-tag" id="scene-state">Unedited baseline</span></header>
       <div class="cell-scene">
         <div id="cell-art" class="scene-art"></div>
         <div class="live-readouts" aria-label="Before and after, percent of unedited baseline">
@@ -52,21 +52,23 @@
     </section>
   </div>
   <section class="comparison-strip" aria-labelledby="log-title">
-    <div><p class="lab-kicker">03 / Compare</p><h2 id="log-title">Experiment history</h2></div>
-    <p id="empty">Run a guide to start the comparison.</p>
-    <table id="history" hidden><thead><tr><th>Guide</th><th>Edited</th><th>PCSK9 activity left</th><th>LDL change</th></tr></thead><tbody></tbody></table>
+    <div class="comparison-heading">
+      <div><h2 id="log-title">LDL cholesterol after editing</h2><p id="empty">Run a guide to compare it with baseline.</p></div>
+      <button id="finish" type="button" class="lab-start" disabled>Finish &amp; discuss</button>
+    </div>
+    <div id="ldl-chart" class="ldl-chart" aria-label="Completed experiments and unedited baseline"></div>
   </section>
-  <section class="lab-discussion" aria-labelledby="questions-title">
-    <h2 id="questions-title">Discuss your results</h2>
+  <dialog id="discussion" class="lab-discussion" aria-labelledby="questions-title">
+    <header class="discussion-header"><h2 id="questions-title">Discuss your results</h2><form method="dialog"><button class="lab-reset">Close</button></form></header>
     <div class="discussion-grid">
       <div><label for="q1">Did the highest editing efficiency necessarily produce the largest functional effect?</label><textarea id="q1" rows="2"></textarea></div>
       <div><label for="q2">Why might changes in the same gene have different consequences?</label><textarea id="q2" rows="2"></textarea></div>
       <div><label for="q3">What can this simulation not tell us about clinical safety?</label><textarea id="q3" rows="2"></textarea></div>
     </div>
-  </section>
   
+  </dialog>
 </main>
-<footer class="simulation-note">Educational simulation · fictional guide fragments and outcomes. Scenes are schematic and not to scale.</footer>
+<footer class="simulation-note">Educational simulation · fictional guides and outcomes. Schematics are not to scale.</footer>
 <!-- LAB APPLICATION -->
 </body>
 </html>

@@ -323,10 +323,6 @@ body[data-stage="2"] .hypothesis { background: var(--soft-green); padding: 10px;
 .comparison-strip { display:grid;grid-template-columns:minmax(145px,.35fr) minmax(0,1fr);align-items:start;gap:15px;margin-top:12px;padding:10px 0;border-block:1px solid #d5dad1; }
 .comparison-strip h2,.lab-discussion h2,.lab-lecturer h2 { font-size:1.6rem; }
 .comparison-strip p { margin:0;color:var(--muted-lab); }
-#history { border-collapse:collapse;width:100%;font-size:.84rem;font-variant-numeric:tabular-nums; }
-#history th,#history td { text-align:left;padding:2px 6px; }
-#history th { color:#456457; }
-#history tr+tr td { border-top:1px solid #dfe4db; }
 .lab-discussion,.lab-lecturer { padding-block:14px; }
 .discussion-grid { display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:8px; }
 .lab-discussion label { display:block;min-height:3em;font-size:.88rem;font-weight:650; }
@@ -377,6 +373,63 @@ body[data-stage="2"] .hypothesis { background: var(--soft-green); padding: 10px;
   .guide-popover { bottom:8px; width:70%; left:clamp(2%,calc(var(--target-x) - 33.5%),28%); }
   .target-hint { bottom:21px; }
 }
+
+.lab-header { padding-block:5px; }
+.lab-main .lab-intro { margin-block:8px; align-items:center; }
+.lab-main .lab-intro h1 { font-size:clamp(1.65rem,2.85vw,2.65rem); }
+.lab-intro p:last-child { max-width:49ch; font-size:.86rem; }
+.scene-title,.scene-footer { padding-block:6px; }
+.scene-title h2 { font-size:clamp(1.12rem,1.65vw,1.6rem); }
+.scene-footer { min-height:46px; }
+.scene-footer :is(button) { min-height:36px; }
+.comparison-strip { display:block; margin-top:8px; padding:6px 0 3px; border-bottom:0; }
+.comparison-heading { display:flex; align-items:center; justify-content:space-between; gap:9px; }
+.comparison-strip h2 { font-size:clamp(1.15rem,1.6vw,1.54rem); }
+.comparison-heading p { font-size:.79rem; }
+.comparison-heading button { min-height:35px; padding:4px 9px; font-size:.82rem; }
+.ldl-chart { display:flex; align-items:flex-start; gap:clamp(6px,1vw,18px); overflow-x:auto; padding:2px 3px 4px; min-height:142px; }
+.chart-item { flex:0 0 clamp(80px,11vw,148px); min-width:0; text-align:center; font-variant-numeric:tabular-nums; }
+.chart-column { display:grid; grid-template-rows:92px auto; border:0; background:transparent; color:inherit; width:100%; padding:0; text-align:center; }
+.chart-item button:focus-visible { outline-offset:-2px; }
+.chart-track { display:flex; flex-direction:column; justify-content:flex-end; align-items:center; position:relative; border-bottom:1px solid #b5c3b9; }
+.chart-value { font-weight:760; line-height:1.04; font-size:.81rem; }
+.chart-fill { display:block; width:52%; height:calc(var(--remaining) * .64px); border-radius:4px 4px 0 0; background:#709e8c; transform-origin:bottom; }
+.chart-item.baseline .chart-fill { background:#aebbb2; }
+.chart-item.latest .chart-fill { background:#225d4b; }
+.chart-column[aria-pressed=true] .chart-fill { outline:2px solid #bf9247; outline-offset:1px; }
+.chart-label { display:block; min-height:30px; padding-top:3px; font-size:.77rem; }
+.chart-label small { display:block; color:#4c605d; font-size:.73rem; }
+.chart-item.fresh .chart-fill { animation:rise .37s ease both; }
+@keyframes rise { from { transform:scaleY(.08); opacity:.5; } to { transform:scaleY(1); opacity:1; } }
+.chart-tip { position:fixed; z-index:5; max-width:230px; padding:5px 8px; border-radius:4px; color:#fff; background:#173832; pointer-events:none; font-size:.77rem; text-align:left; box-shadow:0 3px 12px #20352f33; }
+.lab-discussion { width:min(660px,calc(100% - 24px)); max-height:85dvh; padding:14px 18px; border:1px solid #bbc9be; border-radius:7px; color:var(--ink); background:var(--paper); }
+.lab-discussion::backdrop { background:#102a31aa; }
+.discussion-header { display:flex; align-items:center; justify-content:space-between; gap:9px; }
+.lab-discussion .discussion-grid { grid-template-columns:1fr; }
+.lab-discussion label { min-height:0; }
+.simulation-note { padding:3px 8px; font-size:.69rem; }
+@media(min-width:761px) {
+  .scene-art svg { height:clamp(214px,32vh,332px); }
+  .guide-popover { bottom:2%; }
+}
+@media(min-width:761px) and (max-height:785px) {
+  .guide-popover { padding-block:3px; }
+  .guide-popover small { font-size:.66rem; }
+  .target { min-height:30px; }
+}
+@media(max-width:760px) {
+  .lab-main .lab-intro h1 { margin-bottom:3px; }
+  .chart-item { flex-basis:80px; }
+}
+@media(prefers-reduced-motion:reduce) { .chart-item.fresh .chart-fill { animation:none; } }
+@keyframes bind-and-enter {
+  0% { opacity:1; transform:none; }
+  42%,58% { opacity:1; transform:translate(var(--uptake-x),var(--bind-y)); }
+  88% { opacity:.9; transform:translate(var(--uptake-x),var(--uptake-y)); }
+  100% { opacity:0; transform:translate(var(--uptake-x),var(--uptake-y)); }
+}
+.ldl-particle.binding { animation:bind-and-enter .78s ease-in-out both; animation-delay:var(--delay,0ms); }
+@media(prefers-reduced-motion:reduce) { .ldl-particle.binding { animation:none; opacity:0; } }
 </style>
 </head>
 <body class="lab-page">
@@ -397,7 +450,7 @@ body[data-stage="2"] .hypothesis { background: var(--soft-green); padding: 10px;
   </header>
   <div class="lab-stages">
     <section class="molecular" aria-labelledby="molecular-title">
-      <header class="scene-title"><div><p class="lab-kicker">01 / Select &amp; run</p><h2 id="molecular-title">Molecular experiment</h2></div><span class="scene-tag">Schematic DNA</span></header>
+      <header class="scene-title"><div><h2 id="molecular-title">Genome editing</h2></div></header>
       <div class="molecule-scene" id="molecule-scene">
         <div id="molecular-art" class="scene-art"></div>
         <div id="guides" class="targets" role="group" aria-label="Fictional targets on the gene"></div>
@@ -411,7 +464,7 @@ body[data-stage="2"] .hypothesis { background: var(--soft-green); padding: 10px;
       <footer class="scene-footer"><button id="run" type="button" class="lab-run" disabled>Run experiment</button><button id="reset" type="button" class="lab-reset">Reset lab</button></footer>
     </section>
     <section id="observations" class="cellular" aria-labelledby="observe">
-      <header class="scene-title"><div><p class="lab-kicker">02 / Observe</p><h2 id="observe" tabindex="-1">Liver–blood interface</h2></div><span class="scene-tag" id="scene-state">Unedited baseline</span></header>
+      <header class="scene-title"><div><h2 id="observe" tabindex="-1">Physiological response</h2></div><span class="scene-tag" id="scene-state">Unedited baseline</span></header>
       <div class="cell-scene">
         <div id="cell-art" class="scene-art"></div>
         <div class="live-readouts" aria-label="Before and after, percent of unedited baseline">
@@ -424,21 +477,23 @@ body[data-stage="2"] .hypothesis { background: var(--soft-green); padding: 10px;
     </section>
   </div>
   <section class="comparison-strip" aria-labelledby="log-title">
-    <div><p class="lab-kicker">03 / Compare</p><h2 id="log-title">Experiment history</h2></div>
-    <p id="empty">Run a guide to start the comparison.</p>
-    <table id="history" hidden><thead><tr><th>Guide</th><th>Edited</th><th>PCSK9 activity left</th><th>LDL change</th></tr></thead><tbody></tbody></table>
+    <div class="comparison-heading">
+      <div><h2 id="log-title">LDL cholesterol after editing</h2><p id="empty">Run a guide to compare it with baseline.</p></div>
+      <button id="finish" type="button" class="lab-start" disabled>Finish &amp; discuss</button>
+    </div>
+    <div id="ldl-chart" class="ldl-chart" aria-label="Completed experiments and unedited baseline"></div>
   </section>
-  <section class="lab-discussion" aria-labelledby="questions-title">
-    <h2 id="questions-title">Discuss your results</h2>
+  <dialog id="discussion" class="lab-discussion" aria-labelledby="questions-title">
+    <header class="discussion-header"><h2 id="questions-title">Discuss your results</h2><form method="dialog"><button class="lab-reset">Close</button></form></header>
     <div class="discussion-grid">
       <div><label for="q1">Did the highest editing efficiency necessarily produce the largest functional effect?</label><textarea id="q1" rows="2"></textarea></div>
       <div><label for="q2">Why might changes in the same gene have different consequences?</label><textarea id="q2" rows="2"></textarea></div>
       <div><label for="q3">What can this simulation not tell us about clinical safety?</label><textarea id="q3" rows="2"></textarea></div>
     </div>
-  </section>
   
+  </dialog>
 </main>
-<footer class="simulation-note">Educational simulation · fictional guide fragments and outcomes. Scenes are schematic and not to scale.</footer>
+<footer class="simulation-note">Educational simulation · fictional guides and outcomes. Schematics are not to scale.</footer>
 <script type="application/json" id="lab-data">[
   {"id":"gRNA 1","region":"Illustrative region A","position":152,"fragment":"…A·N…","efficiency":92,"activity":95,"receptors":104,"ldl":98},
   {"id":"gRNA 2","region":"Illustrative region B","position":254,"fragment":"…C·N…","efficiency":78,"activity":25,"receptors":172,"ldl":48},
@@ -540,11 +595,11 @@ function renderMolecularArt() {
     '<svg viewBox="0 0 600 345" preserveAspectRatio="none" role="img" aria-labelledby="molecule-label"><title id="molecule-label">Fictional double-stranded DNA with paired bases and an RNA-guided editor above it</title><defs>'+
     '<linearGradient id="scope" x2="1" y2="1"><stop stop-color="#173a45"/><stop offset="1" stop-color="#10272d"/></linearGradient>'+
     '<radialGradient id="protein-light" cx=".28" cy=".2"><stop stop-color="#c5aee4"/><stop offset=".67" stop-color="#9b81c0"/><stop offset="1" stop-color="#6f5b98"/></radialGradient>'+
-    '<pattern id="grid" width="22" height="22" patternUnits="userSpaceOnUse"><path d="M22 0H0V22" fill="none" stroke="#6b9292" stroke-opacity=".13"/></pattern>'+
+    '<pattern id="grid" width="22" height="22" patternUnits="userSpaceOnUse"><path d="M22 0H0V22" fill="none" stroke="#6b9292" stroke-opacity=".055"/></pattern>'+
     '<filter id="scope-shadow" x="-.25" y="-.25" width="1.5" height="1.6"><feDropShadow dx="0" dy="6" stdDeviation="7" flood-color="#07191f" flood-opacity=".56"/></filter></defs>'+
     '<rect width="600" height="345" fill="url(#scope)"/><rect width="600" height="345" fill="url(#grid)"/>'+
     '<path d="M16 33V14h22m524 0h22v19M16 312v19h22m524 0h22v-19" fill="none" stroke="#8dafad" stroke-opacity=".6"/>'+
-    '<text x="30" y="43" fill="#b6d2c9" font-size="12" letter-spacing="2">FICTIONAL TARGET REGIONS</text><text x="570" y="43" fill="#b6d2c9" font-size="12" text-anchor="end">Double-stranded DNA</text>'+
+    '<text x="570" y="43" fill="#b6d2c9" font-size="12" text-anchor="end">Double-stranded DNA</text>'+
     '<g id="editor-carriage" transform="translate(300 95)"><g id="editor-protein" filter="url(#scope-shadow)">'+
     '<path d="M-69 7c-11-18 0-43 21-48 12-1 18 10 29 3 15-15 38-15 52 3 13-1 37 2 43 23 5 19-8 40-28 43-16 8-31-9-44-2-13 12-35 15-45 0-18 4-33-4-28-22Z" fill="url(#protein-light)" stroke="#d7c3ed" stroke-opacity=".75"/>'+
     '<path d="M-59 8c0-22 25-2 31-20s32-13 38 1 30-7 42 2m-99 31c9 3 15-8 24-8s17 14 32 7 20-14 36-9" fill="none" stroke="#ddcbed" stroke-opacity=".58" stroke-width="5" stroke-linecap="round"/>'+
@@ -586,12 +641,15 @@ function renderCellArt() {
     '<path d="M0 226q92-8 175 1t192-5q115-14 233-2v82H0Z" fill="url(#blood-fill)"/>'+
     '<path d="M0 226q92-8 175 1t192-5q115-14 233-2m-600 75q83 6 169-2t197 0q122 11 234 0" fill="none" stroke="#bf817d" stroke-width="6"/>'+
     artAt(redCell,98,271,.82,13)+artAt(redCell,458,258,.8,-14)+artAt(redCell,572,278,.84,4)+
-    '<g id="lipid-pool">'+ldlCoordinates.map(([x,y],i)=>'<g class="ldl-particle" data-particle="'+i+'" style="--uptake-y:'+(-y+176)+'px;--uptake-x:'+(402-x)+'px">'+artAt(lipidParticle,x,y,.59)+'</g>').join("")+'</g>'+
-    '<g id="receptor-pool">'+receptors.map((x,i)=>'<g class="surface-receptor'+(i>=4?' unused':'')+'">'+artAt(receptorShape,x,212-Math.sin(i*.9)*5,.57)+'</g>').join("")+'</g>'+
-    '<g id="pcsk9-pool">'+pcsk9.map(([x,y],i)=>'<g class="pcsk9-protein">'+artAt(proteinFold,x,y-(i%2)*4,.42)+'</g>').join("")+'</g>'+
+    '<g id="lipid-pool">'+ldlCoordinates.map(([x,y])=>'<g class="ldl-particle" data-x="'+x+'" data-y="'+y+'">'+artAt(lipidParticle,x,y,.59)+'</g>').join("")+'</g>'+
+    '<g id="receptor-pool"><title>LDL receptors on the liver cell membrane bind LDL particles for uptake.</title>'+receptors.map((x,i)=>{
+      const y = 207-Math.sin(i*.9)*5;
+      return '<g class="surface-receptor'+(i>=4?' unused':'')+'" data-x="'+x+'" data-y="'+y+'">'+artAt('<g transform="scale(1 -1)">'+receptorShape+'</g>',x,y,.57)+'</g>';
+    }).join("")+'</g>'+
+    '<g id="pcsk9-pool"><title>PCSK9 activity influences how many LDL receptors remain available at the cell surface.</title>'+pcsk9.map(([x,y],i)=>'<g class="pcsk9-protein">'+artAt(proteinFold,x,y-(i%2)*4,.42)+'</g>').join("")+'</g>'+
     '<g id="uptake" opacity="0"><path d="M285 250c0-17 17-18 17-39m-5 5 5-6 6 5" fill="none" stroke="#2c755c" stroke-width="2" stroke-linecap="round"/>'+artAt(vesicle,305,158,1.15)+artAt(lipidParticle,305,158,.43)+'</g>'+
-    '<g fill="#234439" font-size="14" font-weight="640"><text x="23" y="28">Liver cell</text><text x="488" y="115">Cell membrane</text><text x="448" y="146">LDL receptor</text><text x="488" y="171">PCSK9</text><text x="22" y="249">Blood vessel</text><text id="uptake-label" x="318" y="165" opacity="0">LDL uptake</text></g>'+
-    '<path d="M525 120v66m-79-37-37 52m76-33-19 9" stroke="#547c6d" stroke-width="1.1" fill="none"/>'+
+    '<g fill="#234439" font-size="14" font-weight="640"><text x="23" y="28">Liver cell</text><text x="448" y="146">LDL receptor</text><text x="488" y="171">PCSK9</text><text x="22" y="249">Blood vessel</text><text id="uptake-label" x="318" y="165" opacity="0">LDL uptake</text></g>'+
+    '<path d="M446 149l-37 52m76-33-19 9" stroke="#547c6d" stroke-width="1.1" fill="none"/>'+
     '</svg>';
 }
 
@@ -607,10 +665,11 @@ let runTimeout;
 let followTimeout;
 let running = false;
 let history = [];
+let viewedRun = -1;
 let responses = {};
 try {
   const saved = JSON.parse(sessionStorage.getItem("virtual-crispr-lab") ?? "{}");
-  history = [...new Set((saved.history ?? []).filter(id => candidates.some(guide => guide.id === id)))];
+  history = (saved.history ?? []).filter(id => candidates.some(guide => guide.id === id));
   responses = saved.responses ?? {};
 } catch {}
 
@@ -620,16 +679,79 @@ function persist() {
 
 const difference = value => value === 100 ? "0%" : (value < 100 ? "−" : "+") + Math.abs(value - 100) + "%";
 
-function renderHistory() {
-  byId("history").hidden = !history.length;
+const chart = byId("ldl-chart");
+const chartTip = document.createElement("span");
+chartTip.className = "chart-tip";
+chartTip.id = "ldl-chart-tip";
+chartTip.setAttribute("role", "tooltip");
+chartTip.hidden = true;
+document.body.append(chartTip);
+
+function showChartTip(anchor, guide) {
+  chartTip.textContent = "Simulated editing efficiency: " + guide.efficiency + "% · Remaining PCSK9 activity: " + guide.activity + "%";
+  chartTip.hidden = false;
+  const rect = anchor.getBoundingClientRect();
+  const x = Math.min(innerWidth - chartTip.offsetWidth - 8, Math.max(8, rect.left + rect.width/2 - chartTip.offsetWidth/2));
+  chartTip.style.left = x + "px";
+  chartTip.style.top = Math.max(5, rect.top - chartTip.offsetHeight - 4) + "px";
+}
+
+function hideChartTip() { chartTip.hidden = true; }
+addEventListener("scroll", hideChartTip, {capture:true, passive:true});
+addEventListener("resize", hideChartTip, {passive:true});
+
+function renderHistory(fresh = false) {
+  hideChartTip();
   byId("empty").hidden = !!history.length;
-  const body = byId("history").tBodies[0];
-  body.replaceChildren();
-  history.forEach(id => {
-    const guide = candidates.find(candidate => candidate.id === id);
-    const row = body.insertRow();
-    for (const value of [guide.id, guide.efficiency+"%", guide.activity+"%", difference(guide.ldl)]) row.insertCell().textContent = value;
-  });
+  byId("finish").disabled = !history.length || running;
+  chart.replaceChildren();
+  const entries = [{name:"Baseline", ldl:100, index:-1},
+    ...history.map((id,index) => ({...candidates.find(guide => guide.id === id), index})).reverse()];
+  for (const entry of entries) {
+    const {index, ldl} = entry;
+    const baseline = index < 0;
+    const item = document.createElement("div");
+    item.className = "chart-item" + (baseline ? " baseline" : index === 0 ? " latest" + (fresh ? " fresh" : "") : "");
+    const column = document.createElement(baseline ? "div" : "button");
+    column.className = "chart-column";
+    const track = document.createElement("span");
+    track.className = "chart-track";
+    const value = document.createElement("strong");
+    value.className = "chart-value";
+    value.textContent = ldl + "%";
+    const fill = document.createElement("span");
+    fill.className = "chart-fill";
+    fill.style.setProperty("--remaining", ldl);
+    track.append(value, fill);
+    const label = document.createElement("span");
+    label.className = "chart-label";
+    label.textContent = baseline ? "Baseline" : entry.id;
+    if (!baseline) {
+      const reduction = document.createElement("small");
+      reduction.textContent = difference(ldl) + (index === 0 ? " · Latest" : "");
+      label.append(reduction);
+      column.type = "button";
+      column.disabled = running;
+      column.setAttribute("aria-label", entry.id + ", run " + (history.length-index) + ": " + ldl + "% LDL remaining, " + (100-ldl) + "% reduction" + (index===0 ? ", latest run" : ""));
+      column.setAttribute("aria-pressed", String(index === viewedRun));
+      column.setAttribute("aria-describedby", chartTip.id);
+      column.addEventListener("pointerenter", () => showChartTip(column, entry));
+      column.addEventListener("pointerleave", hideChartTip);
+      column.addEventListener("focus", () => showChartTip(column, entry));
+      column.addEventListener("blur", hideChartTip);
+      column.addEventListener("click", () => {
+        if (running) return;
+        viewedRun = index;
+        for (const button of chart.querySelectorAll("button")) button.setAttribute("aria-pressed", String(button === column));
+        showResult(entry);
+        showChartTip(column, entry);
+      });
+    }
+    column.append(track, label);
+    item.append(column);
+    chart.append(item);
+  }
+  if (fresh) chart.scrollLeft = chart.scrollWidth;
 }
 
 function updateReadout(id, value, suffix = "") {
@@ -641,7 +763,7 @@ function resetScene() {
   editor.style.removeProperty("--editor-x");
   editor.style.removeProperty("--editor-y");
   byId("edit-mark").setAttribute("visibility", "hidden");
-  document.querySelectorAll(".inactive, .cleared").forEach(node => node.classList.remove("inactive", "cleared"));
+  document.querySelectorAll(".inactive, .cleared, .binding").forEach(node => node.classList.remove("inactive", "cleared", "binding"));
   document.querySelectorAll(".surface-receptor").forEach((node,i) => node.classList.toggle("unused", i >= 4));
   document.querySelector(".cell-scene").classList.remove("uptake");
   for (const id of ["protein-value", "receptor-value", "ldl-value"]) byId(id).textContent = "100%";
@@ -680,6 +802,60 @@ for (const guide of candidates) {
   byId("guides").append(button);
 }
 
+function showEdit(guide) {
+  byId("editor-protein").style.setProperty("--editor-x", (guide.position - 300) + "px");
+  byId("editor-protein").style.setProperty("--editor-y", "63px");
+  byId("edit-mark").setAttribute("transform", "translate(" + guide.position + " 0)");
+  byId("edit-mark").setAttribute("visibility", "visible");
+}
+
+function updateProtein(guide) {
+  const shown = Math.max(1, Math.round(guide.activity/25));
+  document.querySelectorAll(".pcsk9-protein").forEach((node,i)=>node.classList.toggle("inactive", i >= shown));
+  updateReadout("protein-value", guide.activity);
+}
+
+function updateReceptors(guide) {
+  const shown = Math.min(7, Math.round(guide.receptors/25));
+  document.querySelectorAll(".surface-receptor").forEach((node,i)=>node.classList.toggle("unused", i >= shown));
+  updateReadout("receptor-value", guide.receptors);
+}
+
+function updateLdl(guide, animate) {
+  const cleared = Math.round((100-guide.ldl)/10);
+  const available = [...document.querySelectorAll(".surface-receptor:not(.unused)")];
+  document.querySelectorAll(".ldl-particle").forEach((node,i) => {
+    const isCleared = i >= 10-cleared;
+    if (isCleared && animate) {
+      const px = Number(node.dataset.x);
+      const py = Number(node.dataset.y);
+      const receptor = available.reduce((nearest, item) =>
+        Math.abs(Number(item.dataset.x) - px) < Math.abs(Number(nearest.dataset.x) - px) ? item : nearest);
+      const y = Number(receptor.dataset.y);
+      node.style.setProperty("--uptake-x", (Number(receptor.dataset.x) - px) + "px");
+      node.style.setProperty("--bind-y", (y + 22 - py) + "px");
+      node.style.setProperty("--uptake-y", (y - 31 - py) + "px");
+      node.style.setProperty("--delay", (i % 3 * 38) + "ms");
+    }
+    node.classList.toggle("binding", isCleared && animate);
+    node.classList.toggle("cleared", isCleared && !animate);
+  });
+  document.querySelector(".cell-scene").classList.add("uptake");
+  updateReadout("ldl-value", guide.ldl, " (" + difference(guide.ldl) + ")");
+}
+
+function showResult(guide) {
+  resetScene();
+  select(guide, Array.from(byId("guides").children).find(button => button.textContent === guide.id));
+  showEdit(guide);
+  updateProtein(guide);
+  updateReceptors(guide);
+  updateLdl(guide, false);
+  byId("scene-state").textContent = "Saved run";
+  byId("run-status").textContent = guide.id + " · Showing the selected result.";
+  byId("next-guide").hidden = false;
+}
+
 function animateRun(guide) {
   const editor = byId("editor-protein");
   editor.style.setProperty("--editor-x", (guide.position - 300) + "px");
@@ -691,37 +867,30 @@ function animateRun(guide) {
   };
   const stages = [
     () => {
-      byId("edit-mark").setAttribute("transform", "translate(" + guide.position + " 0)");
-      byId("edit-mark").setAttribute("visibility", "visible");
+      showEdit(guide);
       setStage("Illustrative edit", "An example DNA letter changes at the selected target.");
     },
     () => {
-      const shown = Math.max(1, Math.round(guide.activity/25));
-      document.querySelectorAll(".pcsk9-protein").forEach((node,i)=>node.classList.toggle("inactive", i >= shown));
-      updateReadout("protein-value", guide.activity);
+      updateProtein(guide);
       setStage("Protein activity", "Compare PCSK9 activity with the unedited baseline.");
     },
     () => {
-      const shown = Math.min(7, Math.round(guide.receptors/25));
-      document.querySelectorAll(".surface-receptor").forEach((node,i)=>node.classList.toggle("unused", i >= shown));
-      updateReadout("receptor-value", guide.receptors);
+      updateReceptors(guide);
       setStage("Receptor availability", "Compare LDL receptor availability at the cell surface.");
     },
     () => {
-      const cleared = Math.round((100-guide.ldl)/10);
-      document.querySelectorAll(".ldl-particle").forEach((node,i) => node.classList.toggle("cleared", i >= 10-cleared));
-      document.querySelector(".cell-scene").classList.add("uptake");
-      updateReadout("ldl-value", guide.ldl, " (" + difference(guide.ldl) + ")");
-      setStage("LDL uptake", "Watch LDL move from the blood toward the liver cell.");
+      updateLdl(guide, !reducedMotion.matches);
+      setStage("LDL uptake", "LDL particles bind receptors, then enter the liver cell.");
     }
   ];
   let stage = 0;
   function advance() {
     if (stage === stages.length) {
-      history = [guide.id, ...history.filter(id => id !== guide.id)];
-      renderHistory();
-      persist();
+      history.unshift(guide.id);
+      viewedRun = 0;
       running = false;
+      renderHistory(true);
+      persist();
       byId("run").disabled = false;
       for (const button of byId("guides").children) button.disabled = false;
       byId("next-guide").hidden = false;
@@ -739,6 +908,8 @@ function animateRun(guide) {
 byId("run").addEventListener("click", () => {
   if (!selected || running) return;
   running = true;
+  viewedRun = -1;
+  renderHistory();
   byId("run").disabled = true;
   for (const button of byId("guides").children) button.disabled = true;
   resetScene();
@@ -814,7 +985,9 @@ byId("reset").addEventListener("click", () => {
   running = false;
   selected = undefined;
   history = [];
+  viewedRun = -1;
   responses = {};
+  byId("discussion").close();
   persist();
   renderHistory();
   resetScene();
@@ -833,6 +1006,10 @@ byId("reset").addEventListener("click", () => {
   }
   for (const id of responseFields) byId(id).value = "";
   byId("guides").firstElementChild.focus();
+});
+
+byId("finish").addEventListener("click", () => {
+  if (!running && history.length) byId("discussion").showModal();
 });
 
 resetScene();

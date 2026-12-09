@@ -28,11 +28,11 @@ function renderMolecularArt() {
     '<svg viewBox="0 0 600 345" preserveAspectRatio="none" role="img" aria-labelledby="molecule-label"><title id="molecule-label">Fictional double-stranded DNA with paired bases and an RNA-guided editor above it</title><defs>'+
     '<linearGradient id="scope" x2="1" y2="1"><stop stop-color="#173a45"/><stop offset="1" stop-color="#10272d"/></linearGradient>'+
     '<radialGradient id="protein-light" cx=".28" cy=".2"><stop stop-color="#c5aee4"/><stop offset=".67" stop-color="#9b81c0"/><stop offset="1" stop-color="#6f5b98"/></radialGradient>'+
-    '<pattern id="grid" width="22" height="22" patternUnits="userSpaceOnUse"><path d="M22 0H0V22" fill="none" stroke="#6b9292" stroke-opacity=".13"/></pattern>'+
+    '<pattern id="grid" width="22" height="22" patternUnits="userSpaceOnUse"><path d="M22 0H0V22" fill="none" stroke="#6b9292" stroke-opacity=".055"/></pattern>'+
     '<filter id="scope-shadow" x="-.25" y="-.25" width="1.5" height="1.6"><feDropShadow dx="0" dy="6" stdDeviation="7" flood-color="#07191f" flood-opacity=".56"/></filter></defs>'+
     '<rect width="600" height="345" fill="url(#scope)"/><rect width="600" height="345" fill="url(#grid)"/>'+
     '<path d="M16 33V14h22m524 0h22v19M16 312v19h22m524 0h22v-19" fill="none" stroke="#8dafad" stroke-opacity=".6"/>'+
-    '<text x="30" y="43" fill="#b6d2c9" font-size="12" letter-spacing="2">FICTIONAL TARGET REGIONS</text><text x="570" y="43" fill="#b6d2c9" font-size="12" text-anchor="end">Double-stranded DNA</text>'+
+    '<text x="570" y="43" fill="#b6d2c9" font-size="12" text-anchor="end">Double-stranded DNA</text>'+
     '<g id="editor-carriage" transform="translate(300 95)"><g id="editor-protein" filter="url(#scope-shadow)">'+
     '<path d="M-69 7c-11-18 0-43 21-48 12-1 18 10 29 3 15-15 38-15 52 3 13-1 37 2 43 23 5 19-8 40-28 43-16 8-31-9-44-2-13 12-35 15-45 0-18 4-33-4-28-22Z" fill="url(#protein-light)" stroke="#d7c3ed" stroke-opacity=".75"/>'+
     '<path d="M-59 8c0-22 25-2 31-20s32-13 38 1 30-7 42 2m-99 31c9 3 15-8 24-8s17 14 32 7 20-14 36-9" fill="none" stroke="#ddcbed" stroke-opacity=".58" stroke-width="5" stroke-linecap="round"/>'+
@@ -74,11 +74,14 @@ function renderCellArt() {
     '<path d="M0 226q92-8 175 1t192-5q115-14 233-2v82H0Z" fill="url(#blood-fill)"/>'+
     '<path d="M0 226q92-8 175 1t192-5q115-14 233-2m-600 75q83 6 169-2t197 0q122 11 234 0" fill="none" stroke="#bf817d" stroke-width="6"/>'+
     artAt(redCell,98,271,.82,13)+artAt(redCell,458,258,.8,-14)+artAt(redCell,572,278,.84,4)+
-    '<g id="lipid-pool">'+ldlCoordinates.map(([x,y],i)=>'<g class="ldl-particle" data-particle="'+i+'" style="--uptake-y:'+(-y+176)+'px;--uptake-x:'+(402-x)+'px">'+artAt(lipidParticle,x,y,.59)+'</g>').join("")+'</g>'+
-    '<g id="receptor-pool">'+receptors.map((x,i)=>'<g class="surface-receptor'+(i>=4?' unused':'')+'">'+artAt(receptorShape,x,212-Math.sin(i*.9)*5,.57)+'</g>').join("")+'</g>'+
-    '<g id="pcsk9-pool">'+pcsk9.map(([x,y],i)=>'<g class="pcsk9-protein">'+artAt(proteinFold,x,y-(i%2)*4,.42)+'</g>').join("")+'</g>'+
+    '<g id="lipid-pool">'+ldlCoordinates.map(([x,y])=>'<g class="ldl-particle" data-x="'+x+'" data-y="'+y+'">'+artAt(lipidParticle,x,y,.59)+'</g>').join("")+'</g>'+
+    '<g id="receptor-pool"><title>LDL receptors on the liver cell membrane bind LDL particles for uptake.</title>'+receptors.map((x,i)=>{
+      const y = 207-Math.sin(i*.9)*5;
+      return '<g class="surface-receptor'+(i>=4?' unused':'')+'" data-x="'+x+'" data-y="'+y+'">'+artAt('<g transform="scale(1 -1)">'+receptorShape+'</g>',x,y,.57)+'</g>';
+    }).join("")+'</g>'+
+    '<g id="pcsk9-pool"><title>PCSK9 activity influences how many LDL receptors remain available at the cell surface.</title>'+pcsk9.map(([x,y],i)=>'<g class="pcsk9-protein">'+artAt(proteinFold,x,y-(i%2)*4,.42)+'</g>').join("")+'</g>'+
     '<g id="uptake" opacity="0"><path d="M285 250c0-17 17-18 17-39m-5 5 5-6 6 5" fill="none" stroke="#2c755c" stroke-width="2" stroke-linecap="round"/>'+artAt(vesicle,305,158,1.15)+artAt(lipidParticle,305,158,.43)+'</g>'+
-    '<g fill="#234439" font-size="14" font-weight="640"><text x="23" y="28">Liver cell</text><text x="488" y="115">Cell membrane</text><text x="448" y="146">LDL receptor</text><text x="488" y="171">PCSK9</text><text x="22" y="249">Blood vessel</text><text id="uptake-label" x="318" y="165" opacity="0">LDL uptake</text></g>'+
-    '<path d="M525 120v66m-79-37-37 52m76-33-19 9" stroke="#547c6d" stroke-width="1.1" fill="none"/>'+
+    '<g fill="#234439" font-size="14" font-weight="640"><text x="23" y="28">Liver cell</text><text x="448" y="146">LDL receptor</text><text x="488" y="171">PCSK9</text><text x="22" y="249">Blood vessel</text><text id="uptake-label" x="318" y="165" opacity="0">LDL uptake</text></g>'+
+    '<path d="M446 149l-37 52m76-33-19 9" stroke="#547c6d" stroke-width="1.1" fill="none"/>'+
     '</svg>';
 }
