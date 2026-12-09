@@ -22,3 +22,7 @@ From `teaching-lab/`, run `node _source/build.cjs --student index.html` to rebui
 - `_source/dist/style.css`, `_source/dist/app.js` and `_source/index.template.html` define the interface.
 
 D3, TopoJSON Client and Natural Earth boundaries via world-atlas are bundled. Their license notices are in `_source/dist/`.
+
+## The Kuru Mystery
+
+[Open the public activity](https://raphdl.github.io/22240-CRISPR/teaching-lab/kuru.html). Participant records and carrier frequencies are fictional teaching data.

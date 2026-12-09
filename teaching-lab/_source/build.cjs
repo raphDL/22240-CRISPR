@@ -53,3 +53,13 @@ for (const module of ["clinical", "lab"]) {
       (read("activity-clock.js") + "\n" + read(module + ".js")).replace(/<\/script/gi, "<\\/script") + "\n</script>");
   fs.writeFileSync(path.join(path.dirname(out), module + ".html"), page);
 }
+
+const kuru = read("kuru.template.html")
+  .replace("<!-- KURU STYLES -->", () => "<style>\n" + read("kuru.css") + "</style>")
+  .replace("<!-- KURU APPLICATION -->", () => data("kuru-data", read("kuru-data.json")) + "\n<script>\n" + read("kuru.js") + "\n</script>");
+const kuruDir = path.dirname(out);
+fs.writeFileSync(path.join(kuruDir, "kuru.html"), kuru);
+for (const asset of ["kuru-highlands.jpg", "kuru-ambience.wav"]) {
+  const target = path.join(kuruDir, asset);
+  fs.copyFileSync(path.join(root, "assets", asset), target);
+}

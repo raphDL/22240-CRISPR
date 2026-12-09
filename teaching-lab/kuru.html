@@ -1,0 +1,671 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Kuru Mystery · DTU Teaching Lab</title>
+<style>
+:root {
+  color-scheme: light;
+  --paper: #f7f5eb;
+  --ink: #232b25;
+  --muted: #515c53;
+  --green: #214638;
+  --line: #c9cfc5;
+  font: 16px/1.5 system-ui, sans-serif;
+  background: var(--paper);
+  color: var(--ink);
+}
+* { box-sizing: border-box; }
+body, figure, fieldset { margin: 0; }
+[hidden] { display: none !important; }
+a { color: inherit; text-underline-offset: .2em; }
+button, select, input, textarea { font: inherit; color: inherit; }
+button, select { min-height: 44px; padding: .48rem .8rem; border: 1px solid currentColor; border-radius: 3px; background: transparent; }
+button { cursor: pointer; }
+button:disabled { opacity: .53; cursor: default; }
+button:hover:not(:disabled) { background: #dce5d8; color: var(--green); }
+.primary { background: var(--green); color: #fff; border-color: var(--green); font-weight: 650; }
+.primary:hover:not(:disabled) { background: #315d4c; color: #fff; }
+:focus-visible { outline: 3px solid #a56c38; outline-offset: 3px; }
+h1, h2, h3, .subtitle { font-family: Georgia, serif; font-weight: 500; line-height: 1.08; margin: 0; }
+h2 { font-size: clamp(2rem,4vw,3rem); }
+h3 { font-size: 1.45rem; }
+p { margin: .65rem 0 1rem; }
+.opening {
+  position: relative; isolation: isolate; display: grid; align-content: space-between;
+  min-height: 100svh; padding: clamp(1.25rem,5vw,4.5rem); color: #fffdf2;
+  background: #142b21 url("kuru-highlands.jpg") center 48% / cover no-repeat;
+  overflow: hidden;
+}
+.opening::before, .opening::after { position: absolute; inset: 0; content: ""; z-index: -1; pointer-events: none; }
+.opening::before { background: linear-gradient(90deg,#0b201aee 0%,#142b21bc 36%,#10241e40), linear-gradient(0deg,#10251ae0,transparent 58%); }
+.opening::after { background: radial-gradient(ellipse at 70% 50%, #f6fded45, transparent 55%); opacity: .25; animation: mist 18s ease-in-out infinite alternate; }
+@keyframes mist { to { transform: translateX(10%) scale(1.15); opacity: .65; } }
+.opening-header, .work-head { display: flex; align-items: center; justify-content: space-between; gap: .75rem; }
+.opening-header button { color: #fffdf2; background: #162f26a8; font-size: .82rem; }
+.opening-copy { max-width: 37rem; padding: clamp(2rem,8vh,6rem) 0; }
+.eyebrow { font-size: .78rem; font-weight: 750; letter-spacing: .15em; text-transform: uppercase; }
+.opening h1 { font-size: clamp(3.35rem,9vw,7.8rem); line-height: .96; letter-spacing: -.055em; }
+.opening .subtitle { font-size: clamp(1.55rem,4vw,2.4rem); margin: 1.1rem 0; }
+.opening .primary { margin-top: .45rem; background: #f7f4e3; color: #1c3e31; border-color: #f7f4e3; padding-inline: 1.25rem; }
+.image-credit { font-size: .73rem; margin: 0; }
+#workstation { max-width: 1060px; margin: auto; padding: 1.4rem clamp(1rem, 5vw, 3rem) 3rem; animation: appear .24s ease-out; }
+@keyframes appear { from { opacity: 0; } }
+.work-head { align-items: end; padding-bottom: 1rem; }
+.work-head a, .note, .mission span { font-size: .85rem; color: var(--muted); }
+.work-head h1 { font-size: clamp(1.65rem,5vw,2.65rem); margin-top: .35rem; }
+#reset { font-size: .8rem; min-width: max-content; }
+.mission { border-block: 1px solid var(--line); display: flex; align-items: baseline; flex-wrap: wrap; gap: .15rem 1rem; padding: .7rem 0; }
+.mission strong { color: var(--green); }
+.mission p { margin: 0; }
+.tool-nav { display: grid; grid-template-columns: repeat(4,1fr); gap: .4rem; margin: 1.1rem 0 1.8rem; }
+.tool-nav button { border-color: var(--line); font-weight: 640; }
+.tool-nav button[aria-current] { color: #fff; background: var(--green); border-color: var(--green); }
+.tool { max-width: 53rem; }
+.tool > p { max-width: 47rem; }
+fieldset { border: 0; padding: 0; min-width: 0; }
+.gene-label { font-weight: 650; margin-bottom: .35rem; }
+#samples { max-width: none; }
+.field-banner {
+  padding: clamp(1.05rem,3vw,2rem); color: #fffdf2;
+  background: linear-gradient(90deg,#172e26ee,#172e2670), url("kuru-highlands.jpg") center 48% / cover;
+}
+.field-banner p { margin: .45rem 0 0; }
+.field-layout { display: grid; grid-template-columns: minmax(0,1.65fr) minmax(0,1fr); gap: 1.15rem; align-items: start; }
+.field-layout > div { grid-row: span 2; }
+#registry { display: grid; grid-template-columns: repeat(7,minmax(0,1fr)); gap: .3rem; padding-top: .65rem; }
+#registry button { display: grid; justify-items: center; gap: .3rem; padding: .5rem .15rem; border-color: transparent; color: var(--green); font-size: .73rem; font-variant-numeric: tabular-nums; }
+#registry button[aria-expanded="true"] { border-color: var(--green); }
+#registry button.recruited { background: #dce5d8; font-weight: 750; }
+.silhouette { color: var(--cohort); position: relative; display: block; width: 1.6rem; height: 1.83rem; }
+.silhouette::before, .silhouette::after { position: absolute; content: ""; background: currentColor; left: 50%; transform: translateX(-50%); }
+.silhouette::before { top: 0; width: .68rem; height: .68rem; border-radius: 50%; }
+.silhouette::after { bottom: 0; width: 1.4rem; height: 1.05rem; border-radius: .75rem .75rem .16rem .16rem; }
+#record, #study { padding: .85rem 0; border-top: 1px solid var(--line); }
+#record dl, #study dl { display: grid; grid-template-columns: auto 1fr; gap: .25rem .7rem; font-size: .9rem; }
+#record dt { color: var(--muted); }
+#record dd, #study dd { margin: 0; }
+#study dd { font-weight: 700; justify-self: end; }
+#study-total { font-size: .86rem; margin-bottom: .4rem; }
+#recruited { display: flex; flex-wrap: wrap; gap: .3rem; margin-bottom: .7rem; }
+#recruited:empty { display: none; }
+#recruited button { padding: .3rem .5rem; border-color: var(--line); }
+#record-heading { scroll-margin-block: .7rem; }
+.bar[data-high] span { bottom: calc(var(--value) - 1.35rem); color: white; }
+.dots { display: flex; flex-wrap: wrap; gap: .24rem; max-width: 9rem; margin-top: .55rem; }
+.person { width: .56rem; height: .56rem; border: 1px solid var(--cohort); border-radius: 50%; }
+.person.carrier { background: var(--cohort); }
+.analysis-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
+.gene-label { display: block; margin-top: .8rem; }
+.group-legend { display: flex; flex-wrap: wrap; gap: .3rem 1rem; padding: 0; list-style: none; font-size: .78rem; margin: .5rem 0 0; }
+.group-legend li::before { display: inline-block; content: ""; width: .72em; height: .72em; background: var(--cohort); margin-right: .4em; }
+.chart-figure { border-block: 1px solid var(--line); padding: .6rem 0; }
+figcaption { font-weight: 650; }
+.plot { display: grid; grid-template-columns: 3.2rem 1fr; margin-top: .7rem; }
+.axis { display: flex; flex-direction: column; justify-content: space-between; height: calc(10rem + 1em); font-size: .75rem; color: var(--muted); }
+#variant-picker { margin: .85rem 0; }
+#variant-picker legend { font-weight: 650; margin-bottom: .35rem; }
+.variant-options { display: flex; flex-wrap: wrap; gap: .4rem; }
+.variant-options button { min-width: 3.8rem; border-color: var(--line); }
+.variant-options button[aria-pressed="true"] { background: var(--green); color: #fff; border-color: var(--green); }
+.columns { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0,1fr); gap: .3rem; padding-top: .55rem; background: repeating-linear-gradient(to bottom,transparent 0 calc(2.5rem - 1px),var(--line) calc(2.5rem - 1px) 2.5rem) 0 .55rem / 100% 10rem no-repeat; }
+.chart-column { min-width: 0; text-align: center; }
+.bar-label { margin-top: .2rem; font-size: .83rem; font-weight: 650; line-height: 1.2; }
+.bar-label small { display: block; margin-top: .2rem; color: var(--muted); font-weight: 400; }
+.bar { display: block; position: relative; width: min(65%,4.5rem); height: 10rem; margin-inline: auto; padding: 0; min-height: 0; border: 0; border-radius: 0; background: transparent; }
+.bar:hover:not(:disabled) { background: #2239240e; }
+.bar::before { content: ""; position: absolute; inset: auto 0 0; height: max(2px,var(--value)); background: var(--cohort); }
+.bar span { position: absolute; left: 50%; transform: translateX(-50%); bottom: calc(var(--value) + .21rem); font-size: clamp(.64rem,2.2vw,.86rem); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.bar-detail { margin: .45rem 0 0; min-height: 2.5em; }
+details { margin: .85rem 0; }
+summary { cursor: pointer; font-weight: 640; color: var(--green); padding-block: .35rem; }
+#people section { border-top: 1px solid var(--line); padding: .6rem 0; }
+.individual-row { display: flex; flex-wrap: wrap; gap: .3rem 1rem; margin: .3rem 0; font-size: .9rem; }
+.individual-row .dots { margin: .4rem 0 0; }
+.notebook-fields { display: grid; grid-template-columns: 1fr 1fr; gap: .65rem; margin: .85rem 0; }
+#notebook label { font-weight: 650; display: block; }
+#notebook input, #notebook textarea { width: 100%; border: 1px solid #8e9b90; border-radius: 3px; background: #fffdf5; font-weight: 400; padding: .5rem; margin-top: .3rem; }
+#notebook textarea { display: block; resize: vertical; margin-bottom: .85rem; }
+#research { border-top: 1px solid var(--line); margin-top: 1rem; padding-top: 1rem; }
+.reflection { padding-top: clamp(.5rem,5vw,3rem); }
+.reflection p:not(.eyebrow) { font: 1.4rem/1.4 Georgia,serif; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+@media (max-width: 610px) {
+  .tool-nav { grid-template-columns: repeat(2,1fr); margin-bottom: 1.2rem; }
+  .notebook-fields { grid-template-columns: 1fr; }
+  .work-head { align-items: center; }
+}
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; } }
+
+@media (max-width: 760px) {
+  .field-layout { grid-template-columns: 1fr; gap: .75rem; }
+  .field-layout > div { grid-row: auto; }
+}
+@media (min-width: 1050px) {
+  #workstation:has(#samples:not([hidden])) { max-width: 1280px; }
+  .field-layout { grid-template-columns: minmax(0,1.65fr) minmax(0,1fr) minmax(0,.95fr); }
+  .field-layout > div { grid-row: auto; }
+}
+</style>
+</head>
+<body>
+<section class="opening" id="opening" aria-labelledby="title">
+  <header class="opening-header"><a href="index.html">DTU Teaching Lab</a><button type="button" id="sound" aria-pressed="false" hidden>Forest ambience off</button></header>
+  <div class="opening-copy">
+    <p class="eyebrow">A genetic expedition</p>
+    <h1 id="title">The Kuru Mystery</h1>
+    <p class="subtitle">Why did some people survive?</p>
+    <p>Papua New Guinea. During the twentieth century, a devastating neurological disease affected the Fore people. Although many exposed individuals developed the disease, others remained healthy.</p>
+    <p>Could their DNA explain why?</p>
+    <button class="primary" id="begin" type="button">Begin expedition</button>
+  </div>
+  <p class="image-credit">Papua New Guinea highlands · Generated landscape illustration</p>
+</section>
+<main id="workstation" hidden>
+  <header class="work-head">
+    <div><a href="index.html">DTU Teaching Lab</a><h1>The Kuru Mystery</h1></div>
+    <button type="button" id="reset">Reset investigation</button>
+  </header>
+  <div class="mission"><strong>Your mission</strong><p>Identify a genetic variant that could explain why some individuals survived kuru.</p><span>3–4 min investigation · 1–2 min discussion</span></div>
+  <nav class="tool-nav" aria-label="Research tools">
+    <button type="button" data-tool="samples" aria-controls="samples">Population samples</button>
+    <button type="button" data-tool="analysis" aria-controls="analysis">Genetic analysis</button>
+    <button type="button" data-tool="notebook" aria-controls="notebook">Research notebook</button>
+    <button type="button" data-tool="resources" aria-controls="resources">Scientific resources</button>
+  </nav>
+  <section class="tool" id="samples" aria-labelledby="samples-heading" hidden>
+    <div class="field-banner">
+      <h2 id="samples-heading" tabindex="-1">Population samples</h2>
+      <p>Inspect a record, then decide who belongs in your study.</p>
+    </div>
+    <p class="note">Fictional teaching records · ages are at the time of the record.</p>
+    <div class="field-layout">
+      <div>
+        <h3>Field registry</h3>
+        <ul class="group-legend" id="registry-legend" aria-label="Participant groups"></ul>
+        <div id="registry" aria-label="Fictional participants"></div>
+      </div>
+      <section id="record" aria-labelledby="record-heading">
+        <h3 id="record-heading" tabindex="-1">Medical record</h3>
+        <p id="record-empty">Select a silhouette to inspect a record.</p>
+        <div id="record-detail" hidden>
+          <dl id="record-fields"></dl>
+          <button type="button" class="primary" id="recruit"></button>
+        </div>
+      </section>
+      <section id="study" aria-labelledby="study-heading">
+        <h3 id="study-heading">Your study population</h3>
+        <p id="study-total" role="status"></p>
+        <dl id="study-counts"></dl>
+        <div id="recruited" aria-label="Recruited participants"></div>
+        <button class="primary" type="button" data-tool="analysis">Open genetic analysis</button>
+      </section>
+    </div>
+  </section>
+  <section class="tool" id="analysis" aria-labelledby="analysis-heading" hidden>
+    <h2 id="analysis-heading" tabindex="-1">Genetic analysis</h2>
+    <p>Choose a variant and compare how common it is in each group. A carrier has at least one copy.</p>
+    <p id="analysis-cohorts" class="note"></p>
+    <button type="button" data-tool="samples">Review study population</button>
+    <label class="gene-label" for="gene">Candidate gene</label>
+    <div class="analysis-actions"><select id="gene"><option value="">Choose a gene</option></select><button class="primary" id="analyse" type="button" disabled>Analyse genetic variation</button></div>
+    <p id="analysis-status" class="note" role="status"></p>
+    <div id="results" hidden>
+      <p class="note">Simulated teaching data inspired by published research · all individuals and frequencies are fictional.</p>
+      <fieldset id="variant-picker"><legend>Variant to compare</legend><div class="variant-options"></div></fieldset>
+      <div id="chart"></div>
+      <details id="individuals"><summary>View individual carriers and non-carriers</summary><div id="people"></div></details>
+    </div>
+    <details class="hint"><summary>Need a hint?</summary><p>Look for a difference between two groups with similar exposure histories. A difference between exposed and unexposed groups alone can have several explanations.</p></details>
+  </section>
+  <section class="tool" id="notebook" aria-labelledby="notebook-heading" hidden>
+    <h2 id="notebook-heading" tabindex="-1">Research notebook</h2>
+    <p class="note">Saved locally on this device.</p>
+    <button type="button" id="copy-comparison" disabled>Record current comparison</button>
+    <div class="notebook-fields">
+      <label>Populations compared<input data-field="populations" maxlength="160"></label>
+      <label>Gene investigated<input data-field="gene" maxlength="20"></label>
+      <label>Candidate genetic variant<input data-field="variant" maxlength="30"></label>
+      <label>Evidence supporting your hypothesis<input data-field="evidence" maxlength="250"></label>
+    </div>
+    <label for="explanation">Why do you think some individuals survived kuru?</label>
+    <textarea id="explanation" data-field="explanation" rows="2" maxlength="450" placeholder="One or two sentences"></textarea>
+    <button class="primary" type="button" id="reveal">Compare with published research</button>
+    <article id="research" hidden>
+      <h3 tabindex="-1">What the research found</h3>
+      <p><strong>Association in people.</strong> In 2009, Mead and colleagues identified a naturally occurring variant, G127V, in the gene <i>PRNP</i>. Its pattern among people exposed to kuru was consistent with protection. The variant explains only some survivors and was found in a subset of the people studied. Variation at another position in the same protein, position 129, also influences susceptibility.</p>
+      <p><strong>Functional evidence.</strong> G127V changes one building block in the prion protein. Kuru involves a chain reaction in which misfolded proteins cause other proteins to misfold. In a later mouse study, Asante and colleagues found strong experimental evidence that the variant protected against kuru. The human association and the animal experiment answer different questions.</p>
+      <ul><li><a href="https://doi.org/10.1056/NEJMoa0809716" target="_blank" rel="noopener noreferrer">Mead et al., New England Journal of Medicine (2009)</a></li><li><a href="https://doi.org/10.1038/nature14510" target="_blank" rel="noopener noreferrer">Asante et al., Nature (2015)</a></li></ul>
+      <button class="primary" type="button" id="reflect">Final reflection</button>
+    </article>
+  </section>
+  <section class="tool" id="resources" aria-labelledby="resources-heading" hidden>
+    <h2 id="resources-heading" tabindex="-1">Scientific resources</h2>
+    <p>Not sure which gene to investigate? Scientists use existing research to guide their experiments.</p>
+    <ul><li><a href="https://pubmed.ncbi.nlm.nih.gov/" target="_blank" rel="noopener noreferrer">Search PubMed</a></li><li><a href="https://scholar.google.com/" target="_blank" rel="noopener noreferrer">Search Google Scholar</a></li></ul>
+    <details class="hint"><summary>Need a starting point?</summary><p>Search for the disease name and one candidate gene. Skim the title and abstract for evidence linking the gene to the disease.</p></details>
+  </section>
+  <section class="tool reflection" id="reflection" aria-labelledby="reflection-heading" hidden>
+    <p class="eyebrow">Classroom discussion</p>
+    <h2 id="reflection-heading" tabindex="-1">Nature has already discovered genetic protection against disease.</h2>
+    <p>What if we could reproduce this protection in someone who was not born with the variant?</p>
+    <button type="button" data-tool="notebook">Back to research notebook</button>
+  </section>
+</main>
+<script type="application/json" id="kuru-data">{
+  "cohorts": [
+    {
+      "id": "survivors",
+      "name": "Exposed, remained healthy",
+      "short": "Exposed survivors",
+      "description": "Known exposure \u00b7 no kuru observed",
+      "color": "#3f5d80"
+    },
+    {
+      "id": "cases",
+      "name": "Exposed, developed kuru",
+      "short": "Exposed cases",
+      "description": "Known exposure \u00b7 developed kuru",
+      "color": "#985731"
+    },
+    {
+      "id": "comparison",
+      "name": "Healthy, no known exposure",
+      "short": "No known exposure",
+      "description": "No known exposure \u00b7 no kuru observed",
+      "color": "#766580"
+    }
+  ],
+  "genes": {
+    "APP": [
+      "A1",
+      "A2",
+      "A3"
+    ],
+    "MAPT": [
+      "M1",
+      "M2",
+      "M3"
+    ],
+    "PRNP": [
+      "P1",
+      "G127V",
+      "P3"
+    ],
+    "SNCA": [
+      "N1",
+      "N2",
+      "N3"
+    ],
+    "SOD1": [
+      "S1",
+      "S2",
+      "S3"
+    ]
+  }
+,
+  "participants": [
+    {"id": "P01", "age": 29, "group": "survivors", "dna": true, "carriers": ["A1", "M1", "G127V", "P3", "N3"]},
+    {"id": "P02", "age": 34, "group": "cases", "dna": true, "carriers": ["A1"]},
+    {"id": "P03", "age": 41, "group": "comparison", "dna": true, "carriers": ["A2", "A3", "M3"]},
+    {"id": "P04", "age": 52, "group": "survivors", "dna": true, "carriers": ["A2", "M3", "P3", "S1"]},
+    {"id": "P05", "age": 48, "group": "cases", "dna": false},
+    {"id": "P06", "age": 57, "group": "comparison", "dna": true, "carriers": ["A2", "A3", "M2", "P1", "N1"]},
+    {"id": "P07", "age": 38, "group": "cases", "dna": true, "carriers": ["A1", "A2", "A3", "M1", "M2"]},
+    {"id": "P08", "age": 61, "group": "comparison", "dna": true, "carriers": ["A1", "A2", "M2", "P3", "N3"]},
+    {"id": "P09", "age": 44, "group": "survivors", "dna": true, "carriers": ["A2", "M2", "P3", "N3", "S3"]},
+    {"id": "P10", "age": 55, "group": "cases", "dna": true, "carriers": ["M2", "S1"]},
+    {"id": "P11", "age": 33, "group": "comparison", "dna": true, "carriers": ["A3", "M2", "M3", "N1"]},
+    {"id": "P12", "age": 49, "group": "survivors", "dna": true, "carriers": ["M1", "M2", "M3", "P1", "G127V", "P3"]},
+    {"id": "P13", "age": 46, "group": "comparison", "dna": true, "carriers": ["A1", "M1", "N2", "N3", "S3"]},
+    {"id": "P14", "age": 54, "group": "survivors", "dna": false},
+    {"id": "P15", "age": 39, "group": "cases", "dna": true, "carriers": ["A3", "M3", "N2", "S1"]},
+    {"id": "P16", "age": 43, "group": "comparison", "dna": true, "carriers": ["P3", "N1", "N2", "N3", "S1", "S2"]},
+    {"id": "P17", "age": 51, "group": "survivors", "dna": true, "carriers": ["P1", "N2", "N3", "S3"]},
+    {"id": "P18", "age": 36, "group": "cases", "dna": true, "carriers": ["M1", "N2", "S2"]},
+    {"id": "P19", "age": 59, "group": "survivors", "dna": true, "carriers": ["A1", "A3", "N2"]},
+    {"id": "P20", "age": 47, "group": "cases", "dna": true, "carriers": ["M3", "P3", "N2", "S2"]},
+    {"id": "P21", "age": 32, "group": "comparison", "dna": true, "carriers": ["S1", "S2", "S3"]},
+    {"id": "P22", "age": 63, "group": "survivors", "dna": true, "carriers": ["P1", "N1", "N2", "S2", "S3"]},
+    {"id": "P23", "age": 45, "group": "cases", "dna": false},
+    {"id": "P24", "age": 56, "group": "survivors", "dna": true, "carriers": ["A1", "A3", "M3", "P3", "S2"]},
+    {"id": "P25", "age": 35, "group": "cases", "dna": true, "carriers": ["N3", "S2", "S3"]},
+    {"id": "P26", "age": 58, "group": "comparison", "dna": true, "carriers": []},
+    {"id": "P27", "age": 50, "group": "survivors", "dna": true, "carriers": ["A3", "G127V", "N1", "S1"]},
+    {"id": "P28", "age": 42, "group": "cases", "dna": true, "carriers": ["M3", "P1", "P3", "N1", "N3"]}
+  ]
+}
+</script>
+<script>
+"use strict";
+
+const byId = id => document.getElementById(id);
+const {cohorts, participants, genes} = JSON.parse(byId("kuru-data").textContent);
+const key = "dtu-kuru-expedition";
+const empty = () => ({recruited: [], gene: "", variant: "", analysed: false, notes: {}, revealed: false});
+let state = empty();
+try { state = {...state, ...JSON.parse(localStorage.getItem(key))}; } catch {}
+function save() {
+  try { localStorage.setItem(key, JSON.stringify(state)); } catch {}
+}
+
+function node(tag, value) {
+  const item = document.createElement(tag);
+  if (value !== undefined) item.textContent = value;
+  return item;
+}
+
+const tools = [...document.querySelectorAll(".tool")];
+const navButtons = [...document.querySelectorAll(".tool-nav button")];
+function openTool(id) {
+  for (const tool of tools) tool.hidden = tool.id !== id;
+  for (const button of navButtons) {
+    if (button.dataset.tool === id) button.setAttribute("aria-current", "true");
+    else button.removeAttribute("aria-current");
+  }
+  byId(id).querySelector("h2").focus({preventScroll: true});
+  window.scrollTo(0, 0);
+}
+document.querySelectorAll("[data-tool]").forEach(button => {
+  button.addEventListener("click", () => openTool(button.dataset.tool));
+});
+
+const ambience = new Audio("kuru-ambience.wav");
+ambience.preload = "none";
+ambience.loop = true;
+const sound = byId("sound");
+sound.hidden = false;
+function updateSound() {
+  sound.textContent = ambience.paused ? "Forest ambience off" : "Forest ambience on";
+  sound.setAttribute("aria-pressed", String(!ambience.paused));
+}
+sound.addEventListener("click", async () => {
+  if (ambience.paused) {
+    try { await ambience.play(); } catch { sound.textContent = "Forest ambience unavailable"; return; }
+  } else ambience.pause();
+  updateSound();
+});
+byId("begin").addEventListener("click", () => {
+  ambience.pause();
+  updateSound();
+  byId("opening").hidden = true;
+  byId("workstation").hidden = false;
+  openTool("samples");
+});
+
+function dots(people, variant) {
+  const group = node("span");
+  group.className = "dots";
+  for (const person of people) {
+    const dot = node("span");
+    dot.className = "person";
+    const carrier = person.carriers.includes(variant);
+    if (carrier) dot.classList.add("carrier");
+    dot.title = person.id + (carrier ? " · carrier" : " · non-carrier");
+    group.append(dot);
+  }
+  group.setAttribute("aria-hidden", "true");
+  return group;
+}
+
+const gene = byId("gene");
+for (const name of Object.keys(genes)) gene.append(new Option(name, name));
+const registry = byId("registry");
+const record = byId("record");
+const recruit = byId("recruit");
+const cohortFor = person => cohorts.find(cohort => cohort.id === person.group);
+let inspected = null;
+
+function isRecruited(person) {
+  return state.recruited.includes(person.id);
+}
+
+function showRecord(person) {
+  inspected = person;
+  const cohort = cohortFor(person);
+  byId("record-heading").textContent = "Medical record · " + person.id;
+  byId("record-empty").hidden = true;
+  byId("record-detail").hidden = false;
+  const fields = byId("record-fields");
+  fields.replaceChildren();
+  for (const [label, value] of [
+    ["Age", person.age + " years"],
+    ["Exposure history", cohort.id === "comparison" ? "No known exposure" : "Known exposure"],
+    ["Clinical outcome", cohort.id === "cases" ? "Developed kuru" : "No kuru observed"],
+    ["DNA sample", person.dna ? "Available" : "Unavailable · excluded from genetic analysis"]
+  ]) fields.append(node("dt", label), node("dd", value));
+  recruit.textContent = isRecruited(person) ? "Remove from study" : "Recruit into study";
+  for (const button of registry.children) button.setAttribute("aria-expanded", String(button.dataset.person === person.id));
+}
+
+function inspect(person) {
+  showRecord(person);
+  byId("record-heading").focus({preventScroll: true});
+  if (matchMedia("(max-width: 760px)").matches) record.scrollIntoView({block: "nearest"});
+}
+
+function participantButton(person, inStudy = false) {
+  const button = node("button");
+  button.type = "button";
+  button.dataset.person = person.id;
+  button.setAttribute("aria-controls", "record");
+  button.setAttribute("aria-label", "View medical record " + person.id + ", " + cohortFor(person).short);
+  button.style.setProperty("--cohort", cohortFor(person).color);
+  if (!inStudy) {
+    const silhouette = node("span");
+    silhouette.className = "silhouette";
+    silhouette.setAttribute("aria-hidden", "true");
+    button.append(silhouette);
+  }
+  button.append(node("span", person.id));
+  button.addEventListener("click", () => inspect(person));
+  return button;
+}
+
+for (const person of participants) registry.append(participantButton(person));
+for (const cohort of cohorts) {
+  const item = node("li", cohort.short);
+  item.style.setProperty("--cohort", cohort.color);
+  byId("registry-legend").append(item);
+}
+
+recruit.addEventListener("click", () => {
+  state.recruited = isRecruited(inspected) ? state.recruited.filter(id => id !== inspected.id) : [...state.recruited, inspected.id];
+  updateStudy();
+  updateAnalysis();
+});
+
+function studyPopulation() {
+  return participants.filter(isRecruited);
+}
+
+function updateStudy() {
+  const population = studyPopulation();
+  const sampled = population.filter(person => person.dna).length;
+  byId("study-total").textContent = population.length + " recruited · " + sampled + " DNA samples";
+  const counts = byId("study-counts");
+  counts.replaceChildren();
+  const labels = ["Exposed survivors", "Kuru patients", "No known exposure"];
+  for (const [index, cohort] of cohorts.entries()) {
+    counts.append(node("dt", labels[index]), node("dd", population.filter(person => person.group === cohort.id).length));
+  }
+  byId("recruited").replaceChildren(...population.map(person => participantButton(person, true)));
+  for (const [index, button] of Array.from(registry.children).entries()) {
+    const person = participants[index];
+    const selected = isRecruited(person);
+    button.classList.toggle("recruited", selected);
+    button.setAttribute("aria-label", "View medical record " + person.id + ", " + cohortFor(person).short + (selected ? ", recruited into study" : ""));
+    button.setAttribute("aria-expanded", String(inspected?.id === button.dataset.person));
+  }
+  if (inspected) showRecord(inspected);
+}
+
+function selectedCohorts() {
+  const sampled = studyPopulation().filter(person => person.dna);
+  return cohorts.map(cohort => ({
+    ...cohort,
+    members: sampled.filter(person => person.group === cohort.id)
+  })).filter(cohort => cohort.members.length);
+}
+
+const results = byId("results");
+const chart = byId("chart");
+const people = byId("people");
+const variantOptions = byId("variant-picker").querySelector(".variant-options");
+
+function updateVariantOptions() {
+  const variants = genes[state.gene];
+  if (!variants.includes(state.variant)) state.variant = variants[0];
+  variantOptions.replaceChildren();
+  for (const variant of variants) {
+    const button = node("button", variant);
+    button.type = "button";
+    button.setAttribute("aria-pressed", String(variant === state.variant));
+    button.addEventListener("click", () => {
+      state.variant = variant;
+      for (const option of variantOptions.children) option.setAttribute("aria-pressed", String(option === button));
+      drawChart();
+      save();
+    });
+    variantOptions.append(button);
+  }
+}
+
+function drawChart() {
+  const variant = state.variant;
+  const figure = node("figure");
+  figure.className = "chart-figure";
+  const caption = node("figcaption", variant + " carriers by group");
+  caption.tabIndex = -1;
+  figure.append(caption);
+  const plot = node("div");
+  plot.className = "plot";
+  const axis = node("div");
+  axis.className = "axis";
+  axis.setAttribute("aria-hidden", "true");
+  for (const value of [100, 75, 50, 25, 0]) axis.append(node("span", value + "%"));
+  const columns = node("div");
+  columns.className = "columns";
+  const detail = node("p", "Select a bar to see its cohort and carrier count.");
+  detail.className = "note bar-detail";
+  detail.setAttribute("aria-live", "polite");
+  people.replaceChildren(node("p", "Filled symbol: carrier. Open symbol: non-carrier."));
+  for (const cohort of selectedCohorts()) {
+    const total = cohort.members.length;
+    const n = cohort.members.filter(person => person.carriers.includes(variant)).length;
+    const percent = Number((n * 100 / total).toFixed(1));
+    const column = node("div");
+    column.className = "chart-column";
+    column.style.setProperty("--cohort", cohort.color);
+    const bar = node("button");
+    bar.type = "button";
+    bar.className = "bar";
+    if (percent >= 90) bar.dataset.high = "";
+    bar.style.setProperty("--value", percent + "%");
+    bar.setAttribute("aria-label", `${variant}, ${cohort.short}, ${n} of ${total} carriers, ${percent}%`);
+    const amount = node("span", percent + "%");
+    amount.setAttribute("aria-hidden", "true");
+    const describe = () => { detail.textContent = `${variant} · ${cohort.short} · ${n} of ${total} carriers (${percent}%)`; };
+    bar.addEventListener("focus", describe);
+    bar.addEventListener("pointerenter", describe);
+    bar.addEventListener("click", describe);
+    bar.append(amount);
+    const label = node("div", cohort.short);
+    label.className = "bar-label";
+    label.append(node("small", `${n} of ${total} carriers`));
+    column.append(bar, label);
+    columns.append(column);
+    const row = node("div");
+    row.className = "individual-row";
+    row.style.setProperty("--cohort", cohort.color);
+    row.append(node("span", `${cohort.short} · ${n} of ${total} carriers`), dots(cohort.members, variant));
+    people.append(row);
+  }
+  plot.append(axis, columns);
+  figure.append(plot, detail);
+  chart.replaceChildren(figure);
+}
+
+const analyse = byId("analyse");
+const copy = byId("copy-comparison");
+function updateAnalysis() {
+  gene.value = state.gene;
+  const population = studyPopulation();
+  const sampled = population.filter(person => person.dna).length;
+  const enough = sampled > 0;
+  byId("analysis-cohorts").textContent = population.length + " recruited · " + sampled + " with DNA available. Only participants with DNA contribute to the chart.";
+  analyse.disabled = !(enough && state.gene);
+  byId("analysis-status").textContent = !enough ? "Recruit at least one participant with a DNA sample." : selectedCohorts().length < 2 ? "Recruit from another group to compare outcomes." : "";
+  results.hidden = analyse.disabled || !state.analysed;
+  copy.disabled = results.hidden;
+  if (!results.hidden) {
+    updateVariantOptions();
+    drawChart();
+  }
+  save();
+}
+gene.addEventListener("change", () => {
+  state.gene = gene.value;
+  state.variant = "";
+  updateAnalysis();
+});
+analyse.addEventListener("click", () => {
+  state.analysed = true;
+  updateAnalysis();
+  byId("analysis-status").textContent = "Showing simulated results for " + state.gene + ".";
+  chart.querySelector("figcaption").focus({preventScroll: true});
+  if (matchMedia("(max-width: 610px)").matches) results.scrollIntoView({block: "start"});
+});
+
+const fields = [...document.querySelectorAll("[data-field]")];
+function updateNotebook() {
+  for (const field of fields) field.value = state.notes[field.dataset.field] || "";
+  byId("research").hidden = !state.revealed;
+  byId("reveal").hidden = state.revealed;
+}
+for (const field of fields) {
+  field.addEventListener("input", () => {
+    state.notes[field.dataset.field] = field.value;
+    save();
+  });
+}
+copy.addEventListener("click", () => {
+  state.notes.populations = selectedCohorts().map(cohort => cohort.short + " (n = " + cohort.members.length + ")").join(", ");
+  state.notes.gene = state.gene;
+  updateNotebook();
+  save();
+});
+byId("reveal").addEventListener("click", () => {
+  state.revealed = true;
+  updateNotebook();
+  save();
+  byId("research").querySelector("h3").focus();
+});
+byId("reflect").addEventListener("click", () => openTool("reflection"));
+byId("reset").addEventListener("click", () => {
+  if (!confirm("Reset this investigation and clear your notebook?")) return;
+  state = empty();
+  inspected = null;
+  byId("record-heading").textContent = "Medical record";
+  byId("record-empty").hidden = false;
+  byId("record-detail").hidden = true;
+  updateStudy();
+  chart.replaceChildren();
+  people.replaceChildren();
+  byId("individuals").open = false;
+  document.querySelectorAll(".hint").forEach(hint => { hint.open = false; });
+  updateNotebook();
+  updateAnalysis();
+  byId("workstation").hidden = true;
+  byId("opening").hidden = false;
+  byId("begin").focus();
+  window.scrollTo(0, 0);
+});
+updateStudy();
+updateNotebook();
+updateAnalysis();
+
+</script>
+</body>
+</html>
