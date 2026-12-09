@@ -262,3 +262,7 @@ body[data-stage="2"] .hypothesis { background: var(--soft-green); padding: 10px;
   .map-legend { gap: 4px 11px; }
   .story-step .mechanism-diagram { margin-bottom: 8px; }
 }
+
+.lab-nav { display:flex; gap:.75rem; flex-wrap:wrap; font-size:.9rem; }
+.atlas-nav { margin-top:5px; }
+.lab-nav a[aria-current] { color:var(--text); font-weight:700; text-decoration:none; }

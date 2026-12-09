@@ -41,3 +41,13 @@ const html = (studentOutput ? template.replace(/<!-- LECTURER START -->[\s\S]*?<
 const out = studentOutput ? path.resolve(studentOutput) : path.join(root, "dist/index.html");
 fs.mkdirSync(path.dirname(out), {recursive: true});
 fs.writeFileSync(out, html);
+
+const clinicalTemplate = read("clinical.template.html");
+const clinical = (studentOutput
+  ? clinicalTemplate.replace(/<!-- CLINICAL LECTURER START -->[\s\S]*?<!-- CLINICAL LECTURER END -->/, "")
+  : clinicalTemplate)
+  .replace("<!-- CLINICAL STYLES -->", () => "<style>\n" + read("dist/style.css") + read("clinical.css") + "</style>")
+  .replace("<!-- CLINICAL APPLICATION -->", () =>
+    data("clinical-data", read("clinical-data.json")) + "\n<script>\n" +
+    read("clinical.js").replace(/<\/script/gi, "<\\/script") + "\n</script>");
+fs.writeFileSync(path.join(path.dirname(out), "clinical.html"), clinical);

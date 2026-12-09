@@ -483,3 +483,5 @@ try {
   byId("map-status").textContent = "Use the story index to open a story.";
   console.error(error);
 }
+
+if (lecturerView) document.querySelector('.lab-nav a[href="clinical.html"]').href = "clinical.html?view=lecturer";

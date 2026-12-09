@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>One treatment. Lifelong protection? · DTU Teaching Lab</title>
+<meta name="description" content="A four-minute investigation of LDL cholesterol data from the HEART-1 clinical study.">
+<!-- CLINICAL STYLES -->
+</head>
+<body>
+<header class="masthead">
+  <div class="shell mast-inner">
+    <div><p class="eyebrow">DTU Teaching Lab</p><nav class="lab-nav" aria-label="Teaching Lab activities"><a href="index.html">Genetics atlas</a><a href="clinical.html" aria-current="page">Clinical Investigation</a></nav></div>
+    <div><button id="start" type="button" class="primary">Start 4-minute activity</button></div>
+  </div>
+</header>
+<main class="shell clinical">
+  <div class="clinical-intro">
+    <h1>One treatment. Lifelong protection?</h1>
+    <p>Researchers are investigating whether a single genome-editing treatment targeting PCSK9 can provide a sustained reduction in LDL cholesterol. You are part of a scientific committee evaluating the clinical evidence.</p>
+  </div>
+  <div id="clock" class="clinical-clock" hidden>
+    <time id="time" role="timer" aria-label="Time remaining">4:00</time>
+    <p id="phase" aria-live="polite"></p>
+    <button id="pause" type="button" class="plain">Pause</button>
+  </div>
+  <div class="clinical-workspace">
+    <section aria-labelledby="graph-title">
+      <h2 id="graph-title">LDL cholesterol after one treatment</h2>
+      <p class="clinical-note">LDL carries cholesterol in the blood. High LDL contributes to plaque in arteries. Zero on the graph is each participant’s level before treatment.</p>
+      <div id="legend" class="clinical-legend" aria-label="Treatment groups"></div>
+      <figure class="clinical-figure">
+        <svg id="chart" role="group" aria-labelledby="graph-title" aria-describedby="graph-caption"></svg>
+        <p id="point-detail" class="clinical-note" aria-live="polite">Select a point for its approximate value.</p>
+        <figcaption id="graph-caption">HEART-1 Phase 1b, interim data through 3 October 2024. Values and SD bars are approximate, digitised from the original figure. In the six-person group, all six had reached 6 months and three had reached 9 and 12 months. One of the six intensified statin treatment after month 6. The one-person series has no SD bars.</figcaption>
+      </figure>
+      <details class="disclosure"><summary>Data and scientific references</summary>
+        <p><a href="https://www.vervetx.com/sites/default/files/2024-10/Khera_ESGCT%202024%20FINAL_0.pdf#page=25">Khera et al., ESGCT 2024 · original HEART-1 figure, slide 25</a> · <a href="https://clinicaltrials.gov/study/NCT05398029">Trial registration NCT05398029</a></p>
+        <div id="data-tables"></div>
+      </details>
+    </section>
+    <section class="investigation" aria-labelledby="investigation-title">
+      <h2 id="investigation-title">Your investigation</h2>
+      <p class="clinical-note">Minute 1: observe. Minutes 2–3: discuss and evaluate. Minute 4: share your conclusion.</p>
+      <div class="question-tabs" role="group" aria-label="Investigation question">
+        <button type="button" data-step="0" aria-controls="observe" aria-current="step">1 Observe</button>
+        <button type="button" data-step="1" aria-controls="interpret">2 Interpret</button>
+        <button type="button" data-step="2" aria-controls="evaluate">3 Evaluate</button>
+      </div>
+      <form id="responses">
+        <section id="observe" class="investigation-step">
+          <h3 id="observe-question" tabindex="-1">What happened to LDL cholesterol following treatment? Did the effect persist over time?</h3>
+          <textarea id="observation" aria-labelledby="observe-question" rows="3"></textarea>
+          <button type="button" class="primary next" data-next="1">Next: Interpret</button>
+        </section>
+        <section id="interpret" class="investigation-step" hidden>
+          <fieldset>
+            <legend id="interpret-question" tabindex="-1">Do these results demonstrate that genome editing prevents heart attacks?</legend>
+            <label><input type="radio" name="interpretation" value="A"> A. Yes, the treatment prevents heart attacks.</label>
+            <label><input type="radio" name="interpretation" value="B"> B. No, the treatment does not prevent heart attacks.</label>
+            <label><input type="radio" name="interpretation" value="C"> C. There is insufficient evidence to conclude.</label>
+          </fieldset>
+          <label for="justification">Discuss your choice and briefly justify it.</label>
+          <textarea id="justification" rows="2"></textarea>
+          <button type="button" class="primary next" data-next="2">Next: Evaluate</button>
+        </section>
+        <section id="evaluate" class="investigation-step" hidden>
+          <h3 id="evaluate-question" tabindex="-1">What additional evidence would you require before approving this treatment?</h3>
+          <textarea id="evaluation" aria-labelledby="evaluate-question" rows="3"></textarea>
+          <p class="clinical-note">Bring your reasoning to the discussion.</p>
+        </section>
+      </form>
+      
+    </section>
+  </div>
+</main>
+<!-- CLINICAL APPLICATION -->
+</body>
+</html>

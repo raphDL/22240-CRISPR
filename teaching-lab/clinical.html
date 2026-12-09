@@ -1,0 +1,621 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>One treatment. Lifelong protection? · DTU Teaching Lab</title>
+<meta name="description" content="A four-minute investigation of LDL cholesterol data from the HEART-1 clinical study.">
+<style>
+:root {
+  color-scheme: light;
+  --bg: #f7f8f5;
+  --panel: #fff;
+  --line: #cbd9d5;
+  --text: #192e3c;
+  --muted: #435d65;
+  --accent: #205e49;
+  --water: #eef5f8;
+  --soft-green: #edf5ee;
+  --map-height: clamp(385px, calc(100svh - 175px), 790px);
+  font: 16px/1.5 system-ui, sans-serif;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); }
+[hidden] { display: none !important; }
+button, select, textarea { font: inherit; }
+button, select, summary { cursor: pointer; color: inherit; }
+a { color: var(--accent); }
+:focus-visible { outline: 3px solid #075985; outline-offset: 3px; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.shell { width: min(100% - 48px, 1750px); margin-inline: auto; }
+.masthead { border-bottom: 1px solid var(--line); background: var(--panel); }
+.mast-inner { display: flex; justify-content: space-between; align-items: center; gap: 20px; padding-block: 12px; }
+.eyebrow { color: var(--accent); text-transform: uppercase; letter-spacing: .13em; font-weight: 750; font-size: .79rem; line-height: 1.3; margin: 0 0 4px; }
+h1, h2 { font-family: Georgia, serif; font-weight: 400; letter-spacing: -.025em; line-height: 1.08; margin: 0; }
+h1 { font-size: clamp(1.65rem, 3.2vw, 2.85rem); }
+.subtitle { margin: 3px 0 0; color: var(--muted); font-size: .94rem; }
+.header-actions, .map-actions, .timer-controls { display: flex; align-items: center; gap: 9px; }
+.primary, .plain, select, .lecturer > summary {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-height: 42px; padding: 6px 12px; border: 1px solid transparent; border-radius: 4px;
+  background: transparent; color: var(--accent); font-weight: 690; text-decoration: none; white-space: nowrap;
+}
+.primary { background: var(--accent); color: white; }
+.primary:hover { background: #174936; }
+.plain:hover, select:hover, .lecturer > summary:hover { background: var(--soft-green); }
+.lecturer { position: relative; }
+.lecturer > summary { list-style: none; }
+.lecturer > summary::-webkit-details-marker { display: none; }
+.lecturer-menu {
+  z-index: 4; position: absolute; top: 100%; right: 0; width: min(270px, 90vw);
+  background: var(--panel); border: 1px solid var(--line); padding: 12px; display: grid; gap: 6px;
+}
+.lecturer-menu p { font-size: .875rem; margin: 4px 0; color: var(--muted); }
+.activity {
+  display: grid; grid-template-columns: 1fr auto; gap: 0 12px;
+  align-items: center; margin-top: 12px; padding: 6px 12px; background: var(--soft-green);
+}
+.stages { display: flex; align-items: center; gap: 4px; }
+.stages button { background: transparent; border: 0; border-bottom: 2px solid transparent; padding: 8px; min-height: 42px; font-size: .92rem; color: var(--muted); }
+.stages button span { margin-right: 3px; font-size: .82em; }
+.stages button[aria-current] { border-color: var(--accent); color: var(--accent); font-weight: 750; }
+#stage-prompt { margin: 2px 6px 5px; font-size: .94rem; }
+#timer { font-variant-numeric: tabular-nums; color: var(--accent); font-size: 1.4rem; font-weight: 730; }
+#timer.expired { color: #983b27; }
+#pause:disabled { opacity: .48; cursor: default; }
+.workspace { display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; scroll-margin-top: 12px; }
+.workspace.has-detail { grid-template-columns: minmax(0, 1fr) clamp(315px, 35%, 475px); gap: 22px; }
+.atlas { min-width: 0; }
+.map-toolbar { display: flex; justify-content: space-between; align-items: center; gap: 8px; min-height: 52px; }
+.map-toolbar p { color: var(--muted); font-size: .91rem; margin: 0; }
+select { border-color: var(--line); background: var(--panel); font-size: .91rem; }
+.map { position: relative; height: var(--map-height); overflow: hidden; background: var(--water); border: 1px solid #aebfc8; }
+body:has(#activity:not([hidden])) { --map-height: clamp(340px, calc(100svh - 243px), 760px); }
+#world { width: 100%; height: 100%; display: block; cursor: grab; touch-action: pan-y; }
+#world:active { cursor: grabbing; }
+#world.is-zoomed { touch-action: none; }
+.graticule { fill: none; stroke: #92aeb9; stroke-opacity: .27; stroke-width: .68; vector-effect: non-scaling-stroke; }
+.land { fill: #d7e3d6; stroke: #718e80; stroke-width: .83; vector-effect: non-scaling-stroke; }
+.marker { cursor: pointer; }
+.marker .hit { fill: transparent; r: 20px; }
+.marker .marker-dot { fill: var(--pin, var(--accent)); stroke: #fff; stroke-width: 2; }
+.marker .marker-ring { fill: var(--pin, var(--accent)); opacity: 0; }
+.marker:hover .marker-ring { opacity: .16; }
+.marker.selected .marker-ring { opacity: .26; }
+.marker:focus-visible .marker-ring { opacity: .30; stroke: var(--text); stroke-width: 1.5; }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .marker .marker-dot { transition: transform 140ms ease; transform-origin: 0 0; }
+  .marker .marker-ring { transition: opacity 140ms ease; }
+  .marker:hover .marker-dot { transform: scale(1.09); }
+}
+.marker text { fill: #122734; font-size: 14px; font-weight: 780; paint-order: stroke; stroke: #eef6fa; stroke-width: 4px; stroke-linejoin: round; pointer-events: none; }
+.marker .cluster-number { stroke: none; fill: #fff; font-size: 14px; }
+.controls { position: absolute; top: 9px; right: 9px; display: flex; gap: 5px; }
+.controls button { min-width: 44px; height: 44px; padding-inline: 8px; background: var(--panel); border: 1px solid #9aafb7; border-radius: 4px; font-weight: 680; }
+.controls button:hover { background: var(--soft-green); }
+.controls button:not(:last-child) { font-size: 1.3rem; }
+.atlas-note { margin: 7px 0 0; font-size: .82rem; color: var(--muted); }
+.atlas-note span { white-space: nowrap; }
+#map-status { position: absolute; top: 8px; left: 12px; max-width: 65%; }
+#map-status:empty { display: none; }
+.preview-pin { fill: var(--accent); stroke: white; stroke-width: 2; }
+.detail { margin-top: 52px; background: var(--panel); border-left: 1px solid var(--line); max-height: calc(var(--map-height) + 35px); display: flex; flex-direction: column; overflow: hidden; }
+.panel-top { flex: none; display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 2px 14px 0 20px; background: var(--panel); }
+.panel-top .eyebrow { margin: 0; }
+#detail-content { min-height: 0; overflow-y: auto; overscroll-behavior: contain; overflow-anchor: none; scrollbar-gutter: stable; padding: 7px 20px 19px; }
+#detail-title { font-size: clamp(1.75rem, 3vw, 2.7rem); line-height: 1.16; overflow-wrap: anywhere; margin-bottom: 10px; }
+#detail-title:focus { outline: none; }
+#detail-content p { margin: 0 0 12px; }
+.lead { font-size: 1.03rem; }
+.evidence { color: var(--accent); font-weight: 750; border-left: 3px solid var(--accent); padding-left: 10px; }
+.identity, .population { color: var(--muted); font-size: .9rem; }
+.question, .lecture-question { background: var(--soft-green); padding: 10px; }
+.hypothesis { padding-bottom: 10px; }
+.hypothesis label { display: block; font-weight: 730; margin-bottom: 5px; }
+.hypothesis textarea { display: block; width: 100%; padding: 9px; border: 1px solid #a6bab2; border-radius: 4px; background: #fcfdfa; color: var(--text); resize: vertical; }
+#draft-status { font-size: .81rem; color: var(--muted); margin: 4px 0 0; }
+.disclosure { border-top: 1px solid var(--line); }
+.disclosure summary { padding: 10px 0; font-weight: 700; color: var(--accent); }
+.disclosure ul { margin-top: 0; padding-left: 20px; }
+.disclosure li + li { margin-top: 7px; }
+.mechanism-diagram { margin: 8px 0 12px; }
+.bio-comparison { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
+.bio-frame {
+  background: #edf4f5; border: 1px solid #d5e5e8; border-radius: 6px; min-width: 0;
+  display: grid; grid-template-rows: minmax(2.4em, auto) auto 1fr; align-items: start; padding: 8px;
+}
+.bio-frame.variant { background: #eef5eb; border-color: #d8e6d3; }
+.bio-frame strong { font-size: .85rem; line-height: 1.22; text-align: center; align-self: center; }
+.bio-frame svg { display: block; width: 100%; max-height: 124px; }
+#detail-content .bio-frame p { color: #355361; font-size: .8rem; line-height: 1.35; margin: 0; text-align: center; }
+.mechanism-diagram figcaption { margin-top: 6px; font-size: .79rem; line-height: 1.38; color: var(--muted); }
+.cell-fill { fill: #d9eae9; }
+.membrane-band { fill: #88b8b2; stroke: #4a827b; stroke-width: 1; }
+.membrane-heads { fill: none; stroke: #e6f4f0; stroke-width: 2.7; stroke-dasharray: 1 4; stroke-linecap: round; }
+.protein-green { fill: #78b695; stroke: #306854; stroke-width: 1.3; }
+.protein-highlight { fill: none; stroke: #d7f0dd; stroke-width: 1.7; stroke-linecap: round; }
+.protein-ribbon { fill: #9c92cc; stroke: #62538d; stroke-width: 1.35; }
+.misfolded .protein-ribbon { fill: #c98394; stroke: #8e4560; }
+.misfolded .protein-highlight { stroke: #f5cad2; }
+.red-cell { fill: #d98b91; stroke: #9d4758; stroke-width: 1.75; }
+.red-cell-dimple { fill: #ba6572; stroke: #ad5766; }
+.cell-highlight { fill: none; stroke: #f5c2c3; stroke-width: 2.2; stroke-linecap: round; }
+.lipid-shell { fill: #efc783; stroke: #9a6a38; stroke-width: 1.4; }
+.lipid-core { fill: #f9dfa6; stroke: #bd884b; stroke-width: .75; }
+.lipid-grain { fill: none; stroke: #a76e36; stroke-width: 1.7; stroke-linecap: round; }
+.virus-shell { fill: #ad9bd1; stroke: #655087; stroke-width: 1.3; }
+.virus-envelope { fill: none; stroke: #e8def2; stroke-width: 1.15; }
+.virus-center { fill: #e3d9ee; stroke: #79669d; stroke-width: 1; }
+.virus-spikes { fill: none; stroke: #735392; stroke-width: 1.9; stroke-linecap: round; }
+.parasite { fill: #b6a4d5; stroke: #735694; stroke-width: 1.4; }
+.parasite-core { fill: #7c659c; }
+.glycan { fill: none; stroke: #926b35; stroke-width: 2.3; stroke-linecap: round; }
+.glycan-tip { fill: #edcc8f; stroke: #926b35; stroke-width: 1; }
+.granule { fill: #ddedeb; stroke: #679f98; stroke-width: 2.3; }
+.granule-inner { fill: #eff8f4; stroke: #bddbd2; stroke-width: 1.2; }
+.granule-insulin { fill: #aaa1cc; stroke: #695a91; stroke-width: 1; }
+.vessel-wall { fill: #e7aaae; stroke: #ad6a77; stroke-width: 1.1; }
+.vessel-lumen { fill: #f8dddd; }
+.attachment { fill: none; stroke: #9d4758; stroke-width: 1.5; }
+.protein-helix { stroke: #568e73; stroke-width: 7; stroke-linecap: round; }
+.helix-link { fill: none; stroke: #356954; stroke-width: 1.5; }
+.faded-protein { opacity: .32; }
+.rna-thread { fill: none; stroke: #467f70; stroke-width: 2; }
+.rna-exon { fill: #8cc6af; stroke: #417b69; stroke-width: 1.3; }
+.rna-altered { fill: none; stroke: #845b8b; stroke-width: 2; }
+.dna-strand { fill: none; stroke: #796795; stroke-width: 1.65; }
+.dna-rungs { fill: none; stroke: #b9a8d1; stroke-width: 1.2; }
+.dna-change { fill: #deb8ce; fill-opacity: .60; stroke: #94688d; stroke-dasharray: 2 2; }
+.zinc-ion { fill: #d59c54; stroke: #8c5a30; stroke-width: .9; }
+.bio-arrow, .bio-arrow-head { fill: none; stroke: #365e65; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.bio-arrow.weak { stroke-dasharray: 3 3; }
+.browse { margin: 26px 0 36px; scroll-margin-top: 12px; }
+.browse-heading { display: flex; align-items: baseline; gap: 12px; padding-bottom: 7px; }
+.browse-heading h2 { font-size: 1.7rem; }
+#count { font-size: .9rem; color: var(--muted); }
+.story-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 270px), 1fr)); gap: 0 22px; }
+.story-link { width: 100%; display: flex; align-items: baseline; justify-content: space-between; gap: 14px; min-height: 44px; padding: 8px 0; border: 0; border-top: 1px solid var(--line); background: transparent; text-align: left; }
+.story-link strong { font-weight: 650; }
+.story-link span { font-size: .86rem; font-weight: 730; color: var(--pin); }
+.story-link:hover, .story-link[aria-expanded="true"] { background: var(--soft-green); }
+.projector .marker text { font-size: 19px; }
+.projector .marker .cluster-number { font-size: 14px; }
+.projector .atlas-note, .projector .map-toolbar p { color: var(--text); font-size: 1rem; }
+.projector .detail { max-height: var(--map-height); font-size: 1.1rem; }
+
+@media (max-width: 800px) {
+  .shell { width: calc(100% - 24px); }
+  .workspace.has-detail { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .detail {
+    position: fixed; inset: auto 0 0; z-index: 3; margin: 0; border: 0; border-top: 2px solid var(--accent);
+    border-radius: 12px 12px 0 0; box-shadow: 0 -3px 18px #253c401a;
+    max-height: min(52dvh, 500px); padding-bottom: env(safe-area-inset-bottom);
+  }
+  .has-detail .browse { margin-bottom: calc(52dvh + 28px); }
+  .panel-top { padding-inline: 15px 9px; }
+  #detail-content { padding: 3px 15px 15px; }
+  .detail .plain { min-height: 44px; }
+  .panel-top .eyebrow { font-size: .77rem; }
+}
+@media (max-width: 580px) {
+  :root { --map-height: clamp(245px, 47svh, 410px); }
+  body:has(#activity:not([hidden])) { --map-height: clamp(245px, 39svh, 360px); }
+  .mast-inner { display: grid; gap: 7px; padding-block: 8px; }
+  .mast-inner .eyebrow { margin-bottom: 1px; }
+  .subtitle { font-size: .84rem; }
+  .header-actions { justify-content: space-between; }
+  .lecturer-menu { right: auto; left: 0; }
+  .activity { grid-template-columns: 1fr; gap: 1px; margin-top: 8px; padding: 3px 6px; }
+  .timer-controls { grid-row: 1; justify-content: flex-end; gap: 4px; }
+  .timer-controls .plain { min-height: 32px; padding: 2px 6px; }
+  .stages { justify-content: space-between; }
+  .stages button { min-height: 38px; padding: 4px; }
+  #stage-prompt { font-size: .86rem; }
+  .map-toolbar { min-height: 0; padding: 4px 0; flex-wrap: wrap; }
+  .map-toolbar p { font-size: .85rem; }
+  .map-actions { margin-left: auto; }
+  .map-actions .plain, .map-actions select { min-height: 44px; }
+  .controls { top: 6px; right: 6px; }
+  .marker text { font-size: 12px; stroke-width: 3px; }
+  .marker .cluster-number { font-size: 13px; }
+  .atlas-note { font-size: .78rem; }
+}
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; } }
+body[data-stage="2"] .hypothesis { background: var(--soft-green); padding: 10px; margin-bottom: 10px; }
+@media (max-width: 800px) {
+  .has-detail .activity:not([hidden]) { position: sticky; top: 0; z-index: 2; }
+}
+@media (max-width: 380px) {
+  .map-actions { max-width: 100%; gap: 5px; }
+  .map-actions select { min-width: 0; max-width: 56vw; padding-inline: 5px; }
+  .map-actions .plain { padding-inline: 5px; }
+}
+@media (max-width: 580px) {
+  body.has-detail, body.has-detail:has(#activity:not([hidden])) {
+    --map-height: clamp(205px, 29svh, 300px);
+  }
+}
+@media (max-width: 800px) and (max-height: 720px) {
+  .has-detail .activity:not([hidden]) { position: static; }
+}
+@media (max-width: 580px) {
+  .has-detail .map-toolbar p { display: none; }
+}
+.map-legend { display: flex; flex-wrap: wrap; gap: 3px 15px; margin-top: 7px; color: var(--muted); font-size: .79rem; }
+.map-legend span { display: inline-flex; gap: 5px; align-items: center; }
+.map-legend strong { color: var(--text); font-weight: 720; }
+.map-legend svg { width: 16px; height: 16px; flex: none; }
+.map-legend { padding: 4px 0; }
+.atlas-note { margin-top: 4px; }
+.story-step { margin: 0 0 14px; }
+.story-step + .story-step { border-top: 1px solid var(--line); padding-top: 10px; }
+.story-step > h3 { margin: 0 0 6px; }
+.guiding-question { font-size: .99rem; font-weight: 720; line-height: 1.3; }
+#detail-content .story-step p { margin-bottom: 8px; }
+#detail-content .population { margin-bottom: 9px; }
+.population strong { color: var(--text); }
+.condition-intro { font-weight: 580; }
+#detail-content .identity { font-size: .85rem; }
+.evidence { background: var(--soft-green); padding: 8px 10px; margin: 8px 0; }
+.evidence .eyebrow { display: block; font-size: .7rem; }
+.evidence > strong { display: block; font-size: clamp(1.18rem, 2.15vw, 1.5rem); line-height: 1.17; }
+.effect-context { display: block; font-size: .88rem; font-weight: 550; margin-top: 5px; }
+.tradeoff { font-size: .92em; }
+@media (max-width: 580px) {
+  #detail-content { padding-bottom: 12px; scrollbar-gutter: auto; }
+  #detail-title { font-size: clamp(1.65rem, 7vw, 2.15rem); margin-bottom: 7px; }
+  .story-step { margin-bottom: 9px; }
+  .story-step + .story-step { padding-top: 8px; }
+  .story-step .eyebrow, .map-legend { font-size: .77rem; }
+  .map-legend { gap: 4px 11px; }
+  .story-step .mechanism-diagram { margin-bottom: 8px; }
+}
+
+.lab-nav { display:flex; gap:.75rem; flex-wrap:wrap; font-size:.9rem; }
+.atlas-nav { margin-top:5px; }
+.lab-nav a[aria-current] { color:var(--text); font-weight:700; text-decoration:none; }
+.lab-nav { display:flex; gap: .75rem; flex-wrap:wrap; font-size:.9rem; }
+.lab-nav a[aria-current] { color:var(--text); font-weight:700; text-decoration:none; }
+.atlas-nav { margin-top:5px; }
+.clinical { padding-block: 20px 36px; }
+.clinical-intro { margin-bottom:16px; }
+.clinical-intro p { margin:8px 0; max-width:76ch; }
+.clinical-workspace { display:grid; grid-template-columns:minmax(0, 2fr) minmax(270px, 1fr); gap:clamp(16px,3vw,42px); }
+.clinical-workspace h2 { font-size:clamp(1.35rem,2.4vw,2rem); }
+.clinical-note { color:var(--muted); font-size:.9rem; margin:6px 0 9px; }
+.clinical-clock { display:flex; align-items:center; gap:13px; background:var(--soft-green); padding:4px 10px; margin-bottom:13px; }
+.clinical-clock p { flex:1; margin:0; }
+#time { font-size:1.55rem; font-variant-numeric:tabular-nums; font-weight:740; color:var(--accent); }
+.clinical-legend { display:flex; gap:9px 22px; flex-wrap:wrap; margin-block:8px; }
+.clinical-legend div { display:grid; grid-template-columns:22px 1fr; column-gap:7px; align-items:center; }
+.clinical-legend span { grid-column:2; color:var(--muted); font-size:.8rem; }
+.legend-line { width:21px; height:0; border-top:3px solid var(--series); }
+.legend-line.dashed { border-top-style:dashed; }
+.clinical-figure { margin:0 0 12px; }
+#chart { display:block; width:100%; height:clamp(255px,46vh,535px); background:#fff; border:1px solid var(--line); }
+#chart text { font:13px system-ui,sans-serif; fill:var(--text); }
+.clinical-figure figcaption { color:var(--muted); font-size:.84rem; }
+#point-detail { min-height:2.7em; margin:5px 0; }
+.chart-point { cursor:pointer; }
+.chart-point:hover .point-ring,.chart-point:focus-visible .point-ring,.chart-point.active .point-ring { stroke:var(--text); stroke-width:2; }
+.investigation { border-left:1px solid var(--line); padding-left:clamp(14px,2vw,24px); }
+.question-tabs { display:flex; justify-content:space-between; gap:3px; margin:8px 0 11px; }
+.question-tabs button { padding:8px 4px; background:none; border:0; border-bottom:2px solid transparent; font-weight:660; min-height:44px; }
+.question-tabs button[aria-current] { color:var(--accent); border-color:var(--accent); }
+.investigation h3,.investigation legend { font-size:1.06rem; font-weight:740; line-height:1.32; margin:0 0 8px; }
+.investigation fieldset { border:0; min-width:0; margin:0 0 9px; padding:0; }
+.investigation fieldset label { display:grid; grid-template-columns:auto 1fr; gap:7px; align-items:baseline; margin:6px 0; min-height:32px; }
+.investigation input { accent-color:var(--accent); }
+.investigation textarea { display:block; width:100%; padding:8px; background:#fff; border:1px solid var(--line); border-radius:4px; resize:vertical; margin:5px 0 8px; }
+.clinical-lecturer { margin-top:16px; padding-top:12px; border-top:1px solid var(--line); }
+.clinical-lecturer h3 { margin-top:12px; }
+.clinical-lecturer :disabled { opacity:.55; cursor:default; }
+#data-tables table { border-collapse:collapse; width:100%; margin:0 0 12px; font-size:.85rem; }
+#data-tables th,#data-tables td { text-align:left; border-bottom:1px solid var(--line); padding:4px; }
+#data-tables caption { text-align:left; font-weight:700; }
+@media(max-width:770px) {
+  .clinical { padding-top:11px; }
+  .clinical-workspace { grid-template-columns:1fr; gap:14px; }
+  .investigation { border-left:0; border-top:1px solid var(--line); padding:12px 0 0; }
+  #chart { height:clamp(250px,40vh,350px); }
+  .clinical-legend { gap:5px 14px; font-size:.87rem; }
+  #chart text { font-size:11px; }
+}
+</style>
+</head>
+<body>
+<header class="masthead">
+  <div class="shell mast-inner">
+    <div><p class="eyebrow">DTU Teaching Lab</p><nav class="lab-nav" aria-label="Teaching Lab activities"><a href="index.html">Genetics atlas</a><a href="clinical.html" aria-current="page">Clinical Investigation</a></nav></div>
+    <div><button id="start" type="button" class="primary">Start 4-minute activity</button></div>
+  </div>
+</header>
+<main class="shell clinical">
+  <div class="clinical-intro">
+    <h1>One treatment. Lifelong protection?</h1>
+    <p>Researchers are investigating whether a single genome-editing treatment targeting PCSK9 can provide a sustained reduction in LDL cholesterol. You are part of a scientific committee evaluating the clinical evidence.</p>
+  </div>
+  <div id="clock" class="clinical-clock" hidden>
+    <time id="time" role="timer" aria-label="Time remaining">4:00</time>
+    <p id="phase" aria-live="polite"></p>
+    <button id="pause" type="button" class="plain">Pause</button>
+  </div>
+  <div class="clinical-workspace">
+    <section aria-labelledby="graph-title">
+      <h2 id="graph-title">LDL cholesterol after one treatment</h2>
+      <p class="clinical-note">LDL carries cholesterol in the blood. High LDL contributes to plaque in arteries. Zero on the graph is each participant’s level before treatment.</p>
+      <div id="legend" class="clinical-legend" aria-label="Treatment groups"></div>
+      <figure class="clinical-figure">
+        <svg id="chart" role="group" aria-labelledby="graph-title" aria-describedby="graph-caption"></svg>
+        <p id="point-detail" class="clinical-note" aria-live="polite">Select a point for its approximate value.</p>
+        <figcaption id="graph-caption">HEART-1 Phase 1b, interim data through 3 October 2024. Values and SD bars are approximate, digitised from the original figure. In the six-person group, all six had reached 6 months and three had reached 9 and 12 months. One of the six intensified statin treatment after month 6. The one-person series has no SD bars.</figcaption>
+      </figure>
+      <details class="disclosure"><summary>Data and scientific references</summary>
+        <p><a href="https://www.vervetx.com/sites/default/files/2024-10/Khera_ESGCT%202024%20FINAL_0.pdf#page=25">Khera et al., ESGCT 2024 · original HEART-1 figure, slide 25</a> · <a href="https://clinicaltrials.gov/study/NCT05398029">Trial registration NCT05398029</a></p>
+        <div id="data-tables"></div>
+      </details>
+    </section>
+    <section class="investigation" aria-labelledby="investigation-title">
+      <h2 id="investigation-title">Your investigation</h2>
+      <p class="clinical-note">Minute 1: observe. Minutes 2–3: discuss and evaluate. Minute 4: share your conclusion.</p>
+      <div class="question-tabs" role="group" aria-label="Investigation question">
+        <button type="button" data-step="0" aria-controls="observe" aria-current="step">1 Observe</button>
+        <button type="button" data-step="1" aria-controls="interpret">2 Interpret</button>
+        <button type="button" data-step="2" aria-controls="evaluate">3 Evaluate</button>
+      </div>
+      <form id="responses">
+        <section id="observe" class="investigation-step">
+          <h3 id="observe-question" tabindex="-1">What happened to LDL cholesterol following treatment? Did the effect persist over time?</h3>
+          <textarea id="observation" aria-labelledby="observe-question" rows="3"></textarea>
+          <button type="button" class="primary next" data-next="1">Next: Interpret</button>
+        </section>
+        <section id="interpret" class="investigation-step" hidden>
+          <fieldset>
+            <legend id="interpret-question" tabindex="-1">Do these results demonstrate that genome editing prevents heart attacks?</legend>
+            <label><input type="radio" name="interpretation" value="A"> A. Yes, the treatment prevents heart attacks.</label>
+            <label><input type="radio" name="interpretation" value="B"> B. No, the treatment does not prevent heart attacks.</label>
+            <label><input type="radio" name="interpretation" value="C"> C. There is insufficient evidence to conclude.</label>
+          </fieldset>
+          <label for="justification">Discuss your choice and briefly justify it.</label>
+          <textarea id="justification" rows="2"></textarea>
+          <button type="button" class="primary next" data-next="2">Next: Evaluate</button>
+        </section>
+        <section id="evaluate" class="investigation-step" hidden>
+          <h3 id="evaluate-question" tabindex="-1">What additional evidence would you require before approving this treatment?</h3>
+          <textarea id="evaluation" aria-labelledby="evaluate-question" rows="3"></textarea>
+          <p class="clinical-note">Bring your reasoning to the discussion.</p>
+        </section>
+      </form>
+      
+    </section>
+  </div>
+</main>
+<script type="application/json" id="clinical-data">{
+  "cutoff": "3 October 2024",
+  "note": "Plotted values and standard deviation bounds were digitised from slide 25 of the original ESGCT presentation and rounded to the nearest percentage point. The first three post-treatment times are approximate. These are interim data.",
+  "groups": [
+    {"name":"VERVE-101 · 0.45 mg/kg","summary":"6 enrolled · mean ± SD","points":[[0,0],[0.25,-31,-57,-6],[0.46,-36,-63,-10],[0.69,-32,-59,-6],[1,-38,-60,-16],[2,-43,-62,-23],[3,-43,-62,-24],[6,-38,-62,-14],[9,-42,-54,-30],[12,-47,-64,-29]]},
+    {"name":"VERVE-101 · 0.6 mg/kg","summary":"1 participant · individual result","points":[[0,0],[0.25,-45],[0.46,-38],[0.69,-45],[1,-56],[2,-56],[3,-54],[6,-56],[9,-60],[12,-56],[18,-57]]}
+  ]
+}
+</script>
+<script>
+"use strict";
+
+const byId = id => document.getElementById(id);
+const data = JSON.parse(byId("clinical-data").textContent);
+const charts = ["#206653", "#724887"];
+const chart = byId("chart");
+const number = value => String(value).replace("-", "−");
+const svg = (tag, attrs = {}, label) => {
+  const node = document.createElementNS("http://www.w3.org/2000/svg", tag);
+  for (const [name, value] of Object.entries(attrs)) node.setAttribute(name, value);
+  if (label) node.textContent = label;
+  return node;
+};
+
+function pointDescription(group, [month, change, low, high]) {
+  const interval = low === undefined ? "" : " Approximate mean ± SD range " + number(low) + "% to " + number(high) + "%.";
+  return group.name + " · " + (month ? "≈" + month + " months" : "baseline") + ": " +
+    (month ? "≈" : "") + number(change) + "% from baseline." + interval;
+}
+
+function drawChart() {
+  const width = chart.clientWidth;
+  const height = chart.clientHeight;
+  if (!width || !height) return;
+  const left = width < 430 ? 47 : 67;
+  const right = width - 18;
+  const top = 29;
+  const bottom = height - 53;
+  const x = t => left + t / 18 * (right - left);
+  const y = v => top - v / 80 * (bottom - top);
+  chart.replaceChildren();
+  chart.setAttribute("viewBox", "0 0 " + width + " " + height);
+  for (const v of [0, -20, -40, -60, -80]) {
+    const gy = y(v);
+    chart.append(svg("line", {x1:left, x2:right, y1:gy, y2:gy, stroke:v===0 ? "#889d98" : "#dce6e2", "stroke-dasharray":v===0 ? "4 3" : "none"}),
+      svg("text", {x:left-8, y:gy+4, "text-anchor":"end"}, number(v)+"%"));
+  }
+  for (const t of width < 430 ? [0, 3, 6, 9, 12, 18] : [0, 1, 2, 3, 6, 9, 12, 18]) {
+    chart.append(svg("line", {x1:x(t),x2:x(t),y1:bottom,y2:bottom+5,stroke:"#5d7870"}),
+      svg("text", {x:x(t),y:bottom+19,"text-anchor":"middle"}, String(t)));
+  }
+  chart.append(svg("path", {d:"M"+left+" "+top+"V"+bottom+"H"+right, fill:"none",stroke:"#5d7870"}));
+  chart.append(svg("text", {x:left, y:17}, "LDL change from baseline (%)"),
+    svg("text", {x:(left+right)/2, y:height-10,"text-anchor":"middle"}, "Months after treatment"));
+  data.groups.forEach((group, index) => {
+    const color = charts[index];
+    for (const [month, change, low, high] of group.points) {
+      if (low === undefined) continue;
+      const gx = x(month);
+      chart.append(svg("path", {d:"M"+gx+" "+y(low)+"V"+y(high)+"m-3 0h6M"+(gx-3)+" "+y(low)+"h6", stroke:color, "stroke-opacity":.66, fill:"none", "aria-hidden":"true"}));
+    }
+    chart.append(svg("polyline", {points:group.points.map(([t,v])=>x(t)+","+y(v)).join(" "),
+      fill:"none",stroke:color,"stroke-width":2.5,"stroke-dasharray":index ? "7 4" : "none","aria-hidden":"true"}));
+    for (const point of group.points) {
+      const [month, change] = point;
+      if (index && !month) continue;
+      const description = pointDescription(group, point);
+      const mark = svg("g", {class:"chart-point",transform:"translate("+x(month)+" "+y(change)+")",
+        role:"button",tabindex:0,"aria-label":description});
+      mark.append(svg("circle",{r:7,fill:"transparent",class:"point-ring"}));
+      mark.append(index ? svg("rect",{x:-3.5,y:-3.5,width:7,height:7,rx:1,fill:color}) : svg("circle",{r:4,fill:color}));
+      const show = () => {
+        chart.querySelector(".active")?.classList.remove("active");
+        mark.classList.add("active");
+        byId("point-detail").textContent = description;
+      };
+      mark.addEventListener("pointerenter", show);
+      mark.addEventListener("focus", show);
+      mark.addEventListener("click", show);
+      mark.addEventListener("keydown", event => {
+        if (event.key === "Enter" || event.key === " ") { event.preventDefault(); show(); }
+      });
+      chart.append(mark);
+    }
+  });
+}
+
+function setupData() {
+  for (const [index, group] of data.groups.entries()) {
+    const item = document.createElement("div");
+    const swatch = document.createElement("i");
+    swatch.className = "legend-line" + (index ? " dashed" : "");
+    swatch.style.setProperty("--series", charts[index]);
+    const title = document.createElement("strong");
+    title.textContent = group.name;
+    const note = document.createElement("span");
+    note.textContent = group.summary;
+    item.append(swatch, title, note);
+    byId("legend").append(item);
+    const table = document.createElement("table");
+    table.createCaption().textContent = group.name + " · approximate digitised values";
+    const head = table.createTHead().insertRow();
+    for (const label of ["Month", "LDL change", "Mean ± SD range"]) {
+      const th = document.createElement("th");
+      th.scope = "col";
+      th.textContent = label;
+      head.append(th);
+    }
+    const body = table.createTBody();
+    for (const [month, change, low, high] of group.points) {
+      const row = body.insertRow();
+      row.insertCell().textContent = String(month);
+      row.insertCell().textContent = number(change) + "%";
+      row.insertCell().textContent = low === undefined ? "—" : number(low) + "% to " + number(high) + "%";
+    }
+    byId("data-tables").append(table);
+  }
+  drawChart();
+  new ResizeObserver(drawChart).observe(chart);
+}
+
+const tabs = [...document.querySelectorAll("[data-step]")];
+const steps = tabs.map(button => byId(button.getAttribute("aria-controls")));
+function showStep(index) {
+  tabs.forEach((button, i) => {
+    steps[i].hidden = i !== index;
+    if (i === index) button.setAttribute("aria-current", "step");
+    else button.removeAttribute("aria-current");
+  });
+  steps[index].querySelector("[tabindex]")?.focus({preventScroll:true});
+  if (steps[index].getBoundingClientRect().top < 0 || steps[index].getBoundingClientRect().top > innerHeight - 120) {
+    steps[index].scrollIntoView({block:"start"});
+  }
+}
+tabs.forEach((button, index) => button.addEventListener("click", () => showStep(index)));
+document.querySelectorAll("[data-next]").forEach(button => button.addEventListener("click", () => showStep(Number(button.dataset.next))));
+const form = byId("responses");
+const fields = [...form.querySelectorAll("textarea")];
+try {
+  const saved = JSON.parse(sessionStorage.getItem("heart1-investigation") ?? "{}");
+  for (const field of fields) field.value = saved[field.id] ?? "";
+  for (const option of form.elements.interpretation) option.checked = option.value === saved.interpretation;
+} catch {}
+form.addEventListener("submit", event => event.preventDefault());
+form.addEventListener("input", () => {
+  try {
+    sessionStorage.setItem("heart1-investigation", JSON.stringify({
+      ...Object.fromEntries(fields.map(field => [field.id, field.value])),
+      interpretation: form.elements.interpretation.value
+    }));
+  } catch {}
+});
+
+const lecturer = byId("lecturer");
+if (lecturer) lecturer.hidden = new URLSearchParams(location.search).get("view") !== "lecturer" && location.hash !== "#lecturer";
+const reveal = byId("reveal");
+const start = byId("start");
+const pause = byId("pause");
+let remaining = 240000;
+let deadline = 0;
+let timer;
+function tick() {
+  if (deadline) remaining = Math.max(0, deadline - Date.now());
+  const seconds = Math.ceil(remaining / 1000);
+  byId("time").textContent = Math.floor(seconds/60) + ":" + String(seconds%60).padStart(2, "0");
+  const phase = seconds > 180 ? "Observe the clinical data." : seconds > 60 ? "Discuss and evaluate the evidence." :
+    seconds ? "Share your conclusions and discuss feedback." : "Time is up.";
+  if (byId("phase").textContent !== phase) byId("phase").textContent = phase;
+  if (reveal && seconds <= 60 && reveal.disabled) {
+    reveal.disabled = false;
+    byId("reveal-hint").hidden = true;
+  }
+  if (!seconds) {
+    clearInterval(timer);
+    deadline = 0;
+    pause.disabled = true;
+    start.hidden = false;
+    start.textContent = "Restart activity";
+  }
+}
+function resume() {
+  deadline = Date.now() + remaining;
+  timer = setInterval(tick, 150);
+  pause.textContent = "Pause";
+  tick();
+}
+start.addEventListener("click", () => {
+  remaining = 240000;
+  start.hidden = true;
+  byId("clock").hidden = false;
+  pause.disabled = false;
+  if (reveal) {
+    reveal.disabled = true;
+    reveal.hidden = false;
+    reveal.setAttribute("aria-expanded", "false");
+    byId("reveal-hint").hidden = false;
+    byId("interpretation").hidden = true;
+    byId("safety-detail").hidden = true;
+    byId("safety").setAttribute("aria-expanded", "false");
+  }
+  resume();
+  showStep(0);
+});
+pause.addEventListener("click", () => {
+  if (!deadline) return resume();
+  tick();
+  clearInterval(timer);
+  deadline = 0;
+  if (remaining) pause.textContent = "Resume";
+});
+reveal?.addEventListener("click", () => {
+  byId("interpretation").hidden = false;
+  reveal.setAttribute("aria-expanded", "true");
+  byId("interpretation").scrollIntoView({block:"nearest"});
+});
+byId("safety")?.addEventListener("click", event => {
+  const detail = byId("safety-detail");
+  detail.hidden = !detail.hidden;
+  event.currentTarget.setAttribute("aria-expanded", String(!detail.hidden));
+  if (!detail.hidden) detail.scrollIntoView({block:"nearest"});
+});
+
+const atlasLink = document.querySelector('.lab-nav a');
+if (lecturer && !lecturer.hidden) atlasLink.href = "index.html?view=lecturer";
+setupData();
+
+</script>
+</body>
+</html>
